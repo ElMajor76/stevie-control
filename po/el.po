@@ -1,0 +1,2252 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: philips-stevie\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "A firmware update is in progress. Please wait or cancel it."
+msgstr "Βρίσκεται σε εξέλιξη ενημέρωση υλικολογισμικού. Περιμένετε ή ακυρώστε την."
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Control the Philips TAV3000 “The Stevie” turntable"
+msgstr "Έλεγχος του πικάπ Philips TAV3000 «The Stevie»"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Do not connect automatically at startup"
+msgstr "Να μη γίνεται αυτόματη σύνδεση κατά την εκκίνηση"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Build the window, then quit"
+msgstr "Δημιουργία του παραθύρου και έξοδος"
+
+#: src/philips_stevie/ble_client.py
+msgid "No Bluetooth adapter (org.bluez.Adapter1) found."
+msgstr "Δεν βρέθηκε προσαρμογέας Bluetooth (org.bluez.Adapter1)."
+
+#: src/philips_stevie/ble_client.py
+#, python-brace-format
+msgid "Characteristic {characteristic} (service {service}) not found on {device}."
+msgstr "Το χαρακτηριστικό {characteristic} (υπηρεσία {service}) δεν βρέθηκε στη συσκευή {device}."
+
+#: src/philips_stevie/ble_client.py
+msgid "Bluetooth connection lost while reading the Bluetooth LE services."
+msgstr "Η σύνδεση Bluetooth χάθηκε κατά την ανάγνωση των υπηρεσιών Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Timed out while reading the Bluetooth LE services."
+msgstr "Έληξε το χρονικό όριο κατά την ανάγνωση των υπηρεσιών Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "Δεν ήταν δυνατή η σύνδεση."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Bluetooth connection lost during setup."
+msgstr "Η σύνδεση Bluetooth χάθηκε κατά την προετοιμασία."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Not connected to the turntable."
+msgstr "Δεν υπάρχει σύνδεση με το πικάπ."
+
+#: src/philips_stevie/cli.py
+msgid "Bluetooth is busy with another connection. Try again in a few seconds."
+msgstr "Το Bluetooth είναι απασχολημένο με άλλη σύνδεση. Δοκιμάστε ξανά σε λίγα δευτερόλεπτα."
+
+#: src/philips_stevie/cli.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and disconnected from the mobile app, then press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "Το πικάπ Philips δεν βρέθηκε μέσω Bluetooth. Βεβαιωθείτε ότι είναι ενεργοποιημένο και αποσυνδεδεμένο από την εφαρμογή για κινητά και, στη συνέχεια, πατήστε το κουμπί αναπαραγωγής/παύσης (▶⏸) στο πικάπ για να γίνει η σύζευξη."
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth link lost before the turntable answered."
+msgstr "Η σύνδεση Bluetooth χάθηκε προτού απαντήσει το πικάπ."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: no command was sent."
+msgstr "Δεν ήταν δυνατή η ανάγνωση της κατάστασης του πικάπ: δεν στάλθηκε καμία εντολή."
+
+#. TRANSLATORS: {label} is the setting that was changed, for example “Volume”
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable."
+msgstr "{label}: η εντολή στάλθηκε, αλλά δεν επιβεβαιώθηκε από το πικάπ."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable (requested: {expected}, reported: {seen})."
+msgstr "{label}: η εντολή στάλθηκε, αλλά δεν επιβεβαιώθηκε από το πικάπ (ζητήθηκε: {expected}, αναφέρθηκε: {seen})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Pairing required: press the Play/Pause button (▶⏸) on the turntable, then try again."
+msgstr "Απαιτείται σύζευξη: πατήστε το κουμπί αναπαραγωγής/παύσης (▶⏸) στο πικάπ και δοκιμάστε ξανά."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume"
+msgstr "Ένταση"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "off"
+msgstr "ανενεργή"
+
+#. TRANSLATORS: state of the mute setting
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "on"
+msgstr "ενεργή"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py src/philips_stevie/win/widgets.py
+msgid "Mute"
+msgstr "Σίγαση"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: the turntable refused the change (code {code})."
+msgstr "Πηγή: το πικάπ απέρριψε την αλλαγή (κωδικός {code})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Source"
+msgstr "Πηγή"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sound style"
+msgstr "Στυλ ήχου"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 1 to 4)"
+msgstr "Ισοσταθμιστής (ζώνες 1 έως 4)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 5 to 7)"
+msgstr "Ισοσταθμιστής (ζώνες 5 έως 7)"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "off"
+msgstr "ανενεργή"
+
+#. TRANSLATORS: state of the Sonic mode (soundscapes)
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "on"
+msgstr "ενεργή"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode"
+msgstr "Λειτουργία Sonic"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic timer"
+msgstr "Χρονοδιακόπτης Sonic"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Sonic volume"
+msgstr "Ένταση Sonic"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button {key}"
+msgstr "Κουμπί {key}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{error} Already applied: {settings}."
+msgstr "{error} Έχουν ήδη εφαρμοστεί: {settings}."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: it did not answer in time."
+msgstr "Δεν ήταν δυνατή η ανάγνωση της κατάστασης του πικάπ: δεν απάντησε εγκαίρως."
+
+#. TRANSLATORS: value that the turntable did not report
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "unknown"
+msgstr "άγνωστο"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value} dB"
+msgstr "{value} dB"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum}"
+msgstr "{volume} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum} [MUTED]"
+msgstr "{volume} / {maximum} [ΣΙΓΑΣΗ]"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/app.py
+msgid "Turntable"
+msgstr "Πικάπ"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Bass"
+msgstr "Μπάσα"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Treble"
+msgstr "Πρίμα"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer"
+msgstr "Ισοσταθμιστής"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "Off"
+msgstr "Ανενεργή"
+
+#. TRANSLATORS: state of the Bluetooth output (BT Out)
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "On"
+msgstr "Ενεργή"
+
+#. TRANSLATORS: state of the Auracast broadcast sent by the turntable
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Broadcasting"
+msgstr "Σε μετάδοση"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Stopped"
+msgstr "Σταμάτησε"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid volume: {value} (expected: 0..{maximum}, +N or -N)."
+msgstr "Μη έγκυρη ένταση: {value} (αναμένεται: 0..{maximum}, +N ή -N)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level}"
+msgstr "Ένταση: {level}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The current volume could not be read: no command was sent."
+msgstr "Δεν ήταν δυνατή η ανάγνωση της τρέχουσας έντασης: δεν στάλθηκε καμία εντολή."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level} / {maximum}"
+msgstr "Ένταση: {level} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid value for {command} (choices: {choices})."
+msgstr "Μη έγκυρη τιμή για {command} (επιλογές: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "The mute state could not be read: no command was sent."
+msgstr "Δεν ήταν δυνατή η ανάγνωση της κατάστασης σίγασης: δεν στάλθηκε καμία εντολή."
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: off"
+msgstr "Σίγαση: ανενεργή"
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: on"
+msgstr "Σίγαση: ενεργή"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown source: {name} (choices: {choices})."
+msgstr "Άγνωστη πηγή: {name} (επιλογές: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: {name}"
+msgstr "Πηγή: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown sound style: {name} (choices: {choices})."
+msgstr "Άγνωστο στυλ ήχου: {name} (επιλογές: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sound style: {name}"
+msgstr "Στυλ ήχου: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Bass {bass} dB, treble {treble} dB"
+msgstr "Μπάσα {bass} dB, πρίμα {treble} dB"
+
+#: src/philips_stevie/cli_core.py
+msgid "Give the name of the preset to apply."
+msgstr "Δώστε το όνομα του προφίλ που θέλετε να εφαρμοστεί."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Preset not found: {name}"
+msgstr "Το προφίλ δεν βρέθηκε: {name}"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Preset applied: {name}"
+msgstr "Το προφίλ εφαρμόστηκε: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown preset action: {action}"
+msgstr "Άγνωστη ενέργεια προφίλ: {action}"
+
+#: src/philips_stevie/cli_core.py
+msgid "--timer and --vol cannot be used with “sonic off”."
+msgstr "Τα --timer και --vol δεν μπορούν να χρησιμοποιηθούν με το «sonic off»."
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode: off"
+msgstr "Λειτουργία Sonic: ανενεργή"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown Sonic mode: {name} (choices: {choices})."
+msgstr "Άγνωστη λειτουργία Sonic: {name} (επιλογές: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid timer for {mode}: {value} (choices: {choices})."
+msgstr "Μη έγκυρος χρονοδιακόπτης για {mode}: {value} (επιλογές: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid Sonic volume: {value} (expected: 0..100)."
+msgstr "Μη έγκυρη ένταση Sonic: {value} (αναμένεται: 0..100)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sonic mode: {mode} on"
+msgstr "Λειτουργία Sonic: {mode}, ενεργή"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown button: {name} (choices: {choices})."
+msgstr "Άγνωστο κουμπί: {name} (επιλογές: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "POWER button: the turntable closed the connection before acknowledging. It has probably gone into standby, but this is not confirmed."
+msgstr "Κουμπί POWER: το πικάπ έκλεισε τη σύνδεση πριν από την επιβεβαίωση. Πιθανότατα μπήκε σε αναμονή, αλλά αυτό δεν έχει επιβεβαιωθεί."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button sent: {key}"
+msgstr "Στάλθηκε το κουμπί: {key}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The firmware version of the turntable could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση της έκδοσης υλικολογισμικού του πικάπ."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Checking the official Philips server for {model} ({address}), current version: {version}…"
+msgstr "Έλεγχος στον επίσημο διακομιστή της Philips για {model} ({address}), τρέχουσα έκδοση: {version}…"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Update available: {version}"
+msgstr "Διαθέσιμη ενημέρωση: {version}"
+
+#: src/philips_stevie/cli_core.py
+msgid "What’s new:"
+msgstr "Τι νέο υπάρχει:"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Up to date: {message}"
+msgstr "Ενημερωμένο: {message}"
+
+#: src/philips_stevie/cli_core.py
+msgid "Arguments"
+msgstr "Ορίσματα"
+
+#: src/philips_stevie/cli_core.py
+msgid "Options"
+msgstr "Επιλογές"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show this help and exit"
+msgstr "Εμφάνιση αυτής της βοήθειας και έξοδος"
+
+#: src/philips_stevie/cli_core.py
+msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
+msgstr "Έλεγχος του πικάπ Philips TAV3000 (The Stevie) από τη γραμμή εντολών"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
+msgstr "Ανεπίσημη εφαρμογή για το πικάπ Philips TAV3000 «The Stevie»"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the version and exit"
+msgstr "Εμφάνιση της έκδοσης και έξοδος"
+
+#: src/philips_stevie/cli_core.py
+msgid "Commands"
+msgstr "Εντολές"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the current state of the turntable"
+msgstr "Εμφάνιση της τρέχουσας κατάστασης του πικάπ"
+
+#: src/philips_stevie/cli_core.py
+msgid "Output in JSON format"
+msgstr "Έξοδος σε μορφή JSON"
+
+#: src/philips_stevie/cli_core.py
+msgid "Set the volume (0..32, +N or -N)"
+msgstr "Ρύθμιση της έντασης (0..32, +N ή -N)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Absolute or relative level (e.g. 12, +2, -1)"
+msgstr "Απόλυτη ή σχετική στάθμη (π.χ. 12, +2, -1)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn mute on or off, or toggle it"
+msgstr "Ενεργοποίηση, απενεργοποίηση ή εναλλαγή της σίγασης"
+
+#: src/philips_stevie/cli_core.py
+msgid "Change the audio source"
+msgstr "Αλλαγή της πηγής ήχου"
+
+#: src/philips_stevie/cli_core.py
+msgid "Choose a built-in sound style"
+msgstr "Επιλογή ενσωματωμένου στυλ ήχου"
+
+#: src/philips_stevie/cli_core.py
+msgid "List or apply an EQ preset saved on this computer"
+msgstr "Εμφάνιση ή εφαρμογή προφίλ EQ αποθηκευμένου σε αυτόν τον υπολογιστή"
+
+#: src/philips_stevie/cli_core.py
+msgid "Name of the preset to apply"
+msgstr "Όνομα του προφίλ προς εφαρμογή"
+
+#: src/philips_stevie/cli_core.py
+msgid "Control the built-in Sonic mode"
+msgstr "Έλεγχος της ενσωματωμένης λειτουργίας Sonic"
+
+#: src/philips_stevie/cli_core.py
+msgid "Timer code (1/2/4 or 16/64/256)"
+msgstr "Κωδικός χρονοδιακόπτη (1/2/4 ή 16/64/256)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic volume (0..100)"
+msgstr "Ένταση Sonic (0..100)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Send a button of the virtual remote control"
+msgstr "Αποστολή κουμπιού του εικονικού τηλεχειριστηρίου"
+
+#: src/philips_stevie/cli_core.py
+msgid "Check for updates on the official Philips server (read only)"
+msgstr "Έλεγχος για ενημερώσεις στον επίσημο διακομιστή της Philips (μόνο ανάγνωση)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth address (otherwise the connected or saved turntable)"
+msgstr "Διεύθυνση Bluetooth (διαφορετικά, το συνδεδεμένο ή αποθηκευμένο πικάπ)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Current version (e.g. 0.0.55)"
+msgstr "Τρέχουσα έκδοση (π.χ. 0.0.55)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Model name sent to the server (default: TAV3000)"
+msgstr "Όνομα μοντέλου που αποστέλλεται στον διακομιστή (προεπιλογή: TAV3000)"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "Interrupted."
+msgstr "Διακόπηκε."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "Σφάλμα: {error}"
+
+#. TRANSLATORS: equalizer preset with no correction
+#: src/philips_stevie/config.py
+msgid "Flat (0 dB)"
+msgstr "Επίπεδο (0 dB)"
+
+#. TRANSLATORS: equalizer preset for listening to vinyl records
+#: src/philips_stevie/config.py
+msgid "Vinyl"
+msgstr "Βινύλιο"
+
+#: src/philips_stevie/config.py
+msgid "Night listening"
+msgstr "Νυχτερινή ακρόαση"
+
+#: src/philips_stevie/config.py
+msgid "Rock"
+msgstr "Ροκ"
+
+#: src/philips_stevie/config.py
+msgid "Jazz / Acoustic"
+msgstr "Τζαζ / Ακουστική"
+
+#: src/philips_stevie/config.py
+msgid "The preset name cannot be empty."
+msgstr "Το όνομα του προφίλ δεν μπορεί να είναι κενό."
+
+#: src/philips_stevie/fota.py
+msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+msgstr "Η εγκατάσταση υλικολογισμικού με αυτήν την εφαρμογή δεν έχει δοκιμαστεί ποτέ σε πραγματικό πικάπ. Μια αποτυχημένη ενημέρωση θα μπορούσε να το αχρηστεύσει οριστικά. Η επίσημη εφαρμογή της Philips είναι η ασφαλέστερη επιλογή."
+
+#: src/philips_stevie/fota.py
+msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
+msgstr "Ο έλεγχος για ενημερώσεις επικοινωνεί με διακομιστή της Philips και του στέλνει τη διεύθυνση Bluetooth του πικάπ σας. Αυτή η εφαρμογή δεν έχει δημιουργηθεί ούτε εγκριθεί από τη Philips."
+
+#: src/philips_stevie/fota.py
+msgid "I understand that my turntable could be permanently damaged and I accept this risk."
+msgstr "Κατανοώ ότι το πικάπ μου μπορεί να υποστεί μόνιμη βλάβη και αποδέχομαι αυτόν τον κίνδυνο."
+
+#: src/philips_stevie/fota.py
+msgid "Firmware updates are turned off in this app."
+msgstr "Οι ενημερώσεις υλικολογισμικού είναι απενεργοποιημένες σε αυτήν την εφαρμογή."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "Μη έγκυρο άθροισμα ελέγχου MD5 (αναμενόμενο: {expected}, ληφθέν: {received})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "Μη έγκυρο μέγεθος υλικολογισμικού ({size} byte· αναμένεται μεταξύ {minimum} και {maximum})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "This firmware is made for another model ({model}), not for the TAV3000."
+msgstr "Αυτό το υλικολογισμικό προορίζεται για άλλο μοντέλο ({model}) και όχι για το TAV3000."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The size stated in the file header ({stated}) differs from the actual size ({actual})."
+msgstr "Το μέγεθος που δηλώνεται στην κεφαλίδα του αρχείου ({stated}) διαφέρει από το πραγματικό ({actual})."
+
+#: src/philips_stevie/fota.py
+msgid "The CRC32 checksum in the file header is wrong."
+msgstr "Το άθροισμα ελέγχου CRC32 στην κεφαλίδα του αρχείου είναι λανθασμένο."
+
+#: src/philips_stevie/fota.py
+msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
+msgstr "Το αρχείο δεν αναφέρει το μοντέλο TAV3000 («The Stevie-LE»)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file is not valid."
+msgstr "Το αρχείο υλικολογισμικού δεν είναι έγκυρο."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "HTTP error {code} from the firmware server: {error}"
+msgstr "Σφάλμα HTTP {code} από τον διακομιστή υλικολογισμικού: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Registration with the firmware server failed (code {code}): {error}"
+msgstr "Η εγγραφή στον διακομιστή υλικολογισμικού απέτυχε (κωδικός {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Sign-in to the firmware server failed (code {code}): {error}"
+msgstr "Η είσοδος στον διακομιστή υλικολογισμικού απέτυχε (κωδικός {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The firmware is already up to date."
+msgstr "Το υλικολογισμικό είναι ήδη ενημερωμένο."
+
+#: src/philips_stevie/fota.py
+msgid "An update is available."
+msgstr "Υπάρχει διαθέσιμη ενημέρωση."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "Ο έλεγχος υλικολογισμικού απέτυχε (κωδικός {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the firmware address does not use HTTPS."
+msgstr "Η λήψη απορρίφθηκε: η διεύθυνση του υλικολογισμικού δεν χρησιμοποιεί HTTPS."
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the file is too large to be a firmware."
+msgstr "Η λήψη απορρίφθηκε: το αρχείο είναι πολύ μεγάλο για υλικολογισμικό."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Incomplete download ({received} of {total} bytes)."
+msgstr "Ημιτελής λήψη ({received} από {total} byte)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file has changed since it was confirmed."
+msgstr "Το αρχείο υλικολογισμικού έχει αλλάξει μετά την επιβεβαίωσή του."
+
+#: src/philips_stevie/fota.py
+msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
+msgstr "Άγνωστη έκδοση υλικολογισμικού: πρέπει να περιέχεται στο όνομα του αρχείου (για παράδειγμα «_V55_» ή «0.0.55»)."
+
+#: src/philips_stevie/fota.py
+msgid "The previous update is still being verified."
+msgstr "Η προηγούμενη ενημέρωση βρίσκεται ακόμη υπό επαλήθευση."
+
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/controller.py src/philips_stevie/win/pages/device.py
+msgid "A firmware update is already in progress."
+msgstr "Βρίσκεται ήδη σε εξέλιξη ενημέρωση υλικολογισμικού."
+
+#: src/philips_stevie/fota.py
+msgid "The previous transfer is finishing. Try again in a few seconds."
+msgstr "Η προηγούμενη μεταφορά ολοκληρώνεται. Δοκιμάστε ξανά σε λίγα δευτερόλεπτα."
+
+#: src/philips_stevie/fota.py src/philips_stevie/win/pages/device.py
+msgid "Preparing the transfer…"
+msgstr "Προετοιμασία της μεταφοράς…"
+
+#: src/philips_stevie/fota.py
+msgid "Update canceled."
+msgstr "Η ενημέρωση ακυρώθηκε."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Internal error during the update: {error}"
+msgstr "Εσωτερικό σφάλμα κατά την ενημέρωση: {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable did not report its version in time."
+msgstr "Το πικάπ δεν ανέφερε εγκαίρως την έκδοσή του."
+
+#: src/philips_stevie/fota.py
+msgid "Timed out: the whole firmware was sent, but the turntable neither confirmed nor restarted. Wait a few minutes before turning it off, then check its version."
+msgstr "Έληξε το χρονικό όριο: στάλθηκε ολόκληρο το υλικολογισμικό, αλλά το πικάπ ούτε το επιβεβαίωσε ούτε επανεκκινήθηκε. Περιμένετε μερικά λεπτά προτού το απενεργοποιήσετε και, στη συνέχεια, ελέγξτε την έκδοσή του."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Timed out: the turntable no longer responds (step {step})."
+msgstr "Έληξε το χρονικό όριο: το πικάπ δεν ανταποκρίνεται πλέον (βήμα {step})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Bluetooth LE write error: {error}"
+msgstr "Σφάλμα εγγραφής Bluetooth LE: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The transfer details could not be saved: {error}"
+msgstr "Δεν ήταν δυνατή η αποθήκευση των στοιχείων της μεταφοράς: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transfer refused: the turntable asks to start at byte {requested} instead of {expected}."
+msgstr "Η μεταφορά απορρίφθηκε: το πικάπ ζητά να ξεκινήσει από το byte {requested} αντί για το {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable stopped the transfer before the end ({sent} of {total} bytes)."
+msgstr "Το πικάπ σταμάτησε τη μεταφορά πριν από το τέλος ({sent} από {total} byte)."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable is checking the firmware and restarting…"
+msgstr "Το πικάπ ελέγχει το υλικολογισμικό και επανεκκινείται…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Inconsistent request from the turntable (bytes {start} to {end} of {total}): transfer stopped."
+msgstr "Ασυνεπές αίτημα από το πικάπ (byte {start} έως {end} από {total}): η μεταφορά διακόπηκε."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable keeps asking for the same data: transfer stopped."
+msgstr "Το πικάπ ζητά συνεχώς τα ίδια δεδομένα: η μεταφορά διακόπηκε."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transferring… {percent}% ({done} / {total} KiB)"
+msgstr "Μεταφορά… {percent}% ({done} / {total} KiB)"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an invalid packet size ({size})."
+msgstr "Το πικάπ ανέφερε μη έγκυρο μέγεθος πακέτου ({size})."
+
+#: src/philips_stevie/fota.py
+msgid "Checking whether a transfer can be resumed…"
+msgstr "Έλεγχος αν μπορεί να συνεχιστεί η μεταφορά…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an update error (code {code})."
+msgstr "Το πικάπ ανέφερε σφάλμα ενημέρωσης (κωδικός {code})."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable reported the end of the update before receiving the whole firmware."
+msgstr "Το πικάπ ανέφερε το τέλος της ενημέρωσης προτού λάβει ολόκληρο το υλικολογισμικό."
+
+#: src/philips_stevie/fota.py
+msgid "Transfer finished, to be verified: waiting for the turntable to restart…"
+msgstr "Η μεταφορά ολοκληρώθηκε, απομένει η επαλήθευση: αναμονή για επανεκκίνηση του πικάπ…"
+
+#: src/philips_stevie/fota.py
+msgid "No reconnection is planned."
+msgstr "Δεν έχει προγραμματιστεί επανασύνδεση."
+
+#: src/philips_stevie/fota.py
+msgid "The update could not be verified."
+msgstr "Δεν ήταν δυνατή η επαλήθευση της ενημέρωσης."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable confirmed that it received the update."
+msgstr "Το πικάπ επιβεβαίωσε ότι έλαβε την ενημέρωση."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Reconnect the turntable and check that its version is {version}."
+msgstr "Συνδέστε ξανά το πικάπ και ελέγξτε ότι η έκδοσή του είναι {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Another turntable answered."
+msgstr "Απάντησε άλλο πικάπ."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The update failed: the turntable reports version {installed} instead of {expected}."
+msgstr "Η ενημέρωση απέτυχε: το πικάπ αναφέρει την έκδοση {installed} αντί για {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable has not restarted and still reports version {version}."
+msgstr "Το πικάπ δεν επανεκκινήθηκε και εξακολουθεί να αναφέρει την έκδοση {version}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Update successful: version {version} installed."
+msgstr "Επιτυχής ενημέρωση: εγκαταστάθηκε η έκδοση {version}."
+
+#: src/philips_stevie/fota.py
+msgid "This version was already installed before the update."
+msgstr "Αυτή η έκδοση ήταν ήδη εγκατεστημένη πριν από την ενημέρωση."
+
+#: src/philips_stevie/fota.py
+msgid "The version installed before the update is unknown."
+msgstr "Η έκδοση που ήταν εγκατεστημένη πριν από την ενημέρωση είναι άγνωστη."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable confirmed the update and is running version {version}."
+msgstr "Το πικάπ επιβεβαίωσε την ενημέρωση και λειτουργεί με την έκδοση {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Comparing versions cannot prove that the update succeeded."
+msgstr "Η σύγκριση των εκδόσεων δεν μπορεί να αποδείξει ότι η ενημέρωση πέτυχε."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reports version {version}."
+msgstr "Το πικάπ αναφέρει την έκδοση {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Bluetooth connection lost during the update."
+msgstr "Η σύνδεση Bluetooth χάθηκε κατά την ενημέρωση."
+
+#. TRANSLATORS: name of the turntable (record player) input
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Phono (Vinyl)"
+msgstr "Phono (βινύλιο)"
+
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Audio In (3.5 mm)"
+msgstr "Είσοδος ήχου (3,5 mm)"
+
+#: src/philips_stevie/protocol.py
+msgid "USB audio"
+msgstr "Ήχος USB"
+
+#. TRANSLATORS: optical digital audio input
+#: src/philips_stevie/protocol.py
+msgid "Optical"
+msgstr "Οπτική"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Balanced"
+msgstr "Ισορροπημένο"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Warm"
+msgstr "Ζεστό"
+
+#. TRANSLATORS: built-in sound style (tone of the music, more treble), not screen brightness
+#: src/philips_stevie/protocol.py
+msgid "Bright"
+msgstr "Φωτεινό"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Powerful"
+msgstr "Δυναμικό"
+
+#. TRANSLATORS: built-in sound style (clear, distinct sound), not the action of erasing
+#: src/philips_stevie/protocol.py
+msgid "Clear"
+msgstr "Καθαρό"
+
+#. TRANSLATORS: sound style set by the user
+#: src/philips_stevie/protocol.py
+msgid "Custom"
+msgstr "Προσαρμοσμένο"
+
+#: src/philips_stevie/protocol.py
+msgid "150 Hz"
+msgstr "150 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "300 Hz"
+msgstr "300 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "600 Hz"
+msgstr "600 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "1.2 kHz"
+msgstr "1,2 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "2.5 kHz"
+msgstr "2,5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "5 kHz"
+msgstr "5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "10 kHz"
+msgstr "10 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "Alpha waves"
+msgstr "Κύματα άλφα"
+
+#: src/philips_stevie/protocol.py
+msgid "Relaxation"
+msgstr "Χαλάρωση"
+
+#: src/philips_stevie/protocol.py
+msgid "Beta waves"
+msgstr "Κύματα βήτα"
+
+#. TRANSLATORS: soundscape that helps you concentrate
+#: src/philips_stevie/protocol.py
+msgid "Focus"
+msgstr "Συγκέντρωση"
+
+#: src/philips_stevie/protocol.py
+msgid "Pink noise"
+msgstr "Ροζ θόρυβος"
+
+#. TRANSLATORS: soundscape that covers surrounding noise
+#: src/philips_stevie/protocol.py
+msgid "Sound masking"
+msgstr "Κάλυψη θορύβου"
+
+#: src/philips_stevie/protocol.py
+msgid "5 min"
+msgstr "5 λεπτά"
+
+#: src/philips_stevie/protocol.py
+msgid "10 min"
+msgstr "10 λεπτά"
+
+#: src/philips_stevie/protocol.py
+msgid "15 min"
+msgstr "15 λεπτά"
+
+#: src/philips_stevie/protocol.py
+msgid "30 min"
+msgstr "30 λεπτά"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h"
+msgstr "1 ώρα"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h 30 min"
+msgstr "1 ώρα 30 λεπτά"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Low"
+msgstr "Χαμηλή"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Medium"
+msgstr "Μέτρια"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "High"
+msgstr "Υψηλή"
+
+#. TRANSLATORS: default name of a nearby Auracast broadcast
+#: src/philips_stevie/protocol.py
+#, python-brace-format
+msgid "Broadcast {number}"
+msgstr "Μετάδοση {number}"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ reception (RX)"
+msgstr "Λήψη Auracast™ (RX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play a nearby Auracast™ broadcast on the turntable."
+msgstr "Αναπαραγωγή κοντινής μετάδοσης Auracast™ στο πικάπ."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Current broadcast"
+msgstr "Τρέχουσα μετάδοση"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/events.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcast selected"
+msgstr "Δεν έχει επιλεγεί μετάδοση"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Refresh"
+msgstr "Ανανέωση"
+
+#. TRANSLATORS: narrow button, searches for nearby broadcasts or devices
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scan"
+msgstr "Σάρωση"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found"
+msgstr "Δεν βρέθηκαν μεταδόσεις Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ transmission (TX)"
+msgstr "Εκπομπή Auracast™ (TX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast the sound to several Auracast™ speakers or headphones."
+msgstr "Μεταδώστε τον ήχο σε πολλά ηχεία ή ακουστικά Auracast™."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Auracast™ broadcast"
+msgstr "Ενεργοποίηση μετάδοσης Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public"
+msgstr "Δημόσια"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Private"
+msgstr "Ιδιωτική"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast privacy"
+msgstr "Απόρρητο μετάδοσης"
+
+#: src/philips_stevie/ui/broadcast.py
+msgid "Password (4–16 characters)"
+msgstr "Κωδικός πρόσβασης (4–16 χαρακτήρες)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Save"
+msgstr "Αποθήκευση"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth output (BT Out)"
+msgstr "Έξοδος Bluetooth (BT Out)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play your records on Bluetooth headphones or a Bluetooth speaker (not needed with RCA)."
+msgstr "Ακούστε τους δίσκους σας σε ακουστικά ή ηχείο Bluetooth (δεν χρειάζεται με RCA)."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Bluetooth output"
+msgstr "Ενεργοποίηση εξόδου Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Paired devices"
+msgstr "Συζευγμένες συσκευές"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No paired devices"
+msgstr "Δεν υπάρχουν συζευγμένες συσκευές"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth Out discovery"
+msgstr "Εντοπισμός Bluetooth Out"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search for nearby speakers / headphones"
+msgstr "Αναζήτηση κοντινών ηχείων / ακουστικών"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No devices found"
+msgstr "Δεν βρέθηκαν συσκευές"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "LE Audio compatibility"
+msgstr "Συμβατότητα LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Next-generation Bluetooth option, available when the Bluetooth source is selected and the Auracast™ broadcast (TX) is off."
+msgstr "Επιλογή Bluetooth νέας γενιάς, διαθέσιμη όταν είναι επιλεγμένη η πηγή Bluetooth και η μετάδοση Auracast™ (TX) είναι ανενεργή."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on LE Audio"
+msgstr "Ενεργοποίηση LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth source only"
+msgstr "Μόνο για πηγή Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{address}  •  Connected"
+msgstr "{address}  •  Συνδεδεμένη"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Disconnect"
+msgstr "Αποσύνδεση"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connect"
+msgstr "Σύνδεση"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Forget this device"
+msgstr "Διαγραφή αυτής της συσκευής"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected  •  Active"
+msgstr "Με κωδικό πρόσβασης  •  Ενεργή"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast  •  Active"
+msgstr "Δημόσια μετάδοση  •  Ενεργή"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected"
+msgstr "Με κωδικό πρόσβασης"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast"
+msgstr "Δημόσια μετάδοση"
+
+#. TRANSLATORS: button, joins (starts receiving) an Auracast broadcast
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected"
+msgstr "Συνδεδεμένη"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Join"
+msgstr "Συμμετοχή"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ scan started…"
+msgstr "Η σάρωση Auracast™ ξεκίνησε…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Incorrect password for “{name}”. Please try again:"
+msgstr "Λανθασμένος κωδικός πρόσβασης για «{name}». Δοκιμάστε ξανά:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "The broadcast “{name}” is protected. Enter the password:"
+msgstr "Η μετάδοση «{name}» προστατεύεται. Εισαγάγετε τον κωδικό πρόσβασης:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password"
+msgstr "Κωδικός πρόσβασης Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password"
+msgstr "Κωδικός πρόσβασης μετάδοσης"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/widgets.py
+msgid "Cancel"
+msgstr "Ακύρωση"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Searching for Bluetooth Out devices…"
+msgstr "Αναζήτηση συσκευών Bluetooth Out…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth output (BT Out) is on. The Auracast™ broadcast will turn it off."
+msgstr "Η έξοδος Bluetooth (BT Out) είναι ενεργή. Η μετάδοση Auracast™ θα την απενεργοποιήσει."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The current source is Auracast™ (reception). Switch to Phono, Bluetooth or Audio In to broadcast."
+msgstr "Η τρέχουσα πηγή είναι το Auracast™ (λήψη). Για να μεταδώσετε, επιλέξτε Phono, Bluetooth ή είσοδο ήχου."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast mode conflict"
+msgstr "Διένεξη λειτουργιών μετάδοσης"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Continue"
+msgstr "Συνέχεια"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The password must be 4 to 16 characters long."
+msgstr "Ο κωδικός πρόσβασης πρέπει να έχει 4 έως 16 χαρακτήρες."
+
+#. TRANSLATORS: title of the section with source, volume and playback
+#: src/philips_stevie/ui/common.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py
+msgid "Listen"
+msgstr "Ακρόαση"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Sound & EQ"
+msgstr "Ήχος και EQ"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Broadcast"
+msgstr "Μετάδοση"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Remote"
+msgstr "Χειριστήριο"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value}%"
+msgstr "{value}%"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Disconnecting…"
+msgstr "Αποσύνδεση…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Disconnected from the turntable."
+msgstr "Έγινε αποσύνδεση από το πικάπ."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Connecting…"
+msgstr "Σύνδεση…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Turntable not found / Pairing required"
+msgstr "Το πικάπ δεν βρέθηκε / Απαιτείται σύζευξη"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr "1. Βεβαιωθείτε ότι το πικάπ είναι ενεργοποιημένο (μπαίνει σε αναμονή μετά από 15 λεπτά) και αποσυνδεδεμένο από την εφαρμογή για κινητά.\n2. Για σύζευξη του πικάπ με αυτήν την εφαρμογή, πατήστε το κουμπί αναπαραγωγής/παύσης ({key}) στο πικάπ."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+msgid "Close"
+msgstr "Κλείσιμο"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Try again"
+msgstr "Δοκιμή ξανά"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Cannot connect"
+msgstr "Αδυναμία σύνδεσης"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Searching…"
+msgstr "Αναζήτηση…"
+
+#: src/philips_stevie/ui/connection.py
+#, python-brace-format
+msgid "Bluetooth error: {error}"
+msgstr "Σφάλμα Bluetooth: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connection failed: {error}"
+msgstr "Η σύνδεση απέτυχε: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connected to {name}"
+msgstr "Συνδέθηκε με {name}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Bluetooth connection lost."
+msgstr "Η σύνδεση Bluetooth χάθηκε."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Not connected"
+msgstr "Χωρίς σύνδεση"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Could not send the command over Bluetooth: {error}"
+msgstr "Δεν ήταν δυνατή η αποστολή της εντολής μέσω Bluetooth: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Turntable information"
+msgstr "Πληροφορίες πικάπ"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Model"
+msgstr "Μοντέλο"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Bluetooth address"
+msgstr "Διεύθυνση Bluetooth"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Detailed versions"
+msgstr "Αναλυτικές εκδόσεις"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware version"
+msgstr "Έκδοση υλικολογισμικού"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Pairing"
+msgstr "Σύζευξη"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Press Play/Pause ({key}) on the turntable."
+msgstr "Πατήστε το κουμπί αναπαραγωγής/παύσης ({key}) στο πικάπ."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "Εφαρμογή"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
+msgstr "Αυτό είναι ένα ανεξάρτητο έργο. Δεν έχει δημιουργηθεί ούτε εγκριθεί και δεν υποστηρίζεται από τη Philips ή την TP Vision."
+
+#: src/philips_stevie/ui/device.py
+msgid "About"
+msgstr "Πληροφορίες"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Γλώσσα"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "Εφαρμόζεται μετά την επανεκκίνηση"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Αυτόματα (σύστημα)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση της γλώσσας."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "Η νέα γλώσσα θα χρησιμοποιηθεί την επόμενη φορά που θα ανοίξετε την εφαρμογή."
+
+#: src/philips_stevie/ui/device.py
+msgid "Firmware updates"
+msgstr "Ενημερώσεις υλικολογισμικού"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips server"
+msgstr "Επίσημος διακομιστής της Philips"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Click “Check” to look for updates."
+msgstr "Κάντε κλικ στο «Έλεγχος» για αναζήτηση ενημερώσεων."
+
+#. TRANSLATORS: narrow button, checks for a firmware update
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check"
+msgstr "Έλεγχος"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "What’s new"
+msgstr "Τι νέο υπάρχει"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download and install"
+msgstr "Λήψη και εγκατάσταση"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Local firmware file"
+msgstr "Τοπικό αρχείο υλικολογισμικού"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official .bin or .ufw file for TAV3000 (size, CRC32 and model are checked)."
+msgstr "Επίσημο αρχείο .bin ή .ufw για το TAV3000 (ελέγχονται το μέγεθος, το CRC32 και το μοντέλο)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose…"
+msgstr "Επιλογή…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Cancel update"
+msgstr "Ακύρωση ενημέρωσης"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable first to read its firmware version."
+msgstr "Συνδέστε πρώτα το πικάπ για να διαβαστεί η έκδοση του υλικολογισμικού του."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check for updates?"
+msgstr "Έλεγχος για ενημερώσεις;"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Contacting the official Philips server…"
+msgstr "Επικοινωνία με τον επίσημο διακομιστή της Philips…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Update available: {latest} (current: {current})"
+msgstr "Διαθέσιμη ενημέρωση: {latest} (τρέχουσα: {current})"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips update."
+msgstr "Επίσημη ενημέρωση της Philips."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Up to date ({version}): {message}"
+msgstr "Ενημερωμένο ({version}): {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Downloading the official firmware…"
+msgstr "Λήψη του επίσημου υλικολογισμικού…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download finished. An update is already in progress; start the installation again afterwards."
+msgstr "Η λήψη ολοκληρώθηκε. Βρίσκεται ήδη σε εξέλιξη άλλη ενημέρωση· ξεκινήστε ξανά την εγκατάσταση όταν τελειώσει."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "Η λήψη απέτυχε: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable before starting an update."
+msgstr "Συνδέστε το πικάπ προτού ξεκινήσετε μια ενημέρωση."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose a Philips firmware file (.bin / .ufw)"
+msgstr "Επιλογή αρχείου υλικολογισμικού Philips (.bin / .ufw)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Turntable disconnected."
+msgstr "Το πικάπ αποσυνδέθηκε."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "The file could not be read: {error}"
+msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Unknown firmware version. Keep the original name of the official file, which contains it (for example “_V55_”)."
+msgstr "Άγνωστη έκδοση υλικολογισμικού. Διατηρήστε το αρχικό όνομα του επίσημου αρχείου, το οποίο την περιέχει (για παράδειγμα «_V55_»)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (verified with the Philips server)"
+msgstr "MD5: {md5} (επαληθεύτηκε με τον διακομιστή της Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (not verified by the Philips server)"
+msgstr "MD5: {md5} (δεν επαληθεύτηκε από τον διακομιστή της Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "File: {name}"
+msgstr "Αρχείο: {name}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Size: {size} byte"
+msgid_plural "Size: {size} bytes"
+msgstr[0] "Μέγεθος: {size} byte"
+msgstr[1] "Μέγεθος: {size} byte"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Target version: {version}"
+msgstr "Έκδοση προς εγκατάσταση: {version}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Warning: {message}"
+msgstr "Προειδοποίηση: {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
+msgstr "Αυτή η έκδοση είναι ήδη εγκατεστημένη, επομένως η σύγκριση των εκδόσεων δεν θα μπορεί να αποδείξει ότι η ενημέρωση πέτυχε."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+msgstr "ΜΗΝ απενεργοποιήσετε το πικάπ ή το Bluetooth μέχρι να ολοκληρωθεί η μεταφορά."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install this firmware update?"
+msgstr "Να εγκατασταθεί αυτή η ενημέρωση υλικολογισμικού;"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install now"
+msgstr "Εγκατάσταση τώρα"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware rejected"
+msgstr "Το υλικολογισμικό απορρίφθηκε"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "{reason}\n\nNothing was sent to the turntable."
+msgstr "{reason}\n\nΔεν στάλθηκε τίποτα στο πικάπ."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "The update could not be started: {error}"
+msgstr "Δεν ήταν δυνατή η έναρξη της ενημέρωσης: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Restarting…"
+msgstr "Επανεκκίνηση…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Could not reconnect to the turntable."
+msgstr "Δεν ήταν δυνατή η επανασύνδεση με το πικάπ."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Checking the result: reconnecting to the turntable (attempt {attempt} of {total})…"
+msgstr "Έλεγχος του αποτελέσματος: επανασύνδεση με το πικάπ (προσπάθεια {attempt} από {total})…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The turntable now accepts this computer."
+msgstr "Το πικάπ δέχεται πλέον αυτόν τον υπολογιστή."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/sonic.py
+#, python-brace-format
+msgid "Playing: {name}"
+msgstr "Αναπαράγεται: {name}"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Stopped"
+msgstr "Σταμάτησε"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search in progress…"
+msgstr "Αναζήτηση σε εξέλιξη…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scanning for Auracast™…"
+msgstr "Σάρωση για Auracast™…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ broadcasts found."
+msgstr "Βρέθηκαν μεταδόσεις Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found."
+msgstr "Δεν βρέθηκαν μεταδόσεις Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcasts found"
+msgstr "Δεν βρέθηκαν μεταδόσεις"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "The Auracast™ scan failed."
+msgstr "Η σάρωση Auracast™ απέτυχε."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected to the Auracast™ broadcast."
+msgstr "Συνδέθηκε στη μετάδοση Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "This Auracast™ broadcast could not be joined."
+msgstr "Δεν ήταν δυνατή η συμμετοχή σε αυτήν τη μετάδοση Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password saved."
+msgstr "Ο κωδικός πρόσβασης Auracast™ αποθηκεύτηκε."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The source cannot be changed right now."
+msgstr "Δεν είναι δυνατή η αλλαγή της πηγής αυτήν τη στιγμή."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/widgets.py
+msgid "Mute (M)"
+msgstr "Σίγαση (M)"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Unmute (M)"
+msgstr "Κατάργηση σίγασης (M)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Audio source"
+msgstr "Πηγή ήχου"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down (↓)"
+msgstr "Μείωση έντασης (↓)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up (↑)"
+msgstr "Αύξηση έντασης (↑)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Previous"
+msgstr "Προηγούμενο"
+
+#. TRANSLATORS: "Space" is the space bar
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Play / Pause (Space)"
+msgstr "Αναπαραγωγή / Παύση (Διάστημα)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Next"
+msgstr "Επόμενο"
+
+#. TRANSLATORS: keyboard shortcuts; "Space" is the space bar, M is the M key
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Space: play/pause  •  M: mute  •  ↑/↓: volume  •  1–4: source"
+msgstr "Διάστημα: αναπαραγωγή/παύση  •  M: σίγαση  •  ↑/↓: ένταση  •  1–4: πηγή"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Quick EQ preset (PC)"
+msgstr "Γρήγορο προφίλ EQ (υπολογιστής)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Saved preset"
+msgstr "Αποθηκευμένο προφίλ"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
+msgid "Apply"
+msgstr "Εφαρμογή"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Power / Standby"
+msgstr "Τροφοδοσία / Αναμονή"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth (long press: pairing mode)"
+msgstr "Bluetooth (παρατεταμένο πάτημα: λειτουργία σύζευξης)"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth pairing command sent"
+msgstr "Στάλθηκε η εντολή σύζευξης Bluetooth"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume +"
+msgstr "Ένταση +"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Play / Pause"
+msgstr "Αναπαραγωγή / Παύση"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume −"
+msgstr "Ένταση −"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Sound style (EQ)"
+msgstr "Στυλ ήχου (EQ)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Ανανέωση κατάστασης (Ctrl+R)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Μίνι προβολή (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py
+msgid "Standby / Power"
+msgstr "Αναμονή / Τροφοδοσία"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer."
+msgstr "Απαιτείται σύζευξη: πατήστε το κουμπί αναπαραγωγής/παύσης ({key}) στο πικάπ για να επιτραπεί η πρόσβαση σε αυτόν τον υπολογιστή."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "I pressed it"
+msgstr "Το πάτησα"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "Full view (Ctrl+M)"
+msgstr "Πλήρης προβολή (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Connect / Disconnect"
+msgstr "Σύνδεση / Αποσύνδεση"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "EQ preset"
+msgstr "Προφίλ EQ"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Built-in Sonic mode"
+msgstr "Ενσωματωμένη λειτουργία Sonic"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscapes played by the turntable itself (no audio from the PC or phone)."
+msgstr "Ηχοτοπία που αναπαράγει το ίδιο το πικάπ (χωρίς ήχο από τον υπολογιστή ή το τηλέφωνο)."
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscape"
+msgstr "Ηχοτοπίο"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Status"
+msgstr "Κατάσταση"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Start"
+msgstr "Έναρξη"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Stop"
+msgstr "Διακοπή"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Sleep timer"
+msgstr "Χρονοδιακόπτης ύπνου"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Volume presets"
+msgstr "Στάθμες έντασης"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Fine adjustment"
+msgstr "Μικρορύθμιση"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Built-in sound style"
+msgstr "Ενσωματωμένο στυλ ήχου"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "PC presets"
+msgstr "Προφίλ υπολογιστή"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save current settings"
+msgstr "Αποθήκευση τρεχουσών ρυθμίσεων"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "e.g. Vinyl, evening"
+msgstr "π.χ. Βινύλιο, βράδυ"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save a new PC preset"
+msgstr "Αποθήκευση νέου προφίλ στον υπολογιστή"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Delete this preset"
+msgstr "Διαγραφή αυτού του προφίλ"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Bass & Treble"
+msgstr "Μπάσα και πρίμα"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset bass and treble"
+msgstr "Επαναφορά μπάσων και πρίμων"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "7-band equalizer (Custom)"
+msgstr "Ισοσταθμιστής 7 ζωνών (Προσαρμοσμένο)"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset the 7-band equalizer"
+msgstr "Επαναφορά του ισοσταθμιστή 7 ζωνών"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "{frequency} band"
+msgstr "Ζώνη {frequency}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Enter a name for the preset."
+msgstr "Εισαγάγετε ένα όνομα για το προφίλ."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset saved: {name}"
+msgstr "Το προφίλ αποθηκεύτηκε: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset deleted: {name}"
+msgstr "Το προφίλ διαγράφηκε: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "Bass and treble reset."
+msgstr "Έγινε επαναφορά των μπάσων και των πρίμων."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "7-band equalizer reset."
+msgstr "Έγινε επαναφορά του ισοσταθμιστή 7 ζωνών."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Turn it on, disconnect the mobile app, then press its Play/Pause button ({key})."
+msgstr "Ενεργοποιήστε το, αποσυνδέστε την εφαρμογή για κινητά και πατήστε το κουμπί αναπαραγωγής/παύσης του ({key})."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing: press Play/Pause ({key}) on the turntable."
+msgstr "Σύζευξη: πατήστε το κουμπί αναπαραγωγής/παύσης ({key}) στο πικάπ."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "{title} (Ctrl+{number})"
+msgstr "{title} (Ctrl+{number})"
+
+#: src/philips_stevie/win/app.py
+msgid "Mini mode"
+msgstr "Μίνι προβολή"
+
+#: src/philips_stevie/win/app.py
+msgid "Standby"
+msgstr "Αναμονή"
+
+#: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
+msgid "Turntable not found"
+msgstr "Το πικάπ δεν βρέθηκε"
+
+#: src/philips_stevie/win/app.py
+msgid "FOLDER"
+msgstr "ΦΑΚΕΛΟΣ"
+
+#: src/philips_stevie/win/app.py
+msgid "Save a screenshot of each view, then quit"
+msgstr "Αποθήκευση στιγμιότυπου οθόνης κάθε προβολής και έξοδος"
+
+#: src/philips_stevie/win/ble.py
+msgid "No Bluetooth adapter was detected on this PC."
+msgstr "Δεν εντοπίστηκε προσαρμογέας Bluetooth σε αυτόν τον υπολογιστή."
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth adapter of this PC does not support Bluetooth Low Energy (BLE)."
+msgstr "Ο προσαρμογέας Bluetooth αυτού του υπολογιστή δεν υποστηρίζει Bluetooth χαμηλής ενέργειας (BLE)."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth is turned off. Turn it on in Windows settings, then try again."
+msgstr "Το Bluetooth είναι απενεργοποιημένο. Ενεργοποιήστε το στις ρυθμίσεις των Windows και δοκιμάστε ξανά."
+
+#. TRANSLATORS: “Privacy & security” is a section of the Windows settings; use its name in your language
+#: src/philips_stevie/win/ble.py
+msgid "Windows denies access to Bluetooth. Allow it in Privacy & security."
+msgstr "Τα Windows δεν επιτρέπουν την πρόσβαση στο Bluetooth. Επιτρέψτε την στην ενότητα «Προστασία προσωπικών δεδομένων και ασφάλεια»."
+
+#: src/philips_stevie/win/ble.py
+msgid "Access to Bluetooth is blocked by the administrator of this PC."
+msgstr "Η πρόσβαση στο Bluetooth έχει αποκλειστεί από τον διαχειριστή αυτού του υπολογιστή."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "The Bluetooth module “bleak” cannot be used: {error}"
+msgstr "Δεν είναι δυνατή η χρήση της λειτουργικής μονάδας Bluetooth «bleak»: {error}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth unavailable: {error}"
+msgstr "Το Bluetooth δεν είναι διαθέσιμο: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth connection has been shut down."
+msgstr "Η σύνδεση Bluetooth έχει τερματιστεί."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out."
+msgstr "Έληξε το χρονικό όριο."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connection canceled."
+msgstr "Η σύνδεση ακυρώθηκε."
+
+#: src/philips_stevie/win/ble.py
+msgid "Could not connect to the turntable: timed out."
+msgstr "Δεν ήταν δυνατή η σύνδεση με το πικάπ: έληξε το χρονικό όριο."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connecting to the saved turntable…"
+msgstr "Σύνδεση με το αποθηκευμένο πικάπ…"
+
+#. TRANSLATORS: name of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "saved address"
+msgstr "αποθηκευμένη διεύθυνση"
+
+#: src/philips_stevie/win/ble.py
+msgid "Searching for the turntable…"
+msgstr "Αναζήτηση του πικάπ…"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and that no other device (mobile app, another PC) is connected to it."
+msgstr "Το πικάπ Philips δεν βρέθηκε μέσω Bluetooth. Βεβαιωθείτε ότι είναι ενεργοποιημένο και ότι δεν έχει συνδεθεί σε αυτό άλλη συσκευή (εφαρμογή για κινητά, άλλος υπολογιστής)."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Connecting to {name} (attempt {number}/{total})…"
+msgstr "Σύνδεση με {name} (προσπάθεια {number}/{total})…"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "attempt {number}"
+msgstr "προσπάθεια {number}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Could not connect to {name} ({count} attempt): {error}"
+msgid_plural "Could not connect to {name} ({count} attempts): {error}"
+msgstr[0] "Δεν ήταν δυνατή η σύνδεση με {name} ({count} προσπάθεια): {error}"
+msgstr[1] "Δεν ήταν δυνατή η σύνδεση με {name} ({count} προσπάθειες): {error}"
+
+#. TRANSLATORS: result of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "canceled"
+msgstr "ακυρώθηκε"
+
+#: src/philips_stevie/win/ble.py
+msgid "The connection timed out."
+msgstr "Έληξε το χρονικό όριο της σύνδεσης."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while turning on notifications."
+msgstr "Έληξε το χρονικό όριο κατά την ενεργοποίηση των ειδοποιήσεων."
+
+#: src/philips_stevie/win/ble.py
+msgid "Philips turntable"
+msgstr "Πικάπ Philips"
+
+#: src/philips_stevie/win/ble.py
+msgid "The control service cannot be reached: another program on this PC may already be using the turntable."
+msgstr "Δεν είναι δυνατή η πρόσβαση στην υπηρεσία ελέγχου: ίσως κάποιο άλλο πρόγραμμα σε αυτόν τον υπολογιστή χρησιμοποιεί ήδη το πικάπ."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while starting the search."
+msgstr "Έληξε το χρονικό όριο κατά την έναρξη της αναζήτησης."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth search failed: {error}"
+msgstr "Η αναζήτηση Bluetooth απέτυχε: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while stopping the search."
+msgstr "Έληξε το χρονικό όριο κατά τη διακοπή της αναζήτησης."
+
+#: src/philips_stevie/win/ble.py
+msgid "The disconnection timed out."
+msgstr "Έληξε το χρονικό όριο της αποσύνδεσης."
+
+#: src/philips_stevie/win/ble.py
+msgid "The turntable did not answer in time."
+msgstr "Το πικάπ δεν απάντησε εγκαίρως."
+
+#: src/philips_stevie/win/ble.py
+msgid "Another Bluetooth operation is still blocking the connection."
+msgstr "Μια άλλη λειτουργία Bluetooth εξακολουθεί να μπλοκάρει τη σύνδεση."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth link lost."
+msgstr "Η σύνδεση Bluetooth διακόπηκε."
+
+#: src/philips_stevie/win/cli.py
+msgid "If Stevie Control is open on this PC, close it or disconnect it there, then try again."
+msgstr "Αν το Stevie Control είναι ανοιχτό σε αυτόν τον υπολογιστή, κλείστε το ή αποσυνδέστε το πικάπ από εκεί και δοκιμάστε ξανά."
+
+#: src/philips_stevie/win/cli.py
+msgid "Press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "Πατήστε το κουμπί αναπαραγωγής/παύσης (▶⏸) στο πικάπ για να γίνει η σύζευξη."
+
+#: src/philips_stevie/win/compact.py
+msgid "Full view"
+msgstr "Πλήρης προβολή"
+
+#: src/philips_stevie/win/compact.py
+msgid "Cancel connection"
+msgstr "Ακύρωση σύνδεσης"
+
+#: src/philips_stevie/win/compact.py
+msgid "Disconnecting"
+msgstr "Γίνεται αποσύνδεση"
+
+#: src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Διακόψτε πρώτα τη μετάδοση Auracast™ (ενότητα «Μετάδοση»)."
+
+#: src/philips_stevie/win/diag.py
+msgid "connection lost"
+msgstr "η σύνδεση χάθηκε"
+
+#: src/philips_stevie/win/diag.py
+msgid "no answer"
+msgstr "καμία απάντηση"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "FAILED, {error}"
+msgstr "ΑΠΟΤΥΧΙΑ, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+msgstr[1] "{count} byte"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{value} (write {write} s, answer {answer} s)"
+msgstr "{value} (εγγραφή {write} s, απάντηση {answer} s)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Bluetooth diagnostics (read only): {date}, {system}"
+msgstr "Διαγνωστικός έλεγχος Bluetooth (μόνο ανάγνωση): {date}, {system}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter or search: FAILED, {error}"
+msgstr "Προσαρμογέας ή αναζήτηση: ΑΠΟΤΥΧΙΑ, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter: present. {duration} s scan: {count} device seen."
+msgid_plural "Adapter: present. {duration} s scan: {count} devices seen."
+msgstr[0] "Προσαρμογέας: υπάρχει. Σάρωση {duration} s: εντοπίστηκε {count} συσκευή."
+msgstr[1] "Προσαρμογέας: υπάρχει. Σάρωση {duration} s: εντοπίστηκαν {count} συσκευές."
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{name} [{address}], address type: {type}, {rssi} dBm"
+msgstr "{name} [{address}], τύπος διεύθυνσης: {type}, {rssi} dBm"
+
+#: src/philips_stevie/win/diag.py
+msgid "No Philips turntable among them (off, in standby or already connected elsewhere?)"
+msgstr "Δεν υπάρχει πικάπ Philips ανάμεσά τους (απενεργοποιημένο, σε αναμονή ή ήδη συνδεδεμένο αλλού;)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Attempt “{name}”: {result} ({duration} s)"
+msgstr "Προσπάθεια «{name}»: {result} ({duration} s)"
+
+#: src/philips_stevie/win/diag.py
+msgid "succeeded"
+msgstr "πέτυχε"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: FAILED after {duration} s, {error}"
+msgstr "Σύνδεση: ΑΠΟΤΥΧΙΑ μετά από {duration} s, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: {name} [{address}] in {duration} s, MTU {mtu}"
+msgstr "Σύνδεση: {name} [{address}] σε {duration} s, MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: succeeded in {duration} s, final MTU {mtu}"
+msgstr "Αποσύνδεση: πέτυχε σε {duration} s, τελικό MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: TIMED OUT after {duration} s, final MTU {mtu}"
+msgstr "Αποσύνδεση: ΛΗΞΗ ΧΡΟΝΙΚΟΥ ΟΡΙΟΥ μετά από {duration} s, τελικό MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: succeeded in {duration} s, {count} attempt"
+msgid_plural "Cycle {number}/{total}: succeeded in {duration} s, {count} attempts"
+msgstr[0] "Κύκλος {number}/{total}: πέτυχε σε {duration} s, {count} προσπάθεια"
+msgstr[1] "Κύκλος {number}/{total}: πέτυχε σε {duration} s, {count} προσπάθειες"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: FAILED after {duration} s, {count} attempt: {error}"
+msgid_plural "Cycle {number}/{total}: FAILED after {duration} s, {count} attempts: {error}"
+msgstr[0] "Κύκλος {number}/{total}: ΑΠΟΤΥΧΙΑ μετά από {duration} s, {count} προσπάθεια: {error}"
+msgstr[1] "Κύκλος {number}/{total}: ΑΠΟΤΥΧΙΑ μετά από {duration} s, {count} προσπάθειες: {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Read: FAILED, {error}"
+msgstr "Ανάγνωση: ΑΠΟΤΥΧΙΑ, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed cycles: {failed}/{total}"
+msgstr "Αποτυχημένοι κύκλοι: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed attempts: {failed}/{total}"
+msgstr "Αποτυχημένες προσπάθειες: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Unexpected disconnections: {count}"
+msgstr "Μη αναμενόμενες αποσυνδέσεις: {count}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection time: {min} s min., {median} s median, {max} s max."
+msgstr "Χρόνος σύνδεσης: ελάχ. {min} s, διάμεσος {median} s, μέγ. {max} s."
+
+#: src/philips_stevie/win/diag.py
+msgid "Bluetooth diagnostics of the turntable, read only (no setting is changed)."
+msgstr "Διαγνωστικός έλεγχος Bluetooth του πικάπ, μόνο ανάγνωση (δεν αλλάζει καμία ρύθμιση)."
+
+#: src/philips_stevie/win/diag.py
+msgid "Connection/disconnection cycles (default: 20)"
+msgstr "Κύκλοι σύνδεσης/αποσύνδεσης (προεπιλογή: 20)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Length of the first scan in seconds (default: 8)"
+msgstr "Διάρκεια της πρώτης σάρωσης σε δευτερόλεπτα (προεπιλογή: 8)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Pause between two cycles in seconds (default: 1)"
+msgstr "Παύση μεταξύ δύο κύκλων σε δευτερόλεπτα (προεπιλογή: 1)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Address to try first (otherwise the saved one)"
+msgstr "Διεύθυνση που θα δοκιμαστεί πρώτη (διαφορετικά, η αποθηκευμένη)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Scan again at each cycle, without the saved address"
+msgstr "Νέα σάρωση σε κάθε κύκλο, χωρίς την αποθηκευμένη διεύθυνση"
+
+#: src/philips_stevie/win/diag.py
+msgid "Also write the report in JSON format"
+msgstr "Εγγραφή της αναφοράς και σε μορφή JSON"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "JSON report: {path}"
+msgstr "Αναφορά JSON: {path}"
+
+#: src/philips_stevie/win/language.py
+msgid "Cut"
+msgstr "Αποκοπή"
+
+#: src/philips_stevie/win/language.py
+msgid "Copy"
+msgstr "Αντιγραφή"
+
+#: src/philips_stevie/win/language.py
+msgid "Paste"
+msgstr "Επικόλληση"
+
+#: src/philips_stevie/win/language.py
+msgid "Undo"
+msgstr "Αναίρεση"
+
+#: src/philips_stevie/win/language.py
+msgid "Select all"
+msgstr "Επιλογή όλων"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast view"
+msgstr "Προβολή μετάδοσης"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "4 to 16 characters"
+msgstr "4 έως 16 χαρακτήρες"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Password"
+msgstr "Κωδικός πρόσβασης"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password, 4 to 16 characters"
+msgstr "Κωδικός πρόσβασης μετάδοσης, 4 έως 16 χαρακτήρες"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Unnamed broadcast"
+msgstr "Μετάδοση χωρίς όνομα"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{action}: {name}"
+msgstr "{action}: {name}"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Forget this device: {name}"
+msgstr "Διαγραφή αυτής της συσκευής: {name}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update successful"
+msgstr "Επιτυχής ενημέρωση"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update failed"
+msgstr "Αποτυχία ενημέρωσης"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Result not verified"
+msgstr "Μη επαληθευμένο αποτέλεσμα"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Firmware update"
+msgstr "Ενημέρωση υλικολογισμικού"
+
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Έκδοση {version}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 ή νεότερη"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Download"
+msgstr "Λήψη"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Υλικολογισμικό Philips"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update in progress"
+msgstr "Ενημέρωση σε εξέλιξη"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Verification"
+msgstr "Επαλήθευση"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Pause"
+msgstr "Παύση"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Play"
+msgstr "Αναπαραγωγή"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "Active"
+msgstr "Ενεργό"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "PAIRING: long press on Bluetooth"
+msgstr "PAIRING: παρατεταμένο πάτημα στο Bluetooth"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Preset name"
+msgstr "Όνομα προφίλ"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "B: flat 0 dB"
+msgstr "B: επίπεδη, 0 dB"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Return to my curve"
+msgstr "Επιστροφή στην καμπύλη μου"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restore my curve"
+msgstr "Επαναφορά της καμπύλης μου"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restores the curve you had before comparing with flat"
+msgstr "Επαναφέρει την καμπύλη που είχατε πριν από τη σύγκριση με την επίπεδη"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "A: my curve"
+msgstr "A: η καμπύλη μου"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Compare with flat (0 dB)"
+msgstr "Σύγκριση με επίπεδη (0 dB)"
+
+#: src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "A/B comparison, {state}"
+msgstr "Σύγκριση A/B, {state}"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του προφίλ."
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be deleted."
+msgstr "Δεν ήταν δυνατή η διαγραφή του προφίλ."
+
+#: src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Ενεργό"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Off"
+msgstr "Ανενεργό"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down"
+msgstr "Μείωση έντασης"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up"
+msgstr "Αύξηση έντασης"
+
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "Equalizer curve: {values}"
+msgstr "Καμπύλη ισοσταθμιστή: {values}"

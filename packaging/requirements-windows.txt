@@ -1,0 +1,5 @@
+bleak
+PySide6
+PySide6-Fluent-Widgets
+pillow
+pyinstaller

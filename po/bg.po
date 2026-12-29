@@ -1,0 +1,2252 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: philips-stevie\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: bg\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "A firmware update is in progress. Please wait or cancel it."
+msgstr "Извършва се актуализация на фърмуера. Изчакайте или я отменете."
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Control the Philips TAV3000 “The Stevie” turntable"
+msgstr "Управление на грамофона Philips TAV3000 „The Stevie“"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Do not connect automatically at startup"
+msgstr "Без автоматично свързване при стартиране"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Build the window, then quit"
+msgstr "Създаване на прозореца и изход"
+
+#: src/philips_stevie/ble_client.py
+msgid "No Bluetooth adapter (org.bluez.Adapter1) found."
+msgstr "Не е намерен Bluetooth адаптер (org.bluez.Adapter1)."
+
+#: src/philips_stevie/ble_client.py
+#, python-brace-format
+msgid "Characteristic {characteristic} (service {service}) not found on {device}."
+msgstr "Характеристиката {characteristic} (услуга {service}) не е намерена на {device}."
+
+#: src/philips_stevie/ble_client.py
+msgid "Bluetooth connection lost while reading the Bluetooth LE services."
+msgstr "Bluetooth връзката прекъсна при четенето на услугите Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Timed out while reading the Bluetooth LE services."
+msgstr "Времето за изчакване изтече при четенето на услугите Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "Свързването не бе успешно."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Bluetooth connection lost during setup."
+msgstr "Bluetooth връзката прекъсна по време на настройването."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Not connected to the turntable."
+msgstr "Няма връзка с грамофона."
+
+#: src/philips_stevie/cli.py
+msgid "Bluetooth is busy with another connection. Try again in a few seconds."
+msgstr "Bluetooth е зает с друга връзка. Опитайте отново след няколко секунди."
+
+#: src/philips_stevie/cli.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and disconnected from the mobile app, then press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "Грамофонът Philips не е намерен по Bluetooth. Проверете дали е включен и дали връзката му с мобилното приложение е прекъсната, след което натиснете бутона за възпроизвеждане/пауза (▶⏸) на грамофона, за да го сдвоите."
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth link lost before the turntable answered."
+msgstr "Bluetooth връзката прекъсна, преди грамофонът да отговори."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: no command was sent."
+msgstr "Състоянието на грамофона не можа да бъде прочетено: не е изпратена команда."
+
+#. TRANSLATORS: {label} is the setting that was changed, for example “Volume”
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable."
+msgstr "{label}: командата е изпратена, но не е потвърдена от грамофона."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable (requested: {expected}, reported: {seen})."
+msgstr "{label}: командата е изпратена, но не е потвърдена от грамофона (зададено: {expected}, отчетено: {seen})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Pairing required: press the Play/Pause button (▶⏸) on the turntable, then try again."
+msgstr "Необходимо е сдвояване: натиснете бутона за възпроизвеждане/пауза (▶⏸) на грамофона и опитайте отново."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume"
+msgstr "Сила на звука"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "off"
+msgstr "изкл."
+
+#. TRANSLATORS: state of the mute setting
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "on"
+msgstr "вкл."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py src/philips_stevie/win/widgets.py
+msgid "Mute"
+msgstr "Без звук"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: the turntable refused the change (code {code})."
+msgstr "Източник: грамофонът отхвърли промяната (код {code})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Source"
+msgstr "Източник"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sound style"
+msgstr "Стил на звука"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 1 to 4)"
+msgstr "Еквалайзер (ленти 1–4)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 5 to 7)"
+msgstr "Еквалайзер (ленти 5–7)"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "off"
+msgstr "изключен"
+
+#. TRANSLATORS: state of the Sonic mode (soundscapes)
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "on"
+msgstr "включен"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode"
+msgstr "Режим Sonic"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic timer"
+msgstr "Таймер на Sonic"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Sonic volume"
+msgstr "Сила на звука на Sonic"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button {key}"
+msgstr "Бутон {key}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{error} Already applied: {settings}."
+msgstr "{error} Вече е приложено: {settings}."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: it did not answer in time."
+msgstr "Състоянието на грамофона не можа да бъде прочетено: той не отговори навреме."
+
+#. TRANSLATORS: value that the turntable did not report
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "unknown"
+msgstr "неизвестно"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value} dB"
+msgstr "{value} dB"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum}"
+msgstr "{volume} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum} [MUTED]"
+msgstr "{volume} / {maximum} [БЕЗ ЗВУК]"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/app.py
+msgid "Turntable"
+msgstr "Грамофон"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Bass"
+msgstr "Ниски"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Treble"
+msgstr "Високи"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer"
+msgstr "Еквалайзер"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "Off"
+msgstr "Изкл."
+
+#. TRANSLATORS: state of the Bluetooth output (BT Out)
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "On"
+msgstr "Вкл."
+
+#. TRANSLATORS: state of the Auracast broadcast sent by the turntable
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Broadcasting"
+msgstr "Излъчва се"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Stopped"
+msgstr "Спряно"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid volume: {value} (expected: 0..{maximum}, +N or -N)."
+msgstr "Невалидна сила на звука: {value} (очаква се: 0..{maximum}, +N или -N)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level}"
+msgstr "Сила на звука: {level}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The current volume could not be read: no command was sent."
+msgstr "Текущата сила на звука не можа да бъде прочетена: не е изпратена команда."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level} / {maximum}"
+msgstr "Сила на звука: {level} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid value for {command} (choices: {choices})."
+msgstr "Невалидна стойност за {command} (възможности: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "The mute state could not be read: no command was sent."
+msgstr "Състоянието на „Без звук“ не можа да бъде прочетено: не е изпратена команда."
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: off"
+msgstr "Без звук: изкл."
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: on"
+msgstr "Без звук: вкл."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown source: {name} (choices: {choices})."
+msgstr "Неизвестен източник: {name} (възможности: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: {name}"
+msgstr "Източник: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown sound style: {name} (choices: {choices})."
+msgstr "Неизвестен стил на звука: {name} (възможности: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sound style: {name}"
+msgstr "Стил на звука: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Bass {bass} dB, treble {treble} dB"
+msgstr "Ниски {bass} dB, високи {treble} dB"
+
+#: src/philips_stevie/cli_core.py
+msgid "Give the name of the preset to apply."
+msgstr "Посочете името на профила, който да се приложи."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Preset not found: {name}"
+msgstr "Профилът не е намерен: {name}"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Preset applied: {name}"
+msgstr "Приложен профил: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown preset action: {action}"
+msgstr "Неизвестно действие с профил: {action}"
+
+#: src/philips_stevie/cli_core.py
+msgid "--timer and --vol cannot be used with “sonic off”."
+msgstr "--timer и --vol не могат да се използват със „sonic off“."
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode: off"
+msgstr "Режим Sonic: изключен"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown Sonic mode: {name} (choices: {choices})."
+msgstr "Неизвестен режим Sonic: {name} (възможности: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid timer for {mode}: {value} (choices: {choices})."
+msgstr "Невалиден таймер за {mode}: {value} (възможности: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid Sonic volume: {value} (expected: 0..100)."
+msgstr "Невалидна сила на звука на Sonic: {value} (очаква се: 0..100)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sonic mode: {mode} on"
+msgstr "Режим Sonic: {mode}, включен"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown button: {name} (choices: {choices})."
+msgstr "Неизвестен бутон: {name} (възможности: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "POWER button: the turntable closed the connection before acknowledging. It has probably gone into standby, but this is not confirmed."
+msgstr "Бутон POWER: грамофонът прекъсна връзката, преди да потвърди. Вероятно е преминал в режим на готовност, но това не е потвърдено."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button sent: {key}"
+msgstr "Изпратен бутон: {key}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The firmware version of the turntable could not be read."
+msgstr "Версията на фърмуера на грамофона не можа да бъде прочетена."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Checking the official Philips server for {model} ({address}), current version: {version}…"
+msgstr "Проверка в официалния сървър на Philips за {model} ({address}), текуща версия: {version}…"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Update available: {version}"
+msgstr "Налична е актуализация: {version}"
+
+#: src/philips_stevie/cli_core.py
+msgid "What’s new:"
+msgstr "Какво ново:"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Up to date: {message}"
+msgstr "Няма нови актуализации: {message}"
+
+#: src/philips_stevie/cli_core.py
+msgid "Arguments"
+msgstr "Аргументи"
+
+#: src/philips_stevie/cli_core.py
+msgid "Options"
+msgstr "Опции"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show this help and exit"
+msgstr "Показване на тази помощ и изход"
+
+#: src/philips_stevie/cli_core.py
+msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
+msgstr "Управление на грамофона Philips TAV3000 (The Stevie) от командния ред"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
+msgstr "Неофициално приложение за грамофона Philips TAV3000 „The Stevie“"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the version and exit"
+msgstr "Показване на версията и изход"
+
+#: src/philips_stevie/cli_core.py
+msgid "Commands"
+msgstr "Команди"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the current state of the turntable"
+msgstr "Показване на текущото състояние на грамофона"
+
+#: src/philips_stevie/cli_core.py
+msgid "Output in JSON format"
+msgstr "Извеждане във формат JSON"
+
+#: src/philips_stevie/cli_core.py
+msgid "Set the volume (0..32, +N or -N)"
+msgstr "Задаване на силата на звука (0..32, +N или -N)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Absolute or relative level (e.g. 12, +2, -1)"
+msgstr "Абсолютно или относително ниво (напр. 12, +2, -1)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn mute on or off, or toggle it"
+msgstr "Включване, изключване или превключване на „Без звук“"
+
+#: src/philips_stevie/cli_core.py
+msgid "Change the audio source"
+msgstr "Смяна на източника на звук"
+
+#: src/philips_stevie/cli_core.py
+msgid "Choose a built-in sound style"
+msgstr "Избор на вграден стил на звука"
+
+#: src/philips_stevie/cli_core.py
+msgid "List or apply an EQ preset saved on this computer"
+msgstr "Показване или прилагане на профили на еквалайзера, запазени на този компютър"
+
+#: src/philips_stevie/cli_core.py
+msgid "Name of the preset to apply"
+msgstr "Име на профила, който да се приложи"
+
+#: src/philips_stevie/cli_core.py
+msgid "Control the built-in Sonic mode"
+msgstr "Управление на вградения режим Sonic"
+
+#: src/philips_stevie/cli_core.py
+msgid "Timer code (1/2/4 or 16/64/256)"
+msgstr "Код на таймера (1/2/4 или 16/64/256)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic volume (0..100)"
+msgstr "Сила на звука на Sonic (0..100)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Send a button of the virtual remote control"
+msgstr "Изпращане на бутон от виртуалното дистанционно"
+
+#: src/philips_stevie/cli_core.py
+msgid "Check for updates on the official Philips server (read only)"
+msgstr "Проверка за актуализации в официалния сървър на Philips (само за четене)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth address (otherwise the connected or saved turntable)"
+msgstr "Bluetooth адрес (по подразбиране: свързаният или запазеният грамофон)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Current version (e.g. 0.0.55)"
+msgstr "Текуща версия (напр. 0.0.55)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Model name sent to the server (default: TAV3000)"
+msgstr "Име на модела, изпращано до сървъра (по подразбиране: TAV3000)"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "Interrupted."
+msgstr "Прекъснато."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "Грешка: {error}"
+
+#. TRANSLATORS: equalizer preset with no correction
+#: src/philips_stevie/config.py
+msgid "Flat (0 dB)"
+msgstr "Равен (0 dB)"
+
+#. TRANSLATORS: equalizer preset for listening to vinyl records
+#: src/philips_stevie/config.py
+msgid "Vinyl"
+msgstr "Винил"
+
+#: src/philips_stevie/config.py
+msgid "Night listening"
+msgstr "Нощно слушане"
+
+#: src/philips_stevie/config.py
+msgid "Rock"
+msgstr "Рок"
+
+#: src/philips_stevie/config.py
+msgid "Jazz / Acoustic"
+msgstr "Джаз / акустика"
+
+#: src/philips_stevie/config.py
+msgid "The preset name cannot be empty."
+msgstr "Името на профила не може да бъде празно."
+
+#: src/philips_stevie/fota.py
+msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+msgstr "Инсталирането на фърмуер с това приложение никога не е изпробвано на истински грамофон. Неуспешна актуализация може да го направи завинаги неизползваем. Официалното приложение на Philips е по-безопасният избор."
+
+#: src/philips_stevie/fota.py
+msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
+msgstr "При проверката за актуализации приложението се свързва със сървър на Philips и му изпраща Bluetooth адреса на вашия грамофон. Това приложение не е създадено, нито одобрено от Philips."
+
+#: src/philips_stevie/fota.py
+msgid "I understand that my turntable could be permanently damaged and I accept this risk."
+msgstr "Разбирам, че грамофонът ми може да бъде непоправимо повреден, и приемам този риск."
+
+#: src/philips_stevie/fota.py
+msgid "Firmware updates are turned off in this app."
+msgstr "Актуализациите на фърмуера са изключени в това приложение."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "Невалидна контролна сума MD5 (очаквана: {expected}, получена: {received})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "Невалиден размер на фърмуера ({size} байта; очаква се между {minimum} и {maximum})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "This firmware is made for another model ({model}), not for the TAV3000."
+msgstr "Този фърмуер е предназначен за друг модел ({model}), а не за TAV3000."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The size stated in the file header ({stated}) differs from the actual size ({actual})."
+msgstr "Размерът, посочен в заглавната част на файла ({stated}), се различава от действителния ({actual})."
+
+#: src/philips_stevie/fota.py
+msgid "The CRC32 checksum in the file header is wrong."
+msgstr "Контролната сума CRC32 в заглавната част на файла е грешна."
+
+#: src/philips_stevie/fota.py
+msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
+msgstr "Във файла не е посочен моделът TAV3000 („The Stevie-LE“)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file is not valid."
+msgstr "Файлът с фърмуера е невалиден."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "HTTP error {code} from the firmware server: {error}"
+msgstr "HTTP грешка {code} от сървъра за фърмуер: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Registration with the firmware server failed (code {code}): {error}"
+msgstr "Регистрацията в сървъра за фърмуер не бе успешна (код {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Sign-in to the firmware server failed (code {code}): {error}"
+msgstr "Влизането в сървъра за фърмуер не бе успешно (код {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The firmware is already up to date."
+msgstr "Фърмуерът вече е актуален."
+
+#: src/philips_stevie/fota.py
+msgid "An update is available."
+msgstr "Налична е актуализация."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "Проверката на фърмуера не бе успешна (код {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the firmware address does not use HTTPS."
+msgstr "Изтеглянето е отказано: адресът на фърмуера не използва HTTPS."
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the file is too large to be a firmware."
+msgstr "Изтеглянето е отказано: файлът е твърде голям за фърмуер."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Incomplete download ({received} of {total} bytes)."
+msgstr "Непълно изтегляне ({received} от {total} байта)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file has changed since it was confirmed."
+msgstr "Файлът с фърмуера е променен, след като беше потвърден."
+
+#: src/philips_stevie/fota.py
+msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
+msgstr "Неизвестна версия на фърмуера: името на файла трябва да я съдържа (например „_V55_“ или „0.0.55“)."
+
+#: src/philips_stevie/fota.py
+msgid "The previous update is still being verified."
+msgstr "Предишната актуализация все още се проверява."
+
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/controller.py src/philips_stevie/win/pages/device.py
+msgid "A firmware update is already in progress."
+msgstr "Вече се извършва актуализация на фърмуера."
+
+#: src/philips_stevie/fota.py
+msgid "The previous transfer is finishing. Try again in a few seconds."
+msgstr "Предишното прехвърляне приключва. Опитайте отново след няколко секунди."
+
+#: src/philips_stevie/fota.py src/philips_stevie/win/pages/device.py
+msgid "Preparing the transfer…"
+msgstr "Подготовка на прехвърлянето…"
+
+#: src/philips_stevie/fota.py
+msgid "Update canceled."
+msgstr "Актуализацията е отменена."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Internal error during the update: {error}"
+msgstr "Вътрешна грешка по време на актуализацията: {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable did not report its version in time."
+msgstr "Грамофонът не съобщи версията си навреме."
+
+#: src/philips_stevie/fota.py
+msgid "Timed out: the whole firmware was sent, but the turntable neither confirmed nor restarted. Wait a few minutes before turning it off, then check its version."
+msgstr "Времето за изчакване изтече: целият фърмуер е изпратен, но грамофонът нито потвърди, нито се рестартира. Изчакайте няколко минути, преди да го изключите, след което проверете версията му."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Timed out: the turntable no longer responds (step {step})."
+msgstr "Времето за изчакване изтече: грамофонът вече не отговаря (стъпка {step})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Bluetooth LE write error: {error}"
+msgstr "Грешка при запис по Bluetooth LE: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The transfer details could not be saved: {error}"
+msgstr "Данните за прехвърлянето не можаха да бъдат запазени: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transfer refused: the turntable asks to start at byte {requested} instead of {expected}."
+msgstr "Прехвърлянето е отказано: грамофонът иска да започне от байт {requested} вместо от {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable stopped the transfer before the end ({sent} of {total} bytes)."
+msgstr "Грамофонът спря прехвърлянето преди края ({sent} от {total} байта)."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable is checking the firmware and restarting…"
+msgstr "Грамофонът проверява фърмуера и се рестартира…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Inconsistent request from the turntable (bytes {start} to {end} of {total}): transfer stopped."
+msgstr "Неправилна заявка от грамофона (байтове от {start} до {end} от общо {total}): прехвърлянето е спряно."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable keeps asking for the same data: transfer stopped."
+msgstr "Грамофонът непрекъснато иска едни и същи данни: прехвърлянето е спряно."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transferring… {percent}% ({done} / {total} KiB)"
+msgstr "Прехвърляне… {percent}% ({done} / {total} KiB)"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an invalid packet size ({size})."
+msgstr "Грамофонът съобщи невалиден размер на пакета ({size})."
+
+#: src/philips_stevie/fota.py
+msgid "Checking whether a transfer can be resumed…"
+msgstr "Проверка дали прехвърлянето може да бъде възобновено…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an update error (code {code})."
+msgstr "Грамофонът съобщи за грешка при актуализацията (код {code})."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable reported the end of the update before receiving the whole firmware."
+msgstr "Грамофонът съобщи за край на актуализацията, преди да получи целия фърмуер."
+
+#: src/philips_stevie/fota.py
+msgid "Transfer finished, to be verified: waiting for the turntable to restart…"
+msgstr "Прехвърлянето завърши, предстои проверка: изчаква се рестартиране на грамофона…"
+
+#: src/philips_stevie/fota.py
+msgid "No reconnection is planned."
+msgstr "Не е предвидено повторно свързване."
+
+#: src/philips_stevie/fota.py
+msgid "The update could not be verified."
+msgstr "Актуализацията не можа да бъде проверена."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable confirmed that it received the update."
+msgstr "Грамофонът потвърди, че е получил актуализацията."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Reconnect the turntable and check that its version is {version}."
+msgstr "Свържете отново грамофона и проверете дали версията му е {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Another turntable answered."
+msgstr "Отговори друг грамофон."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The update failed: the turntable reports version {installed} instead of {expected}."
+msgstr "Актуализацията не бе успешна: грамофонът отчита версия {installed} вместо {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable has not restarted and still reports version {version}."
+msgstr "Грамофонът не се е рестартирал и все още отчита версия {version}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Update successful: version {version} installed."
+msgstr "Успешна актуализация: инсталирана е версия {version}."
+
+#: src/philips_stevie/fota.py
+msgid "This version was already installed before the update."
+msgstr "Тази версия вече е била инсталирана преди актуализацията."
+
+#: src/philips_stevie/fota.py
+msgid "The version installed before the update is unknown."
+msgstr "Версията, инсталирана преди актуализацията, е неизвестна."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable confirmed the update and is running version {version}."
+msgstr "Грамофонът потвърди актуализацията и работи с версия {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Comparing versions cannot prove that the update succeeded."
+msgstr "Сравнението на версиите не може да докаже, че актуализацията е успешна."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reports version {version}."
+msgstr "Грамофонът отчита версия {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Bluetooth connection lost during the update."
+msgstr "Bluetooth връзката прекъсна по време на актуализацията."
+
+#. TRANSLATORS: name of the turntable (record player) input
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Phono (Vinyl)"
+msgstr "Phono (винил)"
+
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Audio In (3.5 mm)"
+msgstr "Аудио вход (3,5 mm)"
+
+#: src/philips_stevie/protocol.py
+msgid "USB audio"
+msgstr "USB аудио"
+
+#. TRANSLATORS: optical digital audio input
+#: src/philips_stevie/protocol.py
+msgid "Optical"
+msgstr "Оптичен"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Balanced"
+msgstr "Балансиран"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Warm"
+msgstr "Топъл"
+
+#. TRANSLATORS: built-in sound style (tone of the music, more treble), not screen brightness
+#: src/philips_stevie/protocol.py
+msgid "Bright"
+msgstr "Ярък"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Powerful"
+msgstr "Мощен"
+
+#. TRANSLATORS: built-in sound style (clear, distinct sound), not the action of erasing
+#: src/philips_stevie/protocol.py
+msgid "Clear"
+msgstr "Ясен"
+
+#. TRANSLATORS: sound style set by the user
+#: src/philips_stevie/protocol.py
+msgid "Custom"
+msgstr "По избор"
+
+#: src/philips_stevie/protocol.py
+msgid "150 Hz"
+msgstr "150 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "300 Hz"
+msgstr "300 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "600 Hz"
+msgstr "600 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "1.2 kHz"
+msgstr "1,2 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "2.5 kHz"
+msgstr "2,5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "5 kHz"
+msgstr "5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "10 kHz"
+msgstr "10 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "Alpha waves"
+msgstr "Алфа вълни"
+
+#: src/philips_stevie/protocol.py
+msgid "Relaxation"
+msgstr "Релаксация"
+
+#: src/philips_stevie/protocol.py
+msgid "Beta waves"
+msgstr "Бета вълни"
+
+#. TRANSLATORS: soundscape that helps you concentrate
+#: src/philips_stevie/protocol.py
+msgid "Focus"
+msgstr "Концентрация"
+
+#: src/philips_stevie/protocol.py
+msgid "Pink noise"
+msgstr "Розов шум"
+
+#. TRANSLATORS: soundscape that covers surrounding noise
+#: src/philips_stevie/protocol.py
+msgid "Sound masking"
+msgstr "Маскиране на шума"
+
+#: src/philips_stevie/protocol.py
+msgid "5 min"
+msgstr "5 мин"
+
+#: src/philips_stevie/protocol.py
+msgid "10 min"
+msgstr "10 мин"
+
+#: src/philips_stevie/protocol.py
+msgid "15 min"
+msgstr "15 мин"
+
+#: src/philips_stevie/protocol.py
+msgid "30 min"
+msgstr "30 мин"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h"
+msgstr "1 ч"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h 30 min"
+msgstr "1 ч 30 мин"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Low"
+msgstr "Ниска"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Medium"
+msgstr "Средна"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "High"
+msgstr "Висока"
+
+#. TRANSLATORS: default name of a nearby Auracast broadcast
+#: src/philips_stevie/protocol.py
+#, python-brace-format
+msgid "Broadcast {number}"
+msgstr "Излъчване {number}"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ reception (RX)"
+msgstr "Приемане на Auracast™ (RX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play a nearby Auracast™ broadcast on the turntable."
+msgstr "Пуснете на грамофона излъчване Auracast™ наблизо."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Current broadcast"
+msgstr "Текущо излъчване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/events.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcast selected"
+msgstr "Няма избрано излъчване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Refresh"
+msgstr "Обновяване"
+
+#. TRANSLATORS: narrow button, searches for nearby broadcasts or devices
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scan"
+msgstr "Търсене"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found"
+msgstr "Няма открити излъчвания Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ transmission (TX)"
+msgstr "Предаване на Auracast™ (TX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast the sound to several Auracast™ speakers or headphones."
+msgstr "Излъчвайте звука към няколко колонки или слушалки с Auracast™."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Auracast™ broadcast"
+msgstr "Включване на излъчването Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public"
+msgstr "Публично"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Private"
+msgstr "Частно"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast privacy"
+msgstr "Поверителност на излъчването"
+
+#: src/philips_stevie/ui/broadcast.py
+msgid "Password (4–16 characters)"
+msgstr "Парола (4–16 знака)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Save"
+msgstr "Запазване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth output (BT Out)"
+msgstr "Bluetooth изход (BT Out)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play your records on Bluetooth headphones or a Bluetooth speaker (not needed with RCA)."
+msgstr "Слушайте плочите си през Bluetooth слушалки или колонка (не е нужно при RCA)."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Bluetooth output"
+msgstr "Включване на Bluetooth изхода"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Paired devices"
+msgstr "Сдвоени устройства"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No paired devices"
+msgstr "Няма сдвоени устройства"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth Out discovery"
+msgstr "Откриване на Bluetooth Out"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search for nearby speakers / headphones"
+msgstr "Търсене на колонки/слушалки наблизо"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No devices found"
+msgstr "Няма открити устройства"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "LE Audio compatibility"
+msgstr "Съвместимост с LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Next-generation Bluetooth option, available when the Bluetooth source is selected and the Auracast™ broadcast (TX) is off."
+msgstr "Bluetooth функция от ново поколение, достъпна при избран източник Bluetooth и изключено излъчване Auracast™ (TX)."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on LE Audio"
+msgstr "Включване на LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth source only"
+msgstr "Само за източник Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{address}  •  Connected"
+msgstr "{address}  •  Свързано"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Disconnect"
+msgstr "Прекъсване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connect"
+msgstr "Свързване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Forget this device"
+msgstr "Забравяне на устройството"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected  •  Active"
+msgstr "Защитено с парола  •  Активно"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast  •  Active"
+msgstr "Публично излъчване  •  Активно"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected"
+msgstr "Защитено с парола"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast"
+msgstr "Публично излъчване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected"
+msgstr "Свързано"
+
+#. TRANSLATORS: button, joins (starts receiving) an Auracast broadcast
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Join"
+msgstr "Присъединяване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ scan started…"
+msgstr "Търсенето на Auracast™ започна…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Incorrect password for “{name}”. Please try again:"
+msgstr "Грешна парола за „{name}“. Опитайте отново:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "The broadcast “{name}” is protected. Enter the password:"
+msgstr "Излъчването „{name}“ е защитено. Въведете паролата:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password"
+msgstr "Парола за Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password"
+msgstr "Парола на излъчването"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/widgets.py
+msgid "Cancel"
+msgstr "Отказ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Searching for Bluetooth Out devices…"
+msgstr "Търсене на устройства за Bluetooth Out…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth output (BT Out) is on. The Auracast™ broadcast will turn it off."
+msgstr "Bluetooth изходът (BT Out) е включен. Излъчването Auracast™ ще го изключи."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The current source is Auracast™ (reception). Switch to Phono, Bluetooth or Audio In to broadcast."
+msgstr "Текущият източник е Auracast™ (приемане). Превключете на Phono, Bluetooth или аудио вход, за да излъчвате."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast mode conflict"
+msgstr "Конфликт на режимите на излъчване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Continue"
+msgstr "Продължаване"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The password must be 4 to 16 characters long."
+msgstr "Паролата трябва да е с дължина от 4 до 16 знака."
+
+#. TRANSLATORS: title of the section with source, volume and playback
+#: src/philips_stevie/ui/common.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py
+msgid "Listen"
+msgstr "Слушане"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Sound & EQ"
+msgstr "Звук и EQ"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Broadcast"
+msgstr "Излъчване"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Remote"
+msgstr "Дистанционно"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value}%"
+msgstr "{value}%"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Disconnecting…"
+msgstr "Прекъсване на връзката…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Disconnected from the turntable."
+msgstr "Връзката с грамофона е прекъсната."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Connecting…"
+msgstr "Свързване…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Turntable not found / Pairing required"
+msgstr "Грамофонът не е намерен / необходимо е сдвояване"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr "1. Проверете дали грамофонът е включен (след 15 минути преминава в режим на готовност) и дали връзката му с мобилното приложение е прекъсната.\n2. За да сдвоите грамофона с това приложение, натиснете бутона за възпроизвеждане/пауза ({key}) на грамофона."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+msgid "Close"
+msgstr "Затваряне"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Try again"
+msgstr "Нов опит"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Cannot connect"
+msgstr "Неуспешно свързване"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Searching…"
+msgstr "Търсене…"
+
+#: src/philips_stevie/ui/connection.py
+#, python-brace-format
+msgid "Bluetooth error: {error}"
+msgstr "Bluetooth грешка: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connection failed: {error}"
+msgstr "Свързването не бе успешно: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connected to {name}"
+msgstr "Свързано с {name}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Bluetooth connection lost."
+msgstr "Bluetooth връзката прекъсна."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Not connected"
+msgstr "Няма връзка"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Could not send the command over Bluetooth: {error}"
+msgstr "Командата не можа да бъде изпратена по Bluetooth: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Turntable information"
+msgstr "Информация за грамофона"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Model"
+msgstr "Модел"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Bluetooth address"
+msgstr "Bluetooth адрес"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Detailed versions"
+msgstr "Подробни версии"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware version"
+msgstr "Версия на фърмуера"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Pairing"
+msgstr "Сдвояване"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Press Play/Pause ({key}) on the turntable."
+msgstr "Натиснете бутона за възпроизвеждане/пауза ({key}) на грамофона."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "Приложение"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
+msgstr "Това е независим проект. Той не е създаден, одобрен или поддържан от Philips или TP Vision."
+
+#: src/philips_stevie/ui/device.py
+msgid "About"
+msgstr "Относно"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Език"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "Прилага се след рестартиране"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Автоматично (система)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "Езикът не можа да бъде запазен."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "Новият език ще се използва при следващото стартиране на приложението."
+
+#: src/philips_stevie/ui/device.py
+msgid "Firmware updates"
+msgstr "Актуализации на фърмуера"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips server"
+msgstr "Официален сървър на Philips"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Click “Check” to look for updates."
+msgstr "Натиснете „Проверка“, за да потърсите актуализации."
+
+#. TRANSLATORS: narrow button, checks for a firmware update
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check"
+msgstr "Проверка"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "What’s new"
+msgstr "Какво ново"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download and install"
+msgstr "Изтегляне и инсталиране"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Local firmware file"
+msgstr "Локален файл с фърмуер"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official .bin or .ufw file for TAV3000 (size, CRC32 and model are checked)."
+msgstr "Официален файл .bin или .ufw за TAV3000 (проверяват се размерът, CRC32 и моделът)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose…"
+msgstr "Избор…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Cancel update"
+msgstr "Отмяна на актуализацията"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable first to read its firmware version."
+msgstr "Първо свържете грамофона, за да се прочете версията на фърмуера му."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check for updates?"
+msgstr "Проверка за актуализации?"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Contacting the official Philips server…"
+msgstr "Свързване с официалния сървър на Philips…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Update available: {latest} (current: {current})"
+msgstr "Налична е актуализация: {latest} (текуща: {current})"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips update."
+msgstr "Официална актуализация на Philips."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Up to date ({version}): {message}"
+msgstr "Няма нови актуализации ({version}): {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Downloading the official firmware…"
+msgstr "Изтегляне на официалния фърмуер…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download finished. An update is already in progress; start the installation again afterwards."
+msgstr "Изтеглянето завърши. Вече се извършва актуализация; стартирайте инсталирането отново след нея."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "Изтеглянето не бе успешно: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable before starting an update."
+msgstr "Свържете грамофона, преди да започнете актуализация."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose a Philips firmware file (.bin / .ufw)"
+msgstr "Избор на файл с фърмуер на Philips (.bin / .ufw)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Turntable disconnected."
+msgstr "Връзката с грамофона е прекъсната."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "The file could not be read: {error}"
+msgstr "Файлът не можа да бъде прочетен: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Unknown firmware version. Keep the original name of the official file, which contains it (for example “_V55_”)."
+msgstr "Неизвестна версия на фърмуера. Запазете оригиналното име на официалния файл, което я съдържа (например „_V55_“)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (verified with the Philips server)"
+msgstr "MD5: {md5} (проверено в сървъра на Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (not verified by the Philips server)"
+msgstr "MD5: {md5} (не е проверено в сървъра на Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "File: {name}"
+msgstr "Файл: {name}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Size: {size} byte"
+msgid_plural "Size: {size} bytes"
+msgstr[0] "Размер: {size} байт"
+msgstr[1] "Размер: {size} байта"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Target version: {version}"
+msgstr "Целева версия: {version}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Warning: {message}"
+msgstr "Внимание: {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
+msgstr "Тази версия вече е инсталирана, така че сравнението на версиите няма да може да докаже, че актуализацията е успешна."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+msgstr "НЕ изключвайте грамофона или Bluetooth, докато прехвърлянето не завърши."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install this firmware update?"
+msgstr "Да се инсталира ли тази актуализация на фърмуера?"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install now"
+msgstr "Инсталиране"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware rejected"
+msgstr "Фърмуерът е отхвърлен"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "{reason}\n\nNothing was sent to the turntable."
+msgstr "{reason}\n\nНищо не е изпратено до грамофона."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "The update could not be started: {error}"
+msgstr "Актуализацията не можа да започне: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Restarting…"
+msgstr "Рестартиране…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Could not reconnect to the turntable."
+msgstr "Повторното свързване с грамофона не бе успешно."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Checking the result: reconnecting to the turntable (attempt {attempt} of {total})…"
+msgstr "Проверка на резултата: повторно свързване с грамофона (опит {attempt} от {total})…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The turntable now accepts this computer."
+msgstr "Грамофонът вече приема този компютър."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/sonic.py
+#, python-brace-format
+msgid "Playing: {name}"
+msgstr "Възпроизвежда се: {name}"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Stopped"
+msgstr "Спряно"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search in progress…"
+msgstr "Извършва се търсене…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scanning for Auracast™…"
+msgstr "Търсене на Auracast™…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ broadcasts found."
+msgstr "Открити са излъчвания Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found."
+msgstr "Няма открити излъчвания Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcasts found"
+msgstr "Няма открити излъчвания"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "The Auracast™ scan failed."
+msgstr "Търсенето на Auracast™ не бе успешно."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected to the Auracast™ broadcast."
+msgstr "Свързано с излъчването Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "This Auracast™ broadcast could not be joined."
+msgstr "Присъединяването към това излъчване Auracast™ не бе успешно."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password saved."
+msgstr "Паролата за Auracast™ е запазена."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The source cannot be changed right now."
+msgstr "В момента източникът не може да бъде сменен."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/widgets.py
+msgid "Mute (M)"
+msgstr "Изключване на звука (M)"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Unmute (M)"
+msgstr "Включване на звука (M)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Audio source"
+msgstr "Източник на звук"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down (↓)"
+msgstr "Намаляване на звука (↓)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up (↑)"
+msgstr "Увеличаване на звука (↑)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Previous"
+msgstr "Предишна"
+
+#. TRANSLATORS: "Space" is the space bar
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Play / Pause (Space)"
+msgstr "Възпроизвеждане / пауза (Интервал)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Next"
+msgstr "Следваща"
+
+#. TRANSLATORS: keyboard shortcuts; "Space" is the space bar, M is the M key
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Space: play/pause  •  M: mute  •  ↑/↓: volume  •  1–4: source"
+msgstr "Интервал: възпроизвеждане/пауза  •  M: без звук  •  ↑/↓: сила на звука  •  1–4: източник"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Quick EQ preset (PC)"
+msgstr "Бърз EQ профил (компютър)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Saved preset"
+msgstr "Запазен профил"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
+msgid "Apply"
+msgstr "Прилагане"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Power / Standby"
+msgstr "Захранване / готовност"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth (long press: pairing mode)"
+msgstr "Bluetooth (дълго натискане: режим на сдвояване)"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth pairing command sent"
+msgstr "Изпратена е команда за Bluetooth сдвояване"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume +"
+msgstr "Звук +"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Play / Pause"
+msgstr "Възпроизвеждане / пауза"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume −"
+msgstr "Звук −"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Sound style (EQ)"
+msgstr "Стил на звука (EQ)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Обновяване на състоянието (Ctrl+R)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Мини режим (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py
+msgid "Standby / Power"
+msgstr "Готовност / захранване"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer."
+msgstr "Необходимо е сдвояване: натиснете бутона за възпроизвеждане/пауза ({key}) на грамофона, за да разрешите достъпа на този компютър."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "I pressed it"
+msgstr "Натиснах го"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "Full view (Ctrl+M)"
+msgstr "Пълен изглед (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Connect / Disconnect"
+msgstr "Свързване / прекъсване"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "EQ preset"
+msgstr "EQ профил"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Built-in Sonic mode"
+msgstr "Вграден режим Sonic"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscapes played by the turntable itself (no audio from the PC or phone)."
+msgstr "Звукови картини, възпроизвеждани от самия грамофон (без звук от компютъра или телефона)."
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscape"
+msgstr "Звукова картина"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Status"
+msgstr "Състояние"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Start"
+msgstr "Пускане"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Stop"
+msgstr "Спиране"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Sleep timer"
+msgstr "Таймер за заспиване"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Volume presets"
+msgstr "Нива на звука"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Fine adjustment"
+msgstr "Фина настройка"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Built-in sound style"
+msgstr "Вграден стил на звука"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "PC presets"
+msgstr "Профили на компютъра"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save current settings"
+msgstr "Запазване на текущите настройки"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "e.g. Vinyl, evening"
+msgstr "напр. Винил, вечер"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save a new PC preset"
+msgstr "Запазване на нов профил на компютъра"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Delete this preset"
+msgstr "Изтриване на този профил"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Bass & Treble"
+msgstr "Ниски и високи"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset bass and treble"
+msgstr "Нулиране на ниските и високите честоти"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "7-band equalizer (Custom)"
+msgstr "7-лентов еквалайзер (По избор)"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset the 7-band equalizer"
+msgstr "Нулиране на 7-лентовия еквалайзер"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "{frequency} band"
+msgstr "Лента {frequency}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Enter a name for the preset."
+msgstr "Въведете име на профила."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset saved: {name}"
+msgstr "Запазен профил: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset deleted: {name}"
+msgstr "Изтрит профил: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "Bass and treble reset."
+msgstr "Ниските и високите честоти са нулирани."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "7-band equalizer reset."
+msgstr "7-лентовият еквалайзер е нулиран."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Turn it on, disconnect the mobile app, then press its Play/Pause button ({key})."
+msgstr "Включете го, прекъснете връзката с мобилното приложение, след което натиснете бутона му за възпроизвеждане/пауза ({key})."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing: press Play/Pause ({key}) on the turntable."
+msgstr "Сдвояване: натиснете бутона за възпроизвеждане/пауза ({key}) на грамофона."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "{title} (Ctrl+{number})"
+msgstr "{title} (Ctrl+{number})"
+
+#: src/philips_stevie/win/app.py
+msgid "Mini mode"
+msgstr "Мини режим"
+
+#: src/philips_stevie/win/app.py
+msgid "Standby"
+msgstr "Готовност"
+
+#: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
+msgid "Turntable not found"
+msgstr "Грамофонът не е намерен"
+
+#: src/philips_stevie/win/app.py
+msgid "FOLDER"
+msgstr "ПАПКА"
+
+#: src/philips_stevie/win/app.py
+msgid "Save a screenshot of each view, then quit"
+msgstr "Запазване на екранна снимка на всеки изглед и изход"
+
+#: src/philips_stevie/win/ble.py
+msgid "No Bluetooth adapter was detected on this PC."
+msgstr "На този компютър не е открит Bluetooth адаптер."
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth adapter of this PC does not support Bluetooth Low Energy (BLE)."
+msgstr "Bluetooth адаптерът на този компютър не поддържа Bluetooth с ниска консумация на енергия (BLE)."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth is turned off. Turn it on in Windows settings, then try again."
+msgstr "Bluetooth е изключен. Включете го в настройките на Windows и опитайте отново."
+
+#. TRANSLATORS: “Privacy & security” is a section of the Windows settings; use its name in your language
+#: src/philips_stevie/win/ble.py
+msgid "Windows denies access to Bluetooth. Allow it in Privacy & security."
+msgstr "Windows отказва достъп до Bluetooth. Разрешете го в „Поверителност и защита“."
+
+#: src/philips_stevie/win/ble.py
+msgid "Access to Bluetooth is blocked by the administrator of this PC."
+msgstr "Достъпът до Bluetooth е блокиран от администратора на този компютър."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "The Bluetooth module “bleak” cannot be used: {error}"
+msgstr "Bluetooth модулът „bleak“ не може да се използва: {error}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth unavailable: {error}"
+msgstr "Bluetooth не е наличен: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth connection has been shut down."
+msgstr "Bluetooth връзката е затворена."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out."
+msgstr "Времето за изчакване изтече."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connection canceled."
+msgstr "Свързването е отменено."
+
+#: src/philips_stevie/win/ble.py
+msgid "Could not connect to the turntable: timed out."
+msgstr "Свързването с грамофона не бе успешно: времето за изчакване изтече."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connecting to the saved turntable…"
+msgstr "Свързване със запазения грамофон…"
+
+#. TRANSLATORS: name of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "saved address"
+msgstr "запазен адрес"
+
+#: src/philips_stevie/win/ble.py
+msgid "Searching for the turntable…"
+msgstr "Търсене на грамофона…"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and that no other device (mobile app, another PC) is connected to it."
+msgstr "Грамофонът Philips не е намерен по Bluetooth. Проверете дали е включен и дали към него не е свързано друго устройство (мобилно приложение, друг компютър)."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Connecting to {name} (attempt {number}/{total})…"
+msgstr "Свързване с {name} (опит {number}/{total})…"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "attempt {number}"
+msgstr "опит {number}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Could not connect to {name} ({count} attempt): {error}"
+msgid_plural "Could not connect to {name} ({count} attempts): {error}"
+msgstr[0] "Свързването с {name} не бе успешно ({count} опит): {error}"
+msgstr[1] "Свързването с {name} не бе успешно ({count} опита): {error}"
+
+#. TRANSLATORS: result of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "canceled"
+msgstr "отменен"
+
+#: src/philips_stevie/win/ble.py
+msgid "The connection timed out."
+msgstr "Времето за свързване изтече."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while turning on notifications."
+msgstr "Времето за изчакване изтече при включването на известията."
+
+#: src/philips_stevie/win/ble.py
+msgid "Philips turntable"
+msgstr "Грамофон Philips"
+
+#: src/philips_stevie/win/ble.py
+msgid "The control service cannot be reached: another program on this PC may already be using the turntable."
+msgstr "Услугата за управление е недостъпна: възможно е друга програма на този компютър вече да използва грамофона."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while starting the search."
+msgstr "Времето за изчакване изтече при започването на търсенето."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth search failed: {error}"
+msgstr "Bluetooth търсенето не бе успешно: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while stopping the search."
+msgstr "Времето за изчакване изтече при спирането на търсенето."
+
+#: src/philips_stevie/win/ble.py
+msgid "The disconnection timed out."
+msgstr "Времето за прекъсване на връзката изтече."
+
+#: src/philips_stevie/win/ble.py
+msgid "The turntable did not answer in time."
+msgstr "Грамофонът не отговори навреме."
+
+#: src/philips_stevie/win/ble.py
+msgid "Another Bluetooth operation is still blocking the connection."
+msgstr "Друга Bluetooth операция все още блокира връзката."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth link lost."
+msgstr "Bluetooth връзката се разпадна."
+
+#: src/philips_stevie/win/cli.py
+msgid "If Stevie Control is open on this PC, close it or disconnect it there, then try again."
+msgstr "Ако Stevie Control е отворено на този компютър, затворете го или прекъснете връзката с грамофона от него, след което опитайте отново."
+
+#: src/philips_stevie/win/cli.py
+msgid "Press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "Натиснете бутона за възпроизвеждане/пауза (▶⏸) на грамофона, за да го сдвоите."
+
+#: src/philips_stevie/win/compact.py
+msgid "Full view"
+msgstr "Пълен изглед"
+
+#: src/philips_stevie/win/compact.py
+msgid "Cancel connection"
+msgstr "Отмяна на свързването"
+
+#: src/philips_stevie/win/compact.py
+msgid "Disconnecting"
+msgstr "Прекъсване на връзката"
+
+#: src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Първо спрете излъчването Auracast™ (раздел „Излъчване“)."
+
+#: src/philips_stevie/win/diag.py
+msgid "connection lost"
+msgstr "връзката прекъсна"
+
+#: src/philips_stevie/win/diag.py
+msgid "no answer"
+msgstr "няма отговор"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "FAILED, {error}"
+msgstr "НЕУСПЕХ, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} байт"
+msgstr[1] "{count} байта"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{value} (write {write} s, answer {answer} s)"
+msgstr "{value} (запис {write} s, отговор {answer} s)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Bluetooth diagnostics (read only): {date}, {system}"
+msgstr "Bluetooth диагностика (само за четене): {date}, {system}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter or search: FAILED, {error}"
+msgstr "Адаптер или търсене: НЕУСПЕХ, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter: present. {duration} s scan: {count} device seen."
+msgid_plural "Adapter: present. {duration} s scan: {count} devices seen."
+msgstr[0] "Адаптер: наличен. Търсене {duration} s: открито е {count} устройство."
+msgstr[1] "Адаптер: наличен. Търсене {duration} s: открити са {count} устройства."
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{name} [{address}], address type: {type}, {rssi} dBm"
+msgstr "{name} [{address}], тип на адреса: {type}, {rssi} dBm"
+
+#: src/philips_stevie/win/diag.py
+msgid "No Philips turntable among them (off, in standby or already connected elsewhere?)"
+msgstr "Сред тях няма грамофон Philips (изключен, в режим на готовност или вече свързан другаде?)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Attempt “{name}”: {result} ({duration} s)"
+msgstr "Опит „{name}“: {result} ({duration} s)"
+
+#: src/philips_stevie/win/diag.py
+msgid "succeeded"
+msgstr "успешен"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: FAILED after {duration} s, {error}"
+msgstr "Свързване: НЕУСПЕХ след {duration} s, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: {name} [{address}] in {duration} s, MTU {mtu}"
+msgstr "Свързване: {name} [{address}] за {duration} s, MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: succeeded in {duration} s, final MTU {mtu}"
+msgstr "Прекъсване на връзката: успешно за {duration} s, крайно MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: TIMED OUT after {duration} s, final MTU {mtu}"
+msgstr "Прекъсване на връзката: ВРЕМЕТО ИЗТЕЧЕ след {duration} s, крайно MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: succeeded in {duration} s, {count} attempt"
+msgid_plural "Cycle {number}/{total}: succeeded in {duration} s, {count} attempts"
+msgstr[0] "Цикъл {number}/{total}: успешен за {duration} s, {count} опит"
+msgstr[1] "Цикъл {number}/{total}: успешен за {duration} s, {count} опита"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: FAILED after {duration} s, {count} attempt: {error}"
+msgid_plural "Cycle {number}/{total}: FAILED after {duration} s, {count} attempts: {error}"
+msgstr[0] "Цикъл {number}/{total}: НЕУСПЕХ след {duration} s, {count} опит: {error}"
+msgstr[1] "Цикъл {number}/{total}: НЕУСПЕХ след {duration} s, {count} опита: {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Read: FAILED, {error}"
+msgstr "Четене: НЕУСПЕХ, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed cycles: {failed}/{total}"
+msgstr "Неуспешни цикли: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed attempts: {failed}/{total}"
+msgstr "Неуспешни опити: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Unexpected disconnections: {count}"
+msgstr "Неочаквани прекъсвания: {count}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection time: {min} s min., {median} s median, {max} s max."
+msgstr "Време за свързване: мин. {min} s, медиана {median} s, макс. {max} s."
+
+#: src/philips_stevie/win/diag.py
+msgid "Bluetooth diagnostics of the turntable, read only (no setting is changed)."
+msgstr "Bluetooth диагностика на грамофона, само за четене (не се променят настройки)."
+
+#: src/philips_stevie/win/diag.py
+msgid "Connection/disconnection cycles (default: 20)"
+msgstr "Брой цикли на свързване/прекъсване (по подразбиране: 20)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Length of the first scan in seconds (default: 8)"
+msgstr "Продължителност на първото търсене в секунди (по подразбиране: 8)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Pause between two cycles in seconds (default: 1)"
+msgstr "Пауза между два цикъла в секунди (по подразбиране: 1)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Address to try first (otherwise the saved one)"
+msgstr "Адрес, който да се опита първо (по подразбиране: запазеният)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Scan again at each cycle, without the saved address"
+msgstr "Ново търсене при всеки цикъл, без запазения адрес"
+
+#: src/philips_stevie/win/diag.py
+msgid "Also write the report in JSON format"
+msgstr "Записване на отчета и във формат JSON"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "JSON report: {path}"
+msgstr "JSON отчет: {path}"
+
+#: src/philips_stevie/win/language.py
+msgid "Cut"
+msgstr "Изрязване"
+
+#: src/philips_stevie/win/language.py
+msgid "Copy"
+msgstr "Копиране"
+
+#: src/philips_stevie/win/language.py
+msgid "Paste"
+msgstr "Поставяне"
+
+#: src/philips_stevie/win/language.py
+msgid "Undo"
+msgstr "Отмяна"
+
+#: src/philips_stevie/win/language.py
+msgid "Select all"
+msgstr "Избиране на всичко"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast view"
+msgstr "Изглед за излъчване"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "4 to 16 characters"
+msgstr "От 4 до 16 знака"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Password"
+msgstr "Парола"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password, 4 to 16 characters"
+msgstr "Парола на излъчването, от 4 до 16 знака"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Unnamed broadcast"
+msgstr "Излъчване без име"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{action}: {name}"
+msgstr "{action}: {name}"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Forget this device: {name}"
+msgstr "Забравяне на устройството: {name}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update successful"
+msgstr "Успешна актуализация"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update failed"
+msgstr "Неуспешна актуализация"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Result not verified"
+msgstr "Непроверен резултат"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Firmware update"
+msgstr "Актуализация на фърмуера"
+
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Версия {version}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 или по-нова"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Download"
+msgstr "Изтегляне"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Фърмуер на Philips"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update in progress"
+msgstr "Извършва се актуализация"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Verification"
+msgstr "Проверка"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Pause"
+msgstr "Пауза"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Play"
+msgstr "Пускане"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "Active"
+msgstr "Активно"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "PAIRING: long press on Bluetooth"
+msgstr "PAIRING: дълго натискане на Bluetooth"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Preset name"
+msgstr "Име на профила"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "B: flat 0 dB"
+msgstr "B: равна, 0 dB"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Return to my curve"
+msgstr "Връщане към моята крива"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restore my curve"
+msgstr "Възстановяване на моята крива"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restores the curve you had before comparing with flat"
+msgstr "Възстановява кривата, която сте имали преди сравнението с равната"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "A: my curve"
+msgstr "A: моята крива"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Compare with flat (0 dB)"
+msgstr "Сравняване с равна (0 dB)"
+
+#: src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "A/B comparison, {state}"
+msgstr "Сравнение A/B, {state}"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be saved."
+msgstr "Профилът не можа да бъде запазен."
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be deleted."
+msgstr "Профилът не можа да бъде изтрит."
+
+#: src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Вкл."
+
+#: src/philips_stevie/win/widgets.py
+msgid "Off"
+msgstr "Изкл."
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down"
+msgstr "Намаляване на звука"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up"
+msgstr "Увеличаване на звука"
+
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "Equalizer curve: {values}"
+msgstr "Крива на еквалайзера: {values}"

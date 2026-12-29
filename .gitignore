@@ -1,0 +1,29 @@
+# Extraits de l'application et du firmware d'origine : ne jamais publier
+reverse/
+*.apk
+*.ufw
+Philips_TAV*.bin
+
+# Outils et notes locales
+tools/
+WINDOWS_HANDOFF.md
+scripts/release_private_words.txt
+src/probe.py
+src/verify_live.py
+src/test_live_suite.py
+
+# Fichiers produits
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sauvegardes et configuration locale
+*~
+*.bak
+*.orig
+*.tmp
+config.json

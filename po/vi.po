@@ -1,0 +1,2246 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: philips-stevie\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: vi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "A firmware update is in progress. Please wait or cancel it."
+msgstr "Đang cập nhật firmware. Vui lòng chờ hoặc hủy cập nhật."
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Control the Philips TAV3000 “The Stevie” turntable"
+msgstr "Điều khiển đầu đĩa than Philips TAV3000 “The Stevie”"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Do not connect automatically at startup"
+msgstr "Không tự động kết nối khi khởi động"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Build the window, then quit"
+msgstr "Tạo cửa sổ rồi thoát"
+
+#: src/philips_stevie/ble_client.py
+msgid "No Bluetooth adapter (org.bluez.Adapter1) found."
+msgstr "Không tìm thấy bộ điều hợp Bluetooth (org.bluez.Adapter1)."
+
+#: src/philips_stevie/ble_client.py
+#, python-brace-format
+msgid "Characteristic {characteristic} (service {service}) not found on {device}."
+msgstr "Không tìm thấy đặc tính {characteristic} (dịch vụ {service}) trên {device}."
+
+#: src/philips_stevie/ble_client.py
+msgid "Bluetooth connection lost while reading the Bluetooth LE services."
+msgstr "Mất kết nối Bluetooth khi đang đọc các dịch vụ Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Timed out while reading the Bluetooth LE services."
+msgstr "Hết thời gian chờ khi đọc các dịch vụ Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "Không thể kết nối."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Bluetooth connection lost during setup."
+msgstr "Mất kết nối Bluetooth trong khi thiết lập."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Not connected to the turntable."
+msgstr "Chưa kết nối với đầu đĩa than."
+
+#: src/philips_stevie/cli.py
+msgid "Bluetooth is busy with another connection. Try again in a few seconds."
+msgstr "Bluetooth đang bận với một kết nối khác. Hãy thử lại sau vài giây."
+
+#: src/philips_stevie/cli.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and disconnected from the mobile app, then press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "Không tìm thấy đầu đĩa than Philips qua Bluetooth. Hãy kiểm tra để chắc chắn rằng đầu đĩa đang bật và đã ngắt kết nối với ứng dụng di động, sau đó nhấn nút Phát/Tạm dừng (▶⏸) trên đầu đĩa để ghép đôi."
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth link lost before the turntable answered."
+msgstr "Mất liên kết Bluetooth trước khi đầu đĩa than trả lời."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: no command was sent."
+msgstr "Không đọc được trạng thái của đầu đĩa than: chưa có lệnh nào được gửi."
+
+#. TRANSLATORS: {label} is the setting that was changed, for example “Volume”
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable."
+msgstr "{label}: đã gửi lệnh nhưng đầu đĩa than chưa xác nhận."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable (requested: {expected}, reported: {seen})."
+msgstr "{label}: đã gửi lệnh nhưng đầu đĩa than chưa xác nhận (yêu cầu: {expected}, báo về: {seen})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Pairing required: press the Play/Pause button (▶⏸) on the turntable, then try again."
+msgstr "Cần ghép đôi: nhấn nút Phát/Tạm dừng (▶⏸) trên đầu đĩa than rồi thử lại."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume"
+msgstr "Âm lượng"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "off"
+msgstr "đang tắt"
+
+#. TRANSLATORS: state of the mute setting
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "on"
+msgstr "đang bật"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py src/philips_stevie/win/widgets.py
+msgid "Mute"
+msgstr "Tắt tiếng"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: the turntable refused the change (code {code})."
+msgstr "Nguồn: đầu đĩa than từ chối thay đổi (mã {code})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Source"
+msgstr "Nguồn"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sound style"
+msgstr "Kiểu âm thanh"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 1 to 4)"
+msgstr "Bộ chỉnh âm (dải 1 đến 4)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 5 to 7)"
+msgstr "Bộ chỉnh âm (dải 5 đến 7)"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "off"
+msgstr "tắt"
+
+#. TRANSLATORS: state of the Sonic mode (soundscapes)
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "on"
+msgstr "bật"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode"
+msgstr "Chế độ Sonic"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic timer"
+msgstr "Hẹn giờ Sonic"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Sonic volume"
+msgstr "Âm lượng Sonic"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button {key}"
+msgstr "Nút {key}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{error} Already applied: {settings}."
+msgstr "{error} Đã áp dụng: {settings}."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: it did not answer in time."
+msgstr "Không đọc được trạng thái của đầu đĩa than: thiết bị không trả lời kịp thời."
+
+#. TRANSLATORS: value that the turntable did not report
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "unknown"
+msgstr "không rõ"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value} dB"
+msgstr "{value} dB"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum}"
+msgstr "{volume} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum} [MUTED]"
+msgstr "{volume} / {maximum} [TẮT TIẾNG]"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/app.py
+msgid "Turntable"
+msgstr "Đầu đĩa than"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Bass"
+msgstr "Âm trầm"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Treble"
+msgstr "Âm bổng"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer"
+msgstr "Bộ chỉnh âm"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "Off"
+msgstr "Tắt"
+
+#. TRANSLATORS: state of the Bluetooth output (BT Out)
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "On"
+msgstr "Bật"
+
+#. TRANSLATORS: state of the Auracast broadcast sent by the turntable
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Broadcasting"
+msgstr "Đang phát sóng"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Stopped"
+msgstr "Đã dừng"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid volume: {value} (expected: 0..{maximum}, +N or -N)."
+msgstr "Âm lượng không hợp lệ: {value} (giá trị hợp lệ: 0..{maximum}, +N hoặc -N)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level}"
+msgstr "Âm lượng: {level}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The current volume could not be read: no command was sent."
+msgstr "Không đọc được âm lượng hiện tại: chưa có lệnh nào được gửi."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level} / {maximum}"
+msgstr "Âm lượng: {level} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid value for {command} (choices: {choices})."
+msgstr "Giá trị không hợp lệ cho {command} (lựa chọn: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "The mute state could not be read: no command was sent."
+msgstr "Không đọc được trạng thái tắt tiếng: chưa có lệnh nào được gửi."
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: off"
+msgstr "Chế độ tắt tiếng: đang tắt"
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: on"
+msgstr "Chế độ tắt tiếng: đang bật"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown source: {name} (choices: {choices})."
+msgstr "Nguồn không xác định: {name} (lựa chọn: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: {name}"
+msgstr "Nguồn: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown sound style: {name} (choices: {choices})."
+msgstr "Kiểu âm thanh không xác định: {name} (lựa chọn: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sound style: {name}"
+msgstr "Kiểu âm thanh: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Bass {bass} dB, treble {treble} dB"
+msgstr "Âm trầm {bass} dB, âm bổng {treble} dB"
+
+#: src/philips_stevie/cli_core.py
+msgid "Give the name of the preset to apply."
+msgstr "Hãy nhập tên thiết lập sẵn cần áp dụng."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Preset not found: {name}"
+msgstr "Không tìm thấy thiết lập sẵn: {name}"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Preset applied: {name}"
+msgstr "Đã áp dụng thiết lập sẵn: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown preset action: {action}"
+msgstr "Thao tác với thiết lập sẵn không xác định: {action}"
+
+#: src/philips_stevie/cli_core.py
+msgid "--timer and --vol cannot be used with “sonic off”."
+msgstr "Không thể dùng --timer và --vol cùng với “sonic off”."
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode: off"
+msgstr "Chế độ Sonic: tắt"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown Sonic mode: {name} (choices: {choices})."
+msgstr "Chế độ Sonic không xác định: {name} (lựa chọn: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid timer for {mode}: {value} (choices: {choices})."
+msgstr "Hẹn giờ không hợp lệ cho {mode}: {value} (lựa chọn: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid Sonic volume: {value} (expected: 0..100)."
+msgstr "Âm lượng Sonic không hợp lệ: {value} (giá trị hợp lệ: 0..100)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sonic mode: {mode} on"
+msgstr "Chế độ Sonic: đã bật {mode}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown button: {name} (choices: {choices})."
+msgstr "Nút không xác định: {name} (lựa chọn: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "POWER button: the turntable closed the connection before acknowledging. It has probably gone into standby, but this is not confirmed."
+msgstr "Nút POWER: đầu đĩa than đã đóng kết nối trước khi xác nhận. Nhiều khả năng thiết bị đã chuyển sang chế độ chờ, nhưng điều này chưa được xác nhận."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button sent: {key}"
+msgstr "Đã gửi nút: {key}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The firmware version of the turntable could not be read."
+msgstr "Không đọc được phiên bản firmware của đầu đĩa than."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Checking the official Philips server for {model} ({address}), current version: {version}…"
+msgstr "Đang kiểm tra bản cập nhật trên máy chủ chính thức của Philips cho {model} ({address}), phiên bản hiện tại: {version}…"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Update available: {version}"
+msgstr "Có bản cập nhật: {version}"
+
+#: src/philips_stevie/cli_core.py
+msgid "What’s new:"
+msgstr "Có gì mới:"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Up to date: {message}"
+msgstr "Đã là bản mới nhất: {message}"
+
+#: src/philips_stevie/cli_core.py
+msgid "Arguments"
+msgstr "Đối số"
+
+#: src/philips_stevie/cli_core.py
+msgid "Options"
+msgstr "Tùy chọn"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show this help and exit"
+msgstr "Hiển thị trợ giúp này rồi thoát"
+
+#: src/philips_stevie/cli_core.py
+msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
+msgstr "Điều khiển đầu đĩa than Philips TAV3000 (The Stevie) bằng dòng lệnh"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
+msgstr "Ứng dụng không chính thức cho đầu đĩa than Philips TAV3000 “The Stevie”"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the version and exit"
+msgstr "Hiển thị phiên bản rồi thoát"
+
+#: src/philips_stevie/cli_core.py
+msgid "Commands"
+msgstr "Lệnh"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the current state of the turntable"
+msgstr "Hiển thị trạng thái hiện tại của đầu đĩa than"
+
+#: src/philips_stevie/cli_core.py
+msgid "Output in JSON format"
+msgstr "Xuất ở định dạng JSON"
+
+#: src/philips_stevie/cli_core.py
+msgid "Set the volume (0..32, +N or -N)"
+msgstr "Đặt âm lượng (0..32, +N hoặc -N)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Absolute or relative level (e.g. 12, +2, -1)"
+msgstr "Mức tuyệt đối hoặc tương đối (ví dụ: 12, +2, -1)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn mute on or off, or toggle it"
+msgstr "Bật, tắt hoặc đảo trạng thái tắt tiếng"
+
+#: src/philips_stevie/cli_core.py
+msgid "Change the audio source"
+msgstr "Thay đổi nguồn âm thanh"
+
+#: src/philips_stevie/cli_core.py
+msgid "Choose a built-in sound style"
+msgstr "Chọn một kiểu âm thanh tích hợp"
+
+#: src/philips_stevie/cli_core.py
+msgid "List or apply an EQ preset saved on this computer"
+msgstr "Liệt kê hoặc áp dụng thiết lập EQ sẵn đã lưu trên máy tính này"
+
+#: src/philips_stevie/cli_core.py
+msgid "Name of the preset to apply"
+msgstr "Tên thiết lập sẵn cần áp dụng"
+
+#: src/philips_stevie/cli_core.py
+msgid "Control the built-in Sonic mode"
+msgstr "Điều khiển chế độ Sonic tích hợp"
+
+#: src/philips_stevie/cli_core.py
+msgid "Timer code (1/2/4 or 16/64/256)"
+msgstr "Mã hẹn giờ (1/2/4 hoặc 16/64/256)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic volume (0..100)"
+msgstr "Âm lượng Sonic (0..100)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Send a button of the virtual remote control"
+msgstr "Gửi một nút của điều khiển từ xa ảo"
+
+#: src/philips_stevie/cli_core.py
+msgid "Check for updates on the official Philips server (read only)"
+msgstr "Kiểm tra bản cập nhật trên máy chủ chính thức của Philips (chỉ đọc)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth address (otherwise the connected or saved turntable)"
+msgstr "Địa chỉ Bluetooth (nếu bỏ trống: đầu đĩa than đang kết nối hoặc đã lưu)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Current version (e.g. 0.0.55)"
+msgstr "Phiên bản hiện tại (ví dụ: 0.0.55)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Model name sent to the server (default: TAV3000)"
+msgstr "Tên mẫu máy gửi đến máy chủ (mặc định: TAV3000)"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "Interrupted."
+msgstr "Đã bị ngắt."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "Lỗi: {error}"
+
+#. TRANSLATORS: equalizer preset with no correction
+#: src/philips_stevie/config.py
+msgid "Flat (0 dB)"
+msgstr "Phẳng (0 dB)"
+
+#. TRANSLATORS: equalizer preset for listening to vinyl records
+#: src/philips_stevie/config.py
+msgid "Vinyl"
+msgstr "Đĩa than"
+
+#: src/philips_stevie/config.py
+msgid "Night listening"
+msgstr "Nghe ban đêm"
+
+#: src/philips_stevie/config.py
+msgid "Rock"
+msgstr "Rock"
+
+#: src/philips_stevie/config.py
+msgid "Jazz / Acoustic"
+msgstr "Jazz / Acoustic"
+
+#: src/philips_stevie/config.py
+msgid "The preset name cannot be empty."
+msgstr "Tên thiết lập sẵn không được để trống."
+
+#: src/philips_stevie/fota.py
+msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+msgstr "Việc cài đặt firmware bằng ứng dụng này chưa bao giờ được thử nghiệm trên đầu đĩa than thật. Nếu cập nhật thất bại, thiết bị có thể vĩnh viễn không sử dụng được nữa. Ứng dụng chính thức của Philips là lựa chọn an toàn hơn."
+
+#: src/philips_stevie/fota.py
+msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
+msgstr "Việc kiểm tra bản cập nhật sẽ kết nối với một máy chủ của Philips và gửi đến đó địa chỉ Bluetooth của đầu đĩa than của bạn. Ứng dụng này không do Philips tạo ra hay phê duyệt."
+
+#: src/philips_stevie/fota.py
+msgid "I understand that my turntable could be permanently damaged and I accept this risk."
+msgstr "Tôi hiểu rằng đầu đĩa than của tôi có thể bị hỏng vĩnh viễn và tôi chấp nhận rủi ro này."
+
+#: src/philips_stevie/fota.py
+msgid "Firmware updates are turned off in this app."
+msgstr "Tính năng cập nhật firmware đã bị tắt trong ứng dụng này."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "Mã kiểm tra MD5 không hợp lệ (cần có: {expected}, nhận được: {received})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "Kích thước firmware không hợp lệ ({size} byte; phải nằm trong khoảng từ {minimum} đến {maximum})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "This firmware is made for another model ({model}), not for the TAV3000."
+msgstr "Firmware này dành cho mẫu máy khác ({model}), không phải cho TAV3000."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The size stated in the file header ({stated}) differs from the actual size ({actual})."
+msgstr "Kích thước ghi trong phần đầu tệp ({stated}) khác với kích thước thực tế ({actual})."
+
+#: src/philips_stevie/fota.py
+msgid "The CRC32 checksum in the file header is wrong."
+msgstr "Mã kiểm tra CRC32 trong phần đầu tệp không đúng."
+
+#: src/philips_stevie/fota.py
+msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
+msgstr "Tệp không nhắc đến mẫu TAV3000 (“The Stevie-LE”)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file is not valid."
+msgstr "Tệp firmware không hợp lệ."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "HTTP error {code} from the firmware server: {error}"
+msgstr "Lỗi HTTP {code} từ máy chủ firmware: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Registration with the firmware server failed (code {code}): {error}"
+msgstr "Đăng ký với máy chủ firmware thất bại (mã {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Sign-in to the firmware server failed (code {code}): {error}"
+msgstr "Đăng nhập vào máy chủ firmware thất bại (mã {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The firmware is already up to date."
+msgstr "Firmware đã là bản mới nhất."
+
+#: src/philips_stevie/fota.py
+msgid "An update is available."
+msgstr "Có bản cập nhật."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "Kiểm tra firmware thất bại (mã {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the firmware address does not use HTTPS."
+msgstr "Từ chối tải xuống: địa chỉ firmware không dùng HTTPS."
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the file is too large to be a firmware."
+msgstr "Từ chối tải xuống: tệp quá lớn, không thể là firmware."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Incomplete download ({received} of {total} bytes)."
+msgstr "Tải xuống chưa hoàn tất ({received} trên {total} byte)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file has changed since it was confirmed."
+msgstr "Tệp firmware đã thay đổi kể từ khi được xác nhận."
+
+#: src/philips_stevie/fota.py
+msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
+msgstr "Không rõ phiên bản firmware: tên tệp phải chứa phiên bản (ví dụ: “_V55_” hoặc “0.0.55”)."
+
+#: src/philips_stevie/fota.py
+msgid "The previous update is still being verified."
+msgstr "Bản cập nhật trước vẫn đang được xác minh."
+
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/controller.py src/philips_stevie/win/pages/device.py
+msgid "A firmware update is already in progress."
+msgstr "Đang có một bản cập nhật firmware được tiến hành."
+
+#: src/philips_stevie/fota.py
+msgid "The previous transfer is finishing. Try again in a few seconds."
+msgstr "Lần truyền trước đang kết thúc. Hãy thử lại sau vài giây."
+
+#: src/philips_stevie/fota.py src/philips_stevie/win/pages/device.py
+msgid "Preparing the transfer…"
+msgstr "Đang chuẩn bị truyền…"
+
+#: src/philips_stevie/fota.py
+msgid "Update canceled."
+msgstr "Đã hủy cập nhật."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Internal error during the update: {error}"
+msgstr "Lỗi nội bộ khi cập nhật: {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable did not report its version in time."
+msgstr "Đầu đĩa than không báo phiên bản kịp thời."
+
+#: src/philips_stevie/fota.py
+msgid "Timed out: the whole firmware was sent, but the turntable neither confirmed nor restarted. Wait a few minutes before turning it off, then check its version."
+msgstr "Hết thời gian chờ: toàn bộ firmware đã được gửi, nhưng đầu đĩa than không xác nhận và cũng không khởi động lại. Hãy đợi vài phút trước khi tắt thiết bị, sau đó kiểm tra phiên bản."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Timed out: the turntable no longer responds (step {step})."
+msgstr "Hết thời gian chờ: đầu đĩa than không còn phản hồi (bước {step})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Bluetooth LE write error: {error}"
+msgstr "Lỗi ghi qua Bluetooth LE: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The transfer details could not be saved: {error}"
+msgstr "Không lưu được thông tin truyền: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transfer refused: the turntable asks to start at byte {requested} instead of {expected}."
+msgstr "Từ chối truyền: đầu đĩa than yêu cầu bắt đầu từ byte {requested} thay vì {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable stopped the transfer before the end ({sent} of {total} bytes)."
+msgstr "Đầu đĩa than đã dừng truyền trước khi hoàn tất ({sent} trên {total} byte)."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable is checking the firmware and restarting…"
+msgstr "Đầu đĩa than đang kiểm tra firmware và khởi động lại…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Inconsistent request from the turntable (bytes {start} to {end} of {total}): transfer stopped."
+msgstr "Yêu cầu không nhất quán từ đầu đĩa than (byte {start} đến {end} trên {total}): đã dừng truyền."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable keeps asking for the same data: transfer stopped."
+msgstr "Đầu đĩa than liên tục yêu cầu cùng một dữ liệu: đã dừng truyền."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transferring… {percent}% ({done} / {total} KiB)"
+msgstr "Đang truyền… {percent}% ({done} / {total} KiB)"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an invalid packet size ({size})."
+msgstr "Đầu đĩa than báo kích thước gói không hợp lệ ({size})."
+
+#: src/philips_stevie/fota.py
+msgid "Checking whether a transfer can be resumed…"
+msgstr "Đang kiểm tra xem có thể tiếp tục lần truyền trước không…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an update error (code {code})."
+msgstr "Đầu đĩa than báo lỗi cập nhật (mã {code})."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable reported the end of the update before receiving the whole firmware."
+msgstr "Đầu đĩa than báo cập nhật đã kết thúc trước khi nhận đủ firmware."
+
+#: src/philips_stevie/fota.py
+msgid "Transfer finished, to be verified: waiting for the turntable to restart…"
+msgstr "Đã truyền xong, cần xác minh: đang chờ đầu đĩa than khởi động lại…"
+
+#: src/philips_stevie/fota.py
+msgid "No reconnection is planned."
+msgstr "Không có kế hoạch kết nối lại."
+
+#: src/philips_stevie/fota.py
+msgid "The update could not be verified."
+msgstr "Không thể xác minh bản cập nhật."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable confirmed that it received the update."
+msgstr "Đầu đĩa than xác nhận đã nhận được bản cập nhật."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Reconnect the turntable and check that its version is {version}."
+msgstr "Hãy kết nối lại đầu đĩa than và kiểm tra xem phiên bản có phải là {version} không."
+
+#: src/philips_stevie/fota.py
+msgid "Another turntable answered."
+msgstr "Một đầu đĩa than khác đã trả lời."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The update failed: the turntable reports version {installed} instead of {expected}."
+msgstr "Cập nhật thất bại: đầu đĩa than báo phiên bản {installed} thay vì {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable has not restarted and still reports version {version}."
+msgstr "Đầu đĩa than chưa khởi động lại và vẫn báo phiên bản {version}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Update successful: version {version} installed."
+msgstr "Cập nhật thành công: đã cài đặt phiên bản {version}."
+
+#: src/philips_stevie/fota.py
+msgid "This version was already installed before the update."
+msgstr "Phiên bản này đã được cài đặt từ trước khi cập nhật."
+
+#: src/philips_stevie/fota.py
+msgid "The version installed before the update is unknown."
+msgstr "Không rõ phiên bản đã cài đặt trước khi cập nhật."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable confirmed the update and is running version {version}."
+msgstr "Đầu đĩa than đã xác nhận bản cập nhật và đang chạy phiên bản {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Comparing versions cannot prove that the update succeeded."
+msgstr "Việc so sánh phiên bản không thể chứng minh rằng cập nhật đã thành công."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reports version {version}."
+msgstr "Đầu đĩa than báo phiên bản {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Bluetooth connection lost during the update."
+msgstr "Mất kết nối Bluetooth trong khi cập nhật."
+
+#. TRANSLATORS: name of the turntable (record player) input
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Phono (Vinyl)"
+msgstr "Phono (Đĩa than)"
+
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Audio In (3.5 mm)"
+msgstr "Đầu vào (3,5 mm)"
+
+#: src/philips_stevie/protocol.py
+msgid "USB audio"
+msgstr "Âm thanh USB"
+
+#. TRANSLATORS: optical digital audio input
+#: src/philips_stevie/protocol.py
+msgid "Optical"
+msgstr "Quang học"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Balanced"
+msgstr "Cân bằng"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Warm"
+msgstr "Ấm"
+
+#. TRANSLATORS: built-in sound style (tone of the music, more treble), not screen brightness
+#: src/philips_stevie/protocol.py
+msgid "Bright"
+msgstr "Sáng"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Powerful"
+msgstr "Mạnh mẽ"
+
+#. TRANSLATORS: built-in sound style (clear, distinct sound), not the action of erasing
+#: src/philips_stevie/protocol.py
+msgid "Clear"
+msgstr "Rõ nét"
+
+#. TRANSLATORS: sound style set by the user
+#: src/philips_stevie/protocol.py
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+#: src/philips_stevie/protocol.py
+msgid "150 Hz"
+msgstr "150 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "300 Hz"
+msgstr "300 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "600 Hz"
+msgstr "600 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "1.2 kHz"
+msgstr "1,2 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "2.5 kHz"
+msgstr "2,5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "5 kHz"
+msgstr "5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "10 kHz"
+msgstr "10 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "Alpha waves"
+msgstr "Sóng alpha"
+
+#: src/philips_stevie/protocol.py
+msgid "Relaxation"
+msgstr "Thư giãn"
+
+#: src/philips_stevie/protocol.py
+msgid "Beta waves"
+msgstr "Sóng beta"
+
+#. TRANSLATORS: soundscape that helps you concentrate
+#: src/philips_stevie/protocol.py
+msgid "Focus"
+msgstr "Tập trung"
+
+#: src/philips_stevie/protocol.py
+msgid "Pink noise"
+msgstr "Tiếng ồn hồng"
+
+#. TRANSLATORS: soundscape that covers surrounding noise
+#: src/philips_stevie/protocol.py
+msgid "Sound masking"
+msgstr "Che tiếng ồn"
+
+#: src/philips_stevie/protocol.py
+msgid "5 min"
+msgstr "5 phút"
+
+#: src/philips_stevie/protocol.py
+msgid "10 min"
+msgstr "10 phút"
+
+#: src/philips_stevie/protocol.py
+msgid "15 min"
+msgstr "15 phút"
+
+#: src/philips_stevie/protocol.py
+msgid "30 min"
+msgstr "30 phút"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h"
+msgstr "1 giờ"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h 30 min"
+msgstr "1 giờ 30 phút"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Low"
+msgstr "Thấp"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Medium"
+msgstr "Vừa"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "High"
+msgstr "Cao"
+
+#. TRANSLATORS: default name of a nearby Auracast broadcast
+#: src/philips_stevie/protocol.py
+#, python-brace-format
+msgid "Broadcast {number}"
+msgstr "Luồng phát {number}"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ reception (RX)"
+msgstr "Nhận Auracast™ (RX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play a nearby Auracast™ broadcast on the turntable."
+msgstr "Phát một luồng Auracast™ ở gần trên đầu đĩa than."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Current broadcast"
+msgstr "Luồng phát hiện tại"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/events.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcast selected"
+msgstr "Chưa chọn luồng phát"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Refresh"
+msgstr "Làm mới"
+
+#. TRANSLATORS: narrow button, searches for nearby broadcasts or devices
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scan"
+msgstr "Quét"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found"
+msgstr "Không tìm thấy luồng phát Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ transmission (TX)"
+msgstr "Truyền Auracast™ (TX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast the sound to several Auracast™ speakers or headphones."
+msgstr "Phát sóng âm thanh đến nhiều loa hoặc tai nghe Auracast™."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Auracast™ broadcast"
+msgstr "Bật phát sóng Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public"
+msgstr "Công khai"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Private"
+msgstr "Riêng tư"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast privacy"
+msgstr "Quyền riêng tư của luồng phát"
+
+#: src/philips_stevie/ui/broadcast.py
+msgid "Password (4–16 characters)"
+msgstr "Mật khẩu (4–16 ký tự)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Save"
+msgstr "Lưu"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth output (BT Out)"
+msgstr "Đầu ra Bluetooth (BT Out)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play your records on Bluetooth headphones or a Bluetooth speaker (not needed with RCA)."
+msgstr "Nghe đĩa than của bạn qua tai nghe hoặc loa Bluetooth (không cần khi dùng RCA)."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Bluetooth output"
+msgstr "Bật đầu ra Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Paired devices"
+msgstr "Thiết bị đã ghép đôi"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No paired devices"
+msgstr "Không có thiết bị đã ghép đôi"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth Out discovery"
+msgstr "Dò tìm Bluetooth Out"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search for nearby speakers / headphones"
+msgstr "Tìm loa / tai nghe ở gần"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No devices found"
+msgstr "Không tìm thấy thiết bị"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "LE Audio compatibility"
+msgstr "Khả năng tương thích LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Next-generation Bluetooth option, available when the Bluetooth source is selected and the Auracast™ broadcast (TX) is off."
+msgstr "Tùy chọn Bluetooth thế hệ mới, khả dụng khi đã chọn nguồn Bluetooth và tính năng phát sóng Auracast™ (TX) đang tắt."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on LE Audio"
+msgstr "Bật LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth source only"
+msgstr "Chỉ dành cho nguồn Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{address}  •  Connected"
+msgstr "{address}  •  Đã kết nối"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Disconnect"
+msgstr "Ngắt kết nối"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connect"
+msgstr "Kết nối"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Forget this device"
+msgstr "Quên thiết bị này"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected  •  Active"
+msgstr "Có mật khẩu bảo vệ  •  Đang hoạt động"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast  •  Active"
+msgstr "Luồng phát công khai  •  Đang hoạt động"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected"
+msgstr "Có mật khẩu bảo vệ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast"
+msgstr "Luồng phát công khai"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected"
+msgstr "Đã kết nối"
+
+#. TRANSLATORS: button, joins (starts receiving) an Auracast broadcast
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Join"
+msgstr "Tham gia"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ scan started…"
+msgstr "Đã bắt đầu quét Auracast™…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Incorrect password for “{name}”. Please try again:"
+msgstr "Mật khẩu của “{name}” không đúng. Vui lòng thử lại:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "The broadcast “{name}” is protected. Enter the password:"
+msgstr "Luồng phát “{name}” được bảo vệ. Nhập mật khẩu:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password"
+msgstr "Mật khẩu Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password"
+msgstr "Mật khẩu luồng phát"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/widgets.py
+msgid "Cancel"
+msgstr "Hủy"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Searching for Bluetooth Out devices…"
+msgstr "Đang tìm thiết bị Bluetooth Out…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth output (BT Out) is on. The Auracast™ broadcast will turn it off."
+msgstr "Đầu ra Bluetooth (BT Out) đang bật. Tính năng phát sóng Auracast™ sẽ tắt đầu ra này."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The current source is Auracast™ (reception). Switch to Phono, Bluetooth or Audio In to broadcast."
+msgstr "Nguồn hiện tại là Auracast™ (nhận). Hãy chuyển sang Phono, Bluetooth hoặc Đầu vào âm thanh để phát sóng."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast mode conflict"
+msgstr "Xung đột chế độ phát sóng"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Continue"
+msgstr "Tiếp tục"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The password must be 4 to 16 characters long."
+msgstr "Mật khẩu phải dài từ 4 đến 16 ký tự."
+
+#. TRANSLATORS: title of the section with source, volume and playback
+#: src/philips_stevie/ui/common.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py
+msgid "Listen"
+msgstr "Nghe"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Sound & EQ"
+msgstr "Âm thanh & EQ"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Broadcast"
+msgstr "Phát sóng"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Remote"
+msgstr "Điều khiển"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value}%"
+msgstr "{value}%"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Disconnecting…"
+msgstr "Đang ngắt kết nối…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Disconnected from the turntable."
+msgstr "Đã ngắt kết nối với đầu đĩa than."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Connecting…"
+msgstr "Đang kết nối…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Turntable not found / Pairing required"
+msgstr "Không tìm thấy đầu đĩa than / Cần ghép đôi"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr "1. Hãy kiểm tra để chắc chắn rằng đầu đĩa than đang bật (thiết bị chuyển sang chế độ chờ sau 15 phút) và đã ngắt kết nối với ứng dụng di động.\n2. Để ghép đôi đầu đĩa than với ứng dụng này, nhấn nút Phát/Tạm dừng ({key}) trên đầu đĩa than."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+msgid "Close"
+msgstr "Đóng"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Try again"
+msgstr "Thử lại"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Cannot connect"
+msgstr "Không thể kết nối"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Searching…"
+msgstr "Đang tìm…"
+
+#: src/philips_stevie/ui/connection.py
+#, python-brace-format
+msgid "Bluetooth error: {error}"
+msgstr "Lỗi Bluetooth: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connection failed: {error}"
+msgstr "Kết nối thất bại: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connected to {name}"
+msgstr "Đã kết nối với {name}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Bluetooth connection lost."
+msgstr "Mất kết nối Bluetooth."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Not connected"
+msgstr "Chưa kết nối"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Could not send the command over Bluetooth: {error}"
+msgstr "Không gửi được lệnh qua Bluetooth: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Turntable information"
+msgstr "Thông tin đầu đĩa than"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Model"
+msgstr "Mẫu máy"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Bluetooth address"
+msgstr "Địa chỉ Bluetooth"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Detailed versions"
+msgstr "Chi tiết phiên bản"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware version"
+msgstr "Phiên bản firmware"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Pairing"
+msgstr "Ghép đôi"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Press Play/Pause ({key}) on the turntable."
+msgstr "Nhấn Phát/Tạm dừng ({key}) trên đầu đĩa than."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "Ứng dụng"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
+msgstr "Đây là một dự án độc lập. Dự án không do Philips hay TP Vision tạo ra, phê duyệt hoặc hỗ trợ."
+
+#: src/philips_stevie/ui/device.py
+msgid "About"
+msgstr "Giới thiệu"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Ngôn ngữ"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "Áp dụng sau khi khởi động lại"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Tự động (hệ thống)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "Không lưu được ngôn ngữ."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "Ngôn ngữ mới sẽ được dùng vào lần mở ứng dụng tiếp theo."
+
+#: src/philips_stevie/ui/device.py
+msgid "Firmware updates"
+msgstr "Cập nhật firmware"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips server"
+msgstr "Máy chủ chính thức của Philips"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Click “Check” to look for updates."
+msgstr "Nhấp vào “Kiểm tra” để tìm bản cập nhật."
+
+#. TRANSLATORS: narrow button, checks for a firmware update
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check"
+msgstr "Kiểm tra"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "What’s new"
+msgstr "Có gì mới"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download and install"
+msgstr "Tải xuống và cài đặt"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Local firmware file"
+msgstr "Tệp firmware trên máy"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official .bin or .ufw file for TAV3000 (size, CRC32 and model are checked)."
+msgstr "Tệp .bin hoặc .ufw chính thức cho TAV3000 (có kiểm tra kích thước, CRC32 và mẫu máy)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose…"
+msgstr "Chọn…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Cancel update"
+msgstr "Hủy cập nhật"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable first to read its firmware version."
+msgstr "Trước tiên hãy kết nối đầu đĩa than để đọc phiên bản firmware."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check for updates?"
+msgstr "Kiểm tra bản cập nhật?"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Contacting the official Philips server…"
+msgstr "Đang liên hệ với máy chủ chính thức của Philips…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Update available: {latest} (current: {current})"
+msgstr "Có bản cập nhật: {latest} (hiện tại: {current})"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips update."
+msgstr "Bản cập nhật chính thức của Philips."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Up to date ({version}): {message}"
+msgstr "Đã là bản mới nhất ({version}): {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Downloading the official firmware…"
+msgstr "Đang tải xuống firmware chính thức…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download finished. An update is already in progress; start the installation again afterwards."
+msgstr "Đã tải xuống xong. Đang có một bản cập nhật khác được tiến hành; hãy bắt đầu cài đặt lại sau khi bản đó hoàn tất."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "Tải xuống thất bại: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable before starting an update."
+msgstr "Hãy kết nối đầu đĩa than trước khi bắt đầu cập nhật."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose a Philips firmware file (.bin / .ufw)"
+msgstr "Chọn tệp firmware Philips (.bin / .ufw)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Turntable disconnected."
+msgstr "Đầu đĩa than đã ngắt kết nối."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "The file could not be read: {error}"
+msgstr "Không đọc được tệp: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Unknown firmware version. Keep the original name of the official file, which contains it (for example “_V55_”)."
+msgstr "Không rõ phiên bản firmware. Hãy giữ nguyên tên gốc của tệp chính thức vì tên này chứa phiên bản (ví dụ: “_V55_”)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (verified with the Philips server)"
+msgstr "MD5: {md5} (đã xác minh với máy chủ Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (not verified by the Philips server)"
+msgstr "MD5: {md5} (chưa được máy chủ Philips xác minh)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "File: {name}"
+msgstr "Tệp: {name}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Size: {size} byte"
+msgid_plural "Size: {size} bytes"
+msgstr[0] "Kích thước: {size} byte"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Target version: {version}"
+msgstr "Phiên bản đích: {version}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Warning: {message}"
+msgstr "Cảnh báo: {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
+msgstr "Phiên bản này đã được cài đặt, vì vậy việc so sánh phiên bản không thể chứng minh rằng cập nhật đã thành công."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+msgstr "TUYỆT ĐỐI KHÔNG tắt đầu đĩa than hoặc Bluetooth cho đến khi truyền xong."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install this firmware update?"
+msgstr "Cài đặt bản cập nhật firmware này?"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install now"
+msgstr "Cài đặt ngay"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware rejected"
+msgstr "Firmware bị từ chối"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "{reason}\n\nNothing was sent to the turntable."
+msgstr "{reason}\n\nChưa có gì được gửi đến đầu đĩa than."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "The update could not be started: {error}"
+msgstr "Không thể bắt đầu cập nhật: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Restarting…"
+msgstr "Đang khởi động lại…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Could not reconnect to the turntable."
+msgstr "Không thể kết nối lại với đầu đĩa than."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Checking the result: reconnecting to the turntable (attempt {attempt} of {total})…"
+msgstr "Đang kiểm tra kết quả: kết nối lại với đầu đĩa than (lần thử {attempt} trên {total})…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The turntable now accepts this computer."
+msgstr "Đầu đĩa than hiện đã chấp nhận máy tính này."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/sonic.py
+#, python-brace-format
+msgid "Playing: {name}"
+msgstr "Đang phát: {name}"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Stopped"
+msgstr "Đã dừng"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search in progress…"
+msgstr "Đang tìm kiếm…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scanning for Auracast™…"
+msgstr "Đang quét Auracast™…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ broadcasts found."
+msgstr "Đã tìm thấy luồng phát Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found."
+msgstr "Không tìm thấy luồng phát Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcasts found"
+msgstr "Không tìm thấy luồng phát"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "The Auracast™ scan failed."
+msgstr "Quét Auracast™ thất bại."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected to the Auracast™ broadcast."
+msgstr "Đã kết nối với luồng phát Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "This Auracast™ broadcast could not be joined."
+msgstr "Không thể tham gia luồng phát Auracast™ này."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password saved."
+msgstr "Đã lưu mật khẩu Auracast™."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The source cannot be changed right now."
+msgstr "Hiện không thể thay đổi nguồn."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/widgets.py
+msgid "Mute (M)"
+msgstr "Tắt tiếng (M)"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Unmute (M)"
+msgstr "Bật tiếng (M)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Audio source"
+msgstr "Nguồn âm thanh"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down (↓)"
+msgstr "Giảm âm lượng (↓)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up (↑)"
+msgstr "Tăng âm lượng (↑)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Previous"
+msgstr "Trước"
+
+#. TRANSLATORS: "Space" is the space bar
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Play / Pause (Space)"
+msgstr "Phát / Tạm dừng (Phím cách)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Next"
+msgstr "Tiếp"
+
+#. TRANSLATORS: keyboard shortcuts; "Space" is the space bar, M is the M key
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Space: play/pause  •  M: mute  •  ↑/↓: volume  •  1–4: source"
+msgstr "Phím cách: phát/tạm dừng  •  M: tắt tiếng  •  ↑/↓: âm lượng  •  1–4: nguồn"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Quick EQ preset (PC)"
+msgstr "Thiết lập EQ nhanh (PC)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Saved preset"
+msgstr "Thiết lập sẵn đã lưu"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
+msgid "Apply"
+msgstr "Áp dụng"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Power / Standby"
+msgstr "Nguồn điện / Chờ"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth (long press: pairing mode)"
+msgstr "Bluetooth (nhấn giữ: chế độ ghép đôi)"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth pairing command sent"
+msgstr "Đã gửi lệnh ghép đôi Bluetooth"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume +"
+msgstr "Âm lượng +"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Play / Pause"
+msgstr "Phát / Tạm dừng"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume −"
+msgstr "Âm lượng −"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Sound style (EQ)"
+msgstr "Kiểu âm thanh (EQ)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Làm mới trạng thái (Ctrl+R)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Chế độ thu nhỏ (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py
+msgid "Standby / Power"
+msgstr "Chờ / Nguồn điện"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer."
+msgstr "Cần ghép đôi: nhấn nút Phát/Tạm dừng ({key}) trên đầu đĩa than để cho phép máy tính này."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "I pressed it"
+msgstr "Tôi đã nhấn"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "Full view (Ctrl+M)"
+msgstr "Chế độ xem đầy đủ (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Connect / Disconnect"
+msgstr "Kết nối / Ngắt kết nối"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "EQ preset"
+msgstr "Thiết lập EQ sẵn"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Built-in Sonic mode"
+msgstr "Chế độ Sonic tích hợp"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscapes played by the turntable itself (no audio from the PC or phone)."
+msgstr "Âm thanh nền do chính đầu đĩa than phát (không dùng âm thanh từ PC hoặc điện thoại)."
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscape"
+msgstr "Âm thanh nền"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Status"
+msgstr "Trạng thái"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Start"
+msgstr "Bắt đầu"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Stop"
+msgstr "Dừng"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Sleep timer"
+msgstr "Hẹn giờ tắt"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Volume presets"
+msgstr "Mức âm lượng sẵn"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Fine adjustment"
+msgstr "Tinh chỉnh"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Built-in sound style"
+msgstr "Kiểu âm thanh tích hợp"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "PC presets"
+msgstr "Thiết lập sẵn trên PC"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save current settings"
+msgstr "Lưu thiết lập hiện tại"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "e.g. Vinyl, evening"
+msgstr "Ví dụ: Đĩa than, buổi tối"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save a new PC preset"
+msgstr "Lưu thiết lập sẵn mới trên PC"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Delete this preset"
+msgstr "Xóa thiết lập sẵn này"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Bass & Treble"
+msgstr "Âm trầm & Âm bổng"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset bass and treble"
+msgstr "Đặt lại âm trầm và âm bổng"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "7-band equalizer (Custom)"
+msgstr "Bộ chỉnh âm 7 dải (Tùy chỉnh)"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset the 7-band equalizer"
+msgstr "Đặt lại bộ chỉnh âm 7 dải"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "{frequency} band"
+msgstr "Dải {frequency}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Enter a name for the preset."
+msgstr "Nhập tên cho thiết lập sẵn."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset saved: {name}"
+msgstr "Đã lưu thiết lập sẵn: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset deleted: {name}"
+msgstr "Đã xóa thiết lập sẵn: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "Bass and treble reset."
+msgstr "Đã đặt lại âm trầm và âm bổng."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "7-band equalizer reset."
+msgstr "Đã đặt lại bộ chỉnh âm 7 dải."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Turn it on, disconnect the mobile app, then press its Play/Pause button ({key})."
+msgstr "Hãy bật thiết bị, ngắt kết nối ứng dụng di động, sau đó nhấn nút Phát/Tạm dừng ({key}) trên thiết bị."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing: press Play/Pause ({key}) on the turntable."
+msgstr "Ghép đôi: nhấn Phát/Tạm dừng ({key}) trên đầu đĩa than."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "{title} (Ctrl+{number})"
+msgstr "{title} (Ctrl+{number})"
+
+#: src/philips_stevie/win/app.py
+msgid "Mini mode"
+msgstr "Chế độ thu nhỏ"
+
+#: src/philips_stevie/win/app.py
+msgid "Standby"
+msgstr "Chờ"
+
+#: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
+msgid "Turntable not found"
+msgstr "Không tìm thấy đầu đĩa than"
+
+#: src/philips_stevie/win/app.py
+msgid "FOLDER"
+msgstr "THƯ MỤC"
+
+#: src/philips_stevie/win/app.py
+msgid "Save a screenshot of each view, then quit"
+msgstr "Lưu ảnh chụp màn hình của từng chế độ xem rồi thoát"
+
+#: src/philips_stevie/win/ble.py
+msgid "No Bluetooth adapter was detected on this PC."
+msgstr "Không phát hiện bộ điều hợp Bluetooth nào trên PC này."
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth adapter of this PC does not support Bluetooth Low Energy (BLE)."
+msgstr "Bộ điều hợp Bluetooth của PC này không hỗ trợ Bluetooth năng lượng thấp (BLE)."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth is turned off. Turn it on in Windows settings, then try again."
+msgstr "Bluetooth đang tắt. Hãy bật Bluetooth trong phần cài đặt Windows rồi thử lại."
+
+#. TRANSLATORS: “Privacy & security” is a section of the Windows settings; use its name in your language
+#: src/philips_stevie/win/ble.py
+msgid "Windows denies access to Bluetooth. Allow it in Privacy & security."
+msgstr "Windows từ chối quyền truy cập Bluetooth. Hãy cho phép trong mục “Quyền riêng tư và bảo mật”."
+
+#: src/philips_stevie/win/ble.py
+msgid "Access to Bluetooth is blocked by the administrator of this PC."
+msgstr "Quyền truy cập Bluetooth bị quản trị viên của PC này chặn."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "The Bluetooth module “bleak” cannot be used: {error}"
+msgstr "Không thể sử dụng mô-đun Bluetooth “bleak”: {error}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth unavailable: {error}"
+msgstr "Bluetooth không khả dụng: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth connection has been shut down."
+msgstr "Kết nối Bluetooth đã được đóng."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out."
+msgstr "Hết thời gian chờ."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connection canceled."
+msgstr "Đã hủy kết nối."
+
+#: src/philips_stevie/win/ble.py
+msgid "Could not connect to the turntable: timed out."
+msgstr "Không thể kết nối với đầu đĩa than: hết thời gian chờ."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connecting to the saved turntable…"
+msgstr "Đang kết nối với đầu đĩa than đã lưu…"
+
+#. TRANSLATORS: name of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "saved address"
+msgstr "địa chỉ đã lưu"
+
+#: src/philips_stevie/win/ble.py
+msgid "Searching for the turntable…"
+msgstr "Đang tìm đầu đĩa than…"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and that no other device (mobile app, another PC) is connected to it."
+msgstr "Không tìm thấy đầu đĩa than Philips qua Bluetooth. Hãy kiểm tra để chắc chắn rằng đầu đĩa đang bật và không có thiết bị nào khác (ứng dụng di động, PC khác) đang kết nối với nó."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Connecting to {name} (attempt {number}/{total})…"
+msgstr "Đang kết nối với {name} (lần thử {number}/{total})…"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "attempt {number}"
+msgstr "lần thử {number}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Could not connect to {name} ({count} attempt): {error}"
+msgid_plural "Could not connect to {name} ({count} attempts): {error}"
+msgstr[0] "Không thể kết nối với {name} ({count} lần thử): {error}"
+
+#. TRANSLATORS: result of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "canceled"
+msgstr "đã hủy"
+
+#: src/philips_stevie/win/ble.py
+msgid "The connection timed out."
+msgstr "Hết thời gian chờ kết nối."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while turning on notifications."
+msgstr "Hết thời gian chờ khi bật thông báo."
+
+#: src/philips_stevie/win/ble.py
+msgid "Philips turntable"
+msgstr "Đầu đĩa than Philips"
+
+#: src/philips_stevie/win/ble.py
+msgid "The control service cannot be reached: another program on this PC may already be using the turntable."
+msgstr "Không thể truy cập dịch vụ điều khiển: có thể một chương trình khác trên PC này đang dùng đầu đĩa than."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while starting the search."
+msgstr "Hết thời gian chờ khi bắt đầu tìm kiếm."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth search failed: {error}"
+msgstr "Tìm kiếm Bluetooth thất bại: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while stopping the search."
+msgstr "Hết thời gian chờ khi dừng tìm kiếm."
+
+#: src/philips_stevie/win/ble.py
+msgid "The disconnection timed out."
+msgstr "Hết thời gian chờ ngắt kết nối."
+
+#: src/philips_stevie/win/ble.py
+msgid "The turntable did not answer in time."
+msgstr "Đầu đĩa than không trả lời kịp thời."
+
+#: src/philips_stevie/win/ble.py
+msgid "Another Bluetooth operation is still blocking the connection."
+msgstr "Một thao tác Bluetooth khác vẫn đang chặn kết nối."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth link lost."
+msgstr "Mất liên kết Bluetooth."
+
+#: src/philips_stevie/win/cli.py
+msgid "If Stevie Control is open on this PC, close it or disconnect it there, then try again."
+msgstr "Nếu Stevie Control đang mở trên PC này, hãy đóng ứng dụng hoặc ngắt kết nối đầu đĩa than trong đó rồi thử lại."
+
+#: src/philips_stevie/win/cli.py
+msgid "Press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "Nhấn nút Phát/Tạm dừng (▶⏸) trên đầu đĩa than để ghép đôi."
+
+#: src/philips_stevie/win/compact.py
+msgid "Full view"
+msgstr "Chế độ xem đầy đủ"
+
+#: src/philips_stevie/win/compact.py
+msgid "Cancel connection"
+msgstr "Hủy kết nối"
+
+#: src/philips_stevie/win/compact.py
+msgid "Disconnecting"
+msgstr "Đang ngắt kết nối"
+
+#: src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Trước tiên hãy dừng phát sóng Auracast™ (mục “Phát sóng”)."
+
+#: src/philips_stevie/win/diag.py
+msgid "connection lost"
+msgstr "mất kết nối"
+
+#: src/philips_stevie/win/diag.py
+msgid "no answer"
+msgstr "không có phản hồi"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "FAILED, {error}"
+msgstr "THẤT BẠI, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} byte"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{value} (write {write} s, answer {answer} s)"
+msgstr "{value} (ghi {write} giây, trả lời {answer} giây)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Bluetooth diagnostics (read only): {date}, {system}"
+msgstr "Chẩn đoán Bluetooth (chỉ đọc): {date}, {system}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter or search: FAILED, {error}"
+msgstr "Bộ điều hợp hoặc tìm kiếm: THẤT BẠI, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter: present. {duration} s scan: {count} device seen."
+msgid_plural "Adapter: present. {duration} s scan: {count} devices seen."
+msgstr[0] "Bộ điều hợp: có. Quét {duration} giây: thấy {count} thiết bị."
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{name} [{address}], address type: {type}, {rssi} dBm"
+msgstr "{name} [{address}], loại địa chỉ: {type}, {rssi} dBm"
+
+#: src/philips_stevie/win/diag.py
+msgid "No Philips turntable among them (off, in standby or already connected elsewhere?)"
+msgstr "Không có đầu đĩa than Philips nào trong số đó (đang tắt, ở chế độ chờ hoặc đã kết nối với thiết bị khác?)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Attempt “{name}”: {result} ({duration} s)"
+msgstr "Lần thử “{name}”: {result} ({duration} giây)"
+
+#: src/philips_stevie/win/diag.py
+msgid "succeeded"
+msgstr "thành công"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: FAILED after {duration} s, {error}"
+msgstr "Kết nối: THẤT BẠI sau {duration} giây, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: {name} [{address}] in {duration} s, MTU {mtu}"
+msgstr "Kết nối: {name} [{address}] trong {duration} giây, MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: succeeded in {duration} s, final MTU {mtu}"
+msgstr "Ngắt kết nối: thành công trong {duration} giây, MTU cuối {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: TIMED OUT after {duration} s, final MTU {mtu}"
+msgstr "Ngắt kết nối: HẾT THỜI GIAN CHỜ sau {duration} giây, MTU cuối {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: succeeded in {duration} s, {count} attempt"
+msgid_plural "Cycle {number}/{total}: succeeded in {duration} s, {count} attempts"
+msgstr[0] "Chu kỳ {number}/{total}: thành công trong {duration} giây, {count} lần thử"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: FAILED after {duration} s, {count} attempt: {error}"
+msgid_plural "Cycle {number}/{total}: FAILED after {duration} s, {count} attempts: {error}"
+msgstr[0] "Chu kỳ {number}/{total}: THẤT BẠI sau {duration} giây, {count} lần thử: {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Read: FAILED, {error}"
+msgstr "Đọc: THẤT BẠI, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed cycles: {failed}/{total}"
+msgstr "Chu kỳ thất bại: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed attempts: {failed}/{total}"
+msgstr "Lần thử thất bại: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Unexpected disconnections: {count}"
+msgstr "Số lần mất kết nối bất ngờ: {count}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection time: {min} s min., {median} s median, {max} s max."
+msgstr "Thời gian kết nối: tối thiểu {min} giây, trung vị {median} giây, tối đa {max} giây."
+
+#: src/philips_stevie/win/diag.py
+msgid "Bluetooth diagnostics of the turntable, read only (no setting is changed)."
+msgstr "Chẩn đoán Bluetooth của đầu đĩa than, chỉ đọc (không thay đổi thiết lập nào)."
+
+#: src/philips_stevie/win/diag.py
+msgid "Connection/disconnection cycles (default: 20)"
+msgstr "Số chu kỳ kết nối/ngắt kết nối (mặc định: 20)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Length of the first scan in seconds (default: 8)"
+msgstr "Thời lượng quét lần đầu tính bằng giây (mặc định: 8)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Pause between two cycles in seconds (default: 1)"
+msgstr "Khoảng nghỉ giữa hai chu kỳ tính bằng giây (mặc định: 1)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Address to try first (otherwise the saved one)"
+msgstr "Địa chỉ thử trước tiên (nếu bỏ trống: địa chỉ đã lưu)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Scan again at each cycle, without the saved address"
+msgstr "Quét lại ở mỗi chu kỳ, không dùng địa chỉ đã lưu"
+
+#: src/philips_stevie/win/diag.py
+msgid "Also write the report in JSON format"
+msgstr "Ghi thêm báo cáo ở định dạng JSON"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "JSON report: {path}"
+msgstr "Báo cáo JSON: {path}"
+
+#: src/philips_stevie/win/language.py
+msgid "Cut"
+msgstr "Cắt"
+
+#: src/philips_stevie/win/language.py
+msgid "Copy"
+msgstr "Sao chép"
+
+#: src/philips_stevie/win/language.py
+msgid "Paste"
+msgstr "Dán"
+
+#: src/philips_stevie/win/language.py
+msgid "Undo"
+msgstr "Hoàn tác"
+
+#: src/philips_stevie/win/language.py
+msgid "Select all"
+msgstr "Chọn tất cả"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast view"
+msgstr "Chế độ xem phát sóng"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "4 to 16 characters"
+msgstr "4 đến 16 ký tự"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Password"
+msgstr "Mật khẩu"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password, 4 to 16 characters"
+msgstr "Mật khẩu luồng phát, 4 đến 16 ký tự"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Unnamed broadcast"
+msgstr "Luồng phát không tên"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{action}: {name}"
+msgstr "{action}: {name}"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Forget this device: {name}"
+msgstr "Quên thiết bị này: {name}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update successful"
+msgstr "Cập nhật thành công"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update failed"
+msgstr "Cập nhật thất bại"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Result not verified"
+msgstr "Chưa xác minh kết quả"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Firmware update"
+msgstr "Cập nhật firmware"
+
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Phiên bản {version}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 trở lên"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Download"
+msgstr "Tải xuống"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Firmware Philips"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update in progress"
+msgstr "Đang cập nhật"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Verification"
+msgstr "Xác minh"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Pause"
+msgstr "Tạm dừng"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Play"
+msgstr "Phát"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "Active"
+msgstr "Đang hoạt động"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "PAIRING: long press on Bluetooth"
+msgstr "PAIRING: nhấn giữ Bluetooth"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Preset name"
+msgstr "Tên thiết lập sẵn"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "B: flat 0 dB"
+msgstr "B: phẳng 0 dB"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Return to my curve"
+msgstr "Quay lại đường cong của tôi"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restore my curve"
+msgstr "Khôi phục đường cong của tôi"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restores the curve you had before comparing with flat"
+msgstr "Khôi phục đường cong bạn dùng trước khi so sánh với đường phẳng"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "A: my curve"
+msgstr "A: đường cong của tôi"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Compare with flat (0 dB)"
+msgstr "So sánh với đường phẳng (0 dB)"
+
+#: src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "A/B comparison, {state}"
+msgstr "So sánh A/B, {state}"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be saved."
+msgstr "Không lưu được thiết lập sẵn."
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be deleted."
+msgstr "Không xóa được thiết lập sẵn."
+
+#: src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Bật"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Off"
+msgstr "Tắt"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down"
+msgstr "Giảm âm lượng"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up"
+msgstr "Tăng âm lượng"
+
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "Equalizer curve: {values}"
+msgstr "Đường cong bộ chỉnh âm: {values}"

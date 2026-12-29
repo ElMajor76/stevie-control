@@ -1,0 +1,475 @@
+"""Tests de la fenêtre Windows et de la section Platine (ignorés sans PySide6 ni qfluentwidgets)."""
+
+from __future__ import annotations
+
+import logging
+import os
+import sys
+import time
+import unittest
+from pathlib import Path
+from unittest import mock
+
+os.environ["STEVIE_LANG"] = "fr"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from test_win_controller import MAC, ControllerCase, make_image, packet, pump  # noqa: E402
+
+try:
+    import qfluentwidgets  # noqa: F401
+except ImportError:
+    raise unittest.SkipTest("qfluentwidgets n'est pas installé") from None
+
+from PySide6.QtCore import QEvent, Qt  # noqa: E402
+from PySide6.QtGui import QKeyEvent  # noqa: E402
+from PySide6.QtTest import QTest  # noqa: E402
+from PySide6.QtWidgets import QApplication, QLineEdit, QPushButton  # noqa: E402
+
+from philips_stevie import fota, protocol as p  # noqa: E402
+from philips_stevie.fota import FotaCheckResult  # noqa: E402
+from philips_stevie.i18n import _  # noqa: E402
+from philips_stevie.win import app as win_app  # noqa: E402
+from philips_stevie.win.ble import DeviceNotFoundError  # noqa: E402
+from philips_stevie.win.pages import device as device_mod  # noqa: E402
+
+CTRL = Qt.KeyboardModifier.ControlModifier
+
+
+class WindowCase(ControllerCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.win = win_app.MainWindow(self.ctl)
+        self.win.show()
+        self.win.activateWindow()
+        pump()
+        self.addCleanup(self._destroy)
+
+    def _destroy(self) -> None:
+        self.app.removeEventFilter(self.win)
+        self.win.hide()
+        self.win.deleteLater()
+        pump()
+
+    def key(self, key: Qt.Key, mods=Qt.KeyboardModifier.NoModifier) -> None:
+        QTest.keyClick(QApplication.focusWidget() or self.win, key, mods)
+        pump()
+
+    def wait(self, condition, seconds: float = 5.0) -> None:
+        end = time.monotonic() + seconds
+        while not condition() and time.monotonic() < end:
+            pump()
+        self.assertTrue(condition())
+
+
+class ShellTest(WindowCase):
+    def test_connection_indicators(self) -> None:
+        win = self.win
+        self.assertTrue(win.connect_btn.isVisible())
+        self.assertFalse(win.power_btn.isEnabled())
+        QTest.mouseClick(win.connect_btn, Qt.MouseButton.LeftButton)
+        self.assertEqual(self.ctl.connection, "connecting")
+        self.assertTrue(win.spinner.isVisible())
+        self.assertEqual(win.disconnect_btn.text(), "Annuler")
+        self.client.connects[-1]["on_status"]("Recherche de la platine…")
+        pump()
+        self.assertEqual(win.status_label.text(), "Recherche de la platine…")
+        self.client.accept()
+        self.assertEqual(win.disconnect_btn.text(), "Déconnecter")
+        self.assertTrue(win.dot.on)
+        self.assertFalse(win.spinner.isVisible())
+        self.assertTrue(win.power_btn.isEnabled())
+        self.client.receive(packet(7, 1, 34, 8))
+        self.assertEqual(win.subtitle_label.text(), "The Stevie-LE • Bluetooth")
+        self.client.lose_link()
+        self.assertFalse(win.dot.on)
+        self.assertFalse(win.refresh_btn.isEnabled())
+        self.assertEqual(win.subtitle_label.text(), "Non connecté")
+
+    def test_sections_and_compact_mode(self) -> None:
+        for digit, (name, title, *_others) in enumerate(win_app.SECTIONS, start=1):
+            self.key(Qt.Key(Qt.Key.Key_0 + digit), CTRL)
+            self.assertIs(self.win.section_stack.currentWidget(), self.win.pages[name])
+            self.assertEqual(self.win.title_label.text(), _(title))
+        self.win.resize(900, 610)
+        pump()
+        self.key(Qt.Key.Key_M, CTRL)
+        self.assertIs(self.win.root_stack.currentWidget(), self.win.compact_view)
+        self.assertEqual(self.win.size(), win_app.COMPACT_SIZE)
+        self.assertTrue(self.config.compact_mode)
+        self.win.compact_view.exit_requested.emit()
+        self.assertEqual((self.win.width(), self.win.height()), (900, 610))
+        self.assertFalse(self.config.compact_mode)
+        self.key(Qt.Key.Key_M, CTRL)
+        self.key(Qt.Key.Key_2, CTRL)
+        self.assertIs(self.win.root_stack.currentWidget(), self.win.full_view)
+        self.assertIs(self.win.section_stack.currentWidget(), self.win.pages["sound"])
+
+    def test_starts_compact_then_returns_to_default_size(self) -> None:
+        self.config.compact_mode = True
+        win = win_app.MainWindow(self.ctl)
+        self.addCleanup(win.deleteLater)
+        self.addCleanup(self.app.removeEventFilter, win)
+        self.assertEqual(win.size(), win_app.COMPACT_SIZE)
+        win.set_compact(False)
+        self.assertEqual(win.size(), win_app.FULL_SIZE)
+
+    def test_pairing_banner(self) -> None:
+        self.connect()
+        self.client.receive(packet(3, 3, 88, 2))
+        self.assertTrue(self.win.banner.isVisible())
+        self.client.frames.clear()
+        QTest.mouseClick(self.win.banner.button, Qt.MouseButton.LeftButton)
+        self.assertEqual(self.client.frames, [p.cmd_connect_permit()])
+        self.assertFalse(self.win.banner.isVisible())
+
+    def test_help_dialog_retries(self) -> None:
+        self.ctl.start_connection()
+        self.client.refuse(DeviceNotFoundError("introuvable"))
+        dialog = self.win._help
+        self.assertTrue(dialog.isVisible())
+        self.win.show_help()
+        self.assertIs(self.win._help, dialog)
+        dialog.yesButton.click()
+        self.wait(lambda: self.win._help is None)
+        self.assertEqual(len(self.client.connects), 2)
+
+    def test_toasts_are_plain_and_not_repeated(self) -> None:
+        self.ctl.toast.emit("<b>Nom</b>", "warning")
+        self.ctl.toast.emit("<b>Nom</b>", "warning")
+        self.assertEqual(len(self.win._bars), 1)
+        self.assertEqual(self.win._bars[0][1].contentLabel.textFormat(), Qt.TextFormat.PlainText)
+
+    def test_power_button(self) -> None:
+        self.connect()
+        QTest.mouseClick(self.win.power_btn, Qt.MouseButton.LeftButton)
+        self.assertEqual(self.client.frames, [p.cmd_remote_key(p.REMOTE_KEYS["POWER"])])
+
+
+class ShortcutTest(WindowCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.connect()
+
+    def test_keys(self) -> None:
+        self.key(Qt.Key.Key_M)
+        self.key(Qt.Key.Key_2)
+        self.key(Qt.Key.Key_Space)
+        self.assertEqual(
+            self.client.frames[:3], [p.cmd_set_mute(True), p.cmd_set_source(8), p.cmd_playback_ctrl(16)]
+        )
+        self.key(Qt.Key.Key_Plus)
+        self.key(Qt.Key.Key_Equal)
+        self.key(Qt.Key.Key_Up)
+        self.key(Qt.Key.Key_Minus)
+        self.assertEqual(self.ctl.state.volume, 2)
+        self.client.frames.clear()
+        self.key(Qt.Key.Key_R, CTRL)
+        self.assertGreaterEqual(len(self.client.frames), 26)
+
+    def test_azerty_digit_row(self) -> None:
+        event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Eacute, Qt.KeyboardModifier.NoModifier, 3, 0, 0, "é")
+        QApplication.sendEvent(QApplication.focusWidget() or self.win, event)
+        self.assertEqual(self.client.frames, [p.cmd_set_source(8)])
+
+    def test_space_does_not_click_focused_button(self) -> None:
+        clicks: list[int] = []
+        button = QPushButton("essai", self.win)
+        button.clicked.connect(lambda: clicks.append(1))
+        button.show()
+        button.setFocus()
+        pump()
+        self.assertIs(QApplication.focusWidget(), button)
+        self.key(Qt.Key.Key_Space)
+        self.assertEqual(clicks, [])
+        self.assertEqual(self.client.frames[0], p.cmd_playback_ctrl(16))
+
+    def test_ignored_in_text_field_and_dialog(self) -> None:
+        field = QLineEdit(self.win)
+        field.show()
+        field.setFocus()
+        pump()
+        for key in (Qt.Key.Key_1, Qt.Key.Key_Space, Qt.Key.Key_M, Qt.Key.Key_Up):
+            self.key(key)
+        self.key(Qt.Key.Key_M, CTRL)
+        self.assertEqual(field.text(), "1 m")
+        field.deleteLater()
+        pump()
+        self.win.show_help()
+        pump()
+        self.key(Qt.Key.Key_M)
+        self.assertEqual(self.client.frames, [])
+        self.assertFalse(self.win._compact)
+
+    def test_ignored_when_disconnected(self) -> None:
+        self.client.lose_link()
+        self.key(Qt.Key.Key_Up)
+        self.key(Qt.Key.Key_M)
+        self.assertEqual((self.ctl.state.volume, self.ctl.state.muted), (0, False))
+
+
+class DevicePageTest(WindowCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.connect()
+        self.page = self.win.pages["device"]
+        self.win.select_section("device")
+
+    def accept_risk(self) -> None:
+        """Coche la case obligatoire, puis installe."""
+        dialog = self.page._dialog
+        dialog.yesButton.click()
+        self.assertFalse(dialog.yesButton.isEnabled())
+        dialog.consent.box.click()
+        dialog.yesButton.click()
+
+    def test_warning_is_always_visible(self) -> None:
+        self.assertEqual(self.page.warning_label.text(), _(fota.FIRMWARE_WARNING))
+        self.client.lose_link()
+        self.assertTrue(self.page.warning_label.isVisible())
+
+    def test_check_asks_once_per_session(self) -> None:
+        self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.55"})
+        with mock.patch.object(device_mod, "check_latest_firmware", side_effect=OSError("réseau")) as check:
+            self.page.check_btn.click()
+            QTest.keyClick(QApplication.focusWidget(), Qt.Key.Key_Return)  # Entrée = Annuler
+            pump(0.3)
+            self.page.check_btn.click()  # refusé : redemandé
+            self.page._dialog.yesButton.click()
+            self.wait(lambda: check.call_count == 1 and self.page.check_btn.isEnabled())
+            self.page._dialog = None
+            self.page.check_btn.click()  # accord valable pour la session
+            self.wait(lambda: check.call_count == 2 and self.page.check_btn.isEnabled())
+        self.assertIsNone(self.page._dialog)
+
+    def test_local_file_needs_the_box_and_enter_cancels(self) -> None:
+        path = self.tmp / "TAV3000_V56_.bin"
+        path.write_bytes(make_image())
+        with mock.patch.object(self.ctl, "start_ota", return_value=True) as start:
+            self.page.confirm_and_start(path, None)
+            dialog = self.page._dialog
+            self.assertFalse(dialog.consent.box.isChecked())
+            self.assertFalse(dialog.yesButton.isEnabled())
+            dialog.consent.box.setFocus()
+            QTest.keyClick(dialog.consent.box, Qt.Key.Key_Space)
+            self.assertTrue(dialog.yesButton.isEnabled())
+            QTest.keyClick(dialog.consent.box, Qt.Key.Key_Return)
+            pump(0.3)
+            start.assert_not_called()
+            self.page.confirm_and_start(path, None)
+            self.accept_risk()
+            start.assert_called_once()
+
+    def test_information(self) -> None:
+        self.ctl.handle_event({"type": "fw_version", "version": "MCU: 1\nBT: 2"})
+        self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.55"})
+        self.assertEqual(self.page.mac_label.text(), MAC)
+        self.assertEqual(self.page.fw_label.text(), "MCU: 1  •  BT: 2")
+        self.assertEqual(self.page.fw_short_label.text(), "00.00.55")
+        self.client.lose_link()
+        self.assertEqual(self.page.mac_label.text(), "Non connecté")
+
+    def test_check_download_and_confirm(self) -> None:
+        self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.55"})
+        path = self.tmp / "TAV3000_V56_.bin"
+        path.write_bytes(make_image())
+        result = FotaCheckResult(
+            update_available=True, current_version="0.0.55", latest_version="0.0.56",
+            download_url="https://example.invalid/f.bin", md5_hash=None, whats_new="Corrections",
+            force_upgrade=False, message="",
+        )
+        with mock.patch.object(device_mod, "check_latest_firmware", return_value=result) as check:
+            self.page.check_btn.click()
+            check.assert_not_called()  # rien ne part vers Internet avant l'accord
+            self.assertIn("adresse Bluetooth", self.page._dialog.content)
+            self.page._dialog.yesButton.click()
+            self.wait(lambda: self.page.notes_row.isVisible())
+        self.page._dialog = None
+        self.assertEqual(check.call_args.kwargs["current_version"], "00.00.55")
+        with mock.patch.object(device_mod, "download_firmware", return_value=path):
+            self.page.install_btn.click()
+            self.wait(lambda: self.page._dialog is not None)
+        self.assertIn("Version cible : 00.00.56", self.page._dialog.content)
+        with mock.patch.object(self.ctl, "start_ota") as start:
+            QTest.keyClick(QApplication.focusWidget(), Qt.Key.Key_Return)  # Entrée = Annuler
+            pump(0.3)
+        start.assert_not_called()
+        self.page.confirm_and_start(path, "0.0.56")
+        with mock.patch.object(self.ctl, "start_ota", return_value=True) as start:
+            self.accept_risk()
+        self.assertEqual(start.call_args.args[:2], (path, "00.00.56"))
+
+    def test_errors_from_server_and_download(self) -> None:
+        self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.55"})
+        self.page._check_agreed = True
+        with mock.patch.object(device_mod, "check_latest_firmware", side_effect=OSError("réseau")):
+            self.page.check_btn.click()
+            self.wait(lambda: self.page.check_btn.isEnabled())
+        self.assertEqual(self.page.fota_status_label.text(), "Erreur : réseau")
+        self.page._downloading = True
+        self.page._on_download_done(None, mock.Mock(), OSError("coupé"))
+        self.assertEqual(self.toasts[-1], ("Échec du téléchargement : coupé", "error"))
+        self.assertFalse(self.page.ota_box.isVisible())
+
+    def test_bad_files_are_refused_before_confirmation(self) -> None:
+        good = make_image()
+        for name, data in (
+            ("TAV3000_V56_.bin", good[:-1]),
+            ("TAV3000_V56_.bin", b"\0" * 3000),
+            ("firmware.bin", good),
+        ):
+            with self.subTest(name=name, size=len(data)):
+                path = self.tmp / name
+                path.write_bytes(data)
+                self.page._dialog = None
+                self.page.confirm_and_start(path, None)
+                self.assertEqual(self.page._dialog.title_label.text(), "Firmware refusé")
+                self.assertTrue(self.page._dialog.yesButton.isHidden())
+                self.page._dialog.close()
+                pump()
+        self.assertFalse(self.ctl.ota.is_active)
+        self.assertEqual(self.client.ota_frames, [])
+
+    def test_three_outcomes_are_shown(self) -> None:
+        for version, outcome, title in (
+            ("0.0.56", "success", "Mise à jour réussie"),
+            ("0.0.55", "failure", "Échec de la mise à jour"),
+            (None, "unverified", "Résultat non vérifié"),
+        ):
+            with self.subTest(outcome):
+                self.finished.clear()
+                self.start_ota()
+                pump()
+                self.assertTrue(self.page.ota_box.isVisible())
+                self.assertTrue(self.page.cancel_btn.isVisible())
+                self.assertFalse(self.page.local_btn.isEnabled())
+                self.assertFalse(self.win.disconnect_btn.isEnabled())
+                self.send_whole_image()
+                self.assertFalse(self.page.cancel_btn.isVisible())
+                self.client.lose_link()
+                self.assertEqual(self.page.ota_title.text(), "Vérification")
+                self.assertEqual(self.page.mac_label.text(), "Redémarrage…")
+                if version:
+                    self.reconnect_after_reboot(version)
+                else:
+                    self.ctl.ota.verification_unavailable("essai")
+                    pump()
+                self.assertEqual(self.finished[0][0], outcome)
+                self.assertEqual(self.page.ota_title.text(), title)
+                self.assertEqual(self.page.ota_status_label.text(), self.finished[0][1])
+                self.assertFalse(self.page.ota_bar.isVisible())
+        self.assertFalse(self.win.banner.isVisible())
+
+    def test_second_update_leaves_first_display_intact(self) -> None:
+        path = self.start_ota()
+        self.ctl.handle_event({"type": "fw_update_size", "packet_size": 489})
+        pump()
+        before = (self.page.ota_status_label.text(), self.page.ota_bar.value(), self.page.ota_title.text())
+        self.page.start_transfer(path, "0.0.57")
+        self.page.confirm_and_start(path, None)
+        self.page._on_download_progress(99)
+        self.page._on_download_done(path, mock.Mock(latest_version="0.0.57"), None)
+        pump()
+        self.assertIsNone(self.page._dialog)
+        self.assertEqual(
+            (self.page.ota_status_label.text(), self.page.ota_bar.value(), self.page.ota_title.text()), before
+        )
+        self.assertTrue(self.page.cancel_btn.isVisible())
+        self.page.cancel_btn.click()
+        pump()
+        self.assertEqual(self.finished, [("failure", "Mise à jour annulée.")])
+
+
+class FirmwareOffTest(WindowCase):
+    def setUp(self) -> None:
+        patch = mock.patch.object(fota, "FIRMWARE_UPDATE_ENABLED", False)
+        patch.start()
+        self.addCleanup(patch.stop)
+        super().setUp()
+
+    def test_card_is_absent_but_versions_remain(self) -> None:
+        self.connect()
+        self.win.select_section("device")
+        page = self.win.pages["device"]
+        for name in ("check_btn", "install_btn", "local_btn", "warning_label", "ota_box"):
+            self.assertFalse(hasattr(page, name), name)
+        self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.55"})
+        self.assertEqual(page.fw_short_label.text(), "00.00.55")
+        path = self.tmp / "TAV3000_V56_.bin"
+        path.write_bytes(make_image())
+        page.confirm_and_start(path, None)
+        self.assertIsNone(page._dialog)
+        self.assertFalse(self.ctl.start_ota(path, "0.0.56"))
+        self.assertEqual(self.client.ota_frames, [])
+
+
+class CloseTest(WindowCase):
+    def test_close_is_refused_during_update_then_cuts_link(self) -> None:
+        self.connect()
+        self.start_ota()
+        self.assertFalse(self.win.close())
+        self.assertTrue(self.win.isVisible())
+        self.assertEqual(self.client.closed, 0)
+        self.ctl.cancel_ota()
+        pump()
+        with mock.patch.object(QApplication, "quit") as leave:
+            self.assertTrue(self.win.close())
+        self.assertEqual(self.client.closed, 1)
+        leave.assert_called_once()
+
+    def test_close_during_connection(self) -> None:
+        self.ctl.start_connection()
+        with mock.patch.object(QApplication, "quit"):
+            self.assertTrue(self.win.close())
+        self.assertEqual(self.client.closed, 1)
+
+
+class StartupTest(ControllerCase):
+    def test_single_instance(self) -> None:
+        name = f"stevie-essai-{time.monotonic_ns()}"
+        first = win_app.SingleInstance(self.tmp, name)
+        self.addCleanup(first.release)
+        self.assertTrue(first.acquire())
+        window = mock.Mock()
+        window.windowState.return_value = Qt.WindowState.WindowMinimized
+        first.attach(window)
+        second = win_app.SingleInstance(self.tmp, name)
+        with mock.patch.object(win_app.ctypes, "windll", create=True):
+            self.assertFalse(second.acquire())
+        pump(0.1)
+        window.raise_.assert_called_once()
+        first.release()
+        third = win_app.SingleInstance(self.tmp, name)
+        self.assertTrue(third.acquire())
+        third.release()
+
+    def test_unhandled_exception_is_logged(self) -> None:
+        logging.disable(logging.NOTSET)
+        logger = logging.getLogger("philips_stevie")
+        handlers, hooks = list(logger.handlers), (sys.excepthook, win_app.threading.excepthook)
+        try:
+            win_app.setup_logging(self.tmp / "journal")
+            with mock.patch.object(sys, "stderr", None):
+                try:
+                    raise ValueError("raté")
+                except ValueError as exc:
+                    sys.excepthook(ValueError, exc, exc.__traceback__)
+        finally:
+            sys.excepthook, win_app.threading.excepthook = hooks
+            for handler in set(logger.handlers) - set(handlers):
+                handler.close()
+                logger.removeHandler(handler)
+        text = (self.tmp / "journal" / "app.log").read_text(encoding="utf-8")
+        self.assertIn("ValueError: raté", text)
+
+    def test_assets_in_pyinstaller_bundle(self) -> None:
+        png = win_app.asset_path(win_app.ICON_PNG).read_bytes()
+        with mock.patch.object(sys, "_MEIPASS", str(self.tmp), create=True):
+            self.assertTrue(win_app.app_icon().isNull())
+            (self.tmp / "assets").mkdir()
+            (self.tmp / "assets" / win_app.ICON_PNG).write_bytes(png)
+            self.assertFalse(win_app.app_icon().isNull())
+        self.assertFalse(win_app.app_icon().isNull())
+
+
+if __name__ == "__main__":
+    unittest.main()

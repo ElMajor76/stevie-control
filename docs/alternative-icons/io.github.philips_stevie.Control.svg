@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Original artwork for Stevie Control: a record, a tonearm and two radio waves. -->
+  <defs>
+    <linearGradient id="plinth" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2f4a"/>
+      <stop offset="1" stop-color="#231b2e"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#plinth)"/>
+  <circle cx="218" cy="282" r="162" fill="#0f0c14"/>
+  <g fill="none" stroke="#4a4058" stroke-width="5">
+    <circle cx="218" cy="282" r="138"/>
+    <circle cx="218" cy="282" r="112"/>
+    <circle cx="218" cy="282" r="86"/>
+  </g>
+  <circle cx="218" cy="282" r="58" fill="#f08a4b"/>
+  <circle cx="218" cy="282" r="10" fill="#0f0c14"/>
+  <path d="M396 196V330L316 392" fill="none" stroke="#f6efe6" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M332 366l22 28-34 27-22-28z" fill="#f6efe6"/>
+  <circle cx="396" cy="196" r="34" fill="#f6efe6"/>
+  <circle cx="396" cy="196" r="13" fill="#f08a4b"/>
+  <g fill="none" stroke="#f08a4b" stroke-width="18" stroke-linecap="round">
+    <path d="M349 149a66 66 0 0 1 94 0"/>
+    <path d="M323 123a104 104 0 0 1 146 0"/>
+  </g>
+</svg>

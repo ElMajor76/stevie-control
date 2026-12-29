@@ -1,0 +1,126 @@
+# Stevie Control
+
+**Application non officielle pour la platine Philips TAV3000 « The Stevie », sous Linux et Windows 11.**
+
+> [!IMPORTANT]
+> Ce projet est indépendant. Il n'est ni créé, ni approuvé, ni pris en charge par Philips ou TP Vision. Utilisez-le à vos risques ; il est fourni sans garantie.
+
+[English](README.md)
+
+Stevie Control fait depuis un ordinateur ce que l'application mobile fait depuis un téléphone, en Bluetooth Low Energy. Il ne diffuse pas le son de l'ordinateur : il commande la platine.
+
+## Fonctions
+
+- **Écoute** : source (phono, Bluetooth, Audio In, Auracast™), volume, sourdine, lecture/pause, précédent, suivant.
+- **Son & EQ** : styles sonores intégrés, graves et aigus, égaliseur 7 bandes, profils personnels, comparaison A/B avec une courbe plate.
+- **Sonic** : ambiances sonores intégrées à la platine, avec minuterie et volume.
+- **Diffusion** : réception et émission Auracast™, sortie Bluetooth (BT Out), LE Audio.
+- **Télécommande** : les touches de la télécommande.
+- **Platine** : modèle, versions, aide à l'association, langue, mise à jour du firmware.
+- **Mode Mini** : une petite fenêtre avec l'essentiel.
+- **`stevie-ctl`** : les mêmes commandes depuis un terminal ou un script.
+
+Seule la TAV3000 a été testée.
+
+## Mise à jour du firmware : à lire avant tout
+
+> [!WARNING]
+> **L'installation d'un firmware avec cette application n'a jamais été essayée sur une vraie platine, seulement en simulation. Une mise à jour ratée peut rendre la platine définitivement inutilisable.** L'application officielle Philips est le choix le plus sûr.
+
+- La recherche d'une mise à jour envoie l'adresse Bluetooth de la platine, son modèle et sa version de firmware à un serveur utilisé par l'application officielle (`prod.tpvdevices.com`). L'application ne le fait que si vous le demandez.
+- Si vous installez tout de même une mise à jour, n'éteignez ni la platine ni le Bluetooth avant la fin.
+- Pour retirer ces fonctions, lancez l'application avec la variable d'environnement `STEVIE_FIRMWARE_UPDATE=0`.
+
+Rien d'autre dans Stevie Control n'utilise Internet.
+
+## Installation sous Linux
+
+Il faut Python 3.11 ou plus récent, GTK 4, Libadwaita 1.4 ou plus récent, PyGObject, Pycairo et BlueZ. Par exemple :
+
+```bash
+sudo dnf install python3-gobject gtk4 libadwaita python3-cairo bluez                       # Fedora
+sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-4.0 gir1.2-adw-1 bluez             # Debian, Ubuntu
+```
+
+Téléchargez les sources depuis la [page des versions](https://github.com/ElMajor76/stevie-control/releases), décompressez-les, puis lancez dans leur dossier :
+
+```bash
+./philips-stevie      # l'application
+./stevie-ctl status   # la ligne de commande
+```
+
+Pour ajouter l'application au menu, dans le même dossier :
+
+```bash
+mkdir -p ~/.local/share/applications ~/.local/share/icons/hicolor/512x512/apps
+cp assets/io.github.philips_stevie.Control.png ~/.local/share/icons/hicolor/512x512/apps/
+sed "s|^Exec=.*|Exec=\"$PWD/philips-stevie\"|" packaging/linux/io.github.philips_stevie.Control.desktop \
+  > ~/.local/share/applications/io.github.philips_stevie.Control.desktop
+```
+
+## Installation sous Windows 11
+
+Téléchargez `StevieControl.exe` (l'application) et, pour la ligne de commande, `stevie-ctl.exe` depuis la page du projet. Il n'y a rien à installer. Les programmes ne sont pas signés : Windows peut afficher un avertissement au premier lancement.
+
+Pour les fabriquer vous-même, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
+
+## Première connexion
+
+1. Allumez la platine. Elle se met en veille après 15 minutes sans utilisation.
+2. Déconnectez-la de l'application mobile : elle n'accepte qu'un appareil de commande à la fois.
+3. Ouvrez Stevie Control et connectez-vous.
+4. Si l'application le demande, appuyez sur la **touche Lecture/Pause (▶⏸) de la platine** pour autoriser l'ordinateur.
+
+## Raccourcis clavier
+
+| Touches | Action |
+|---------|--------|
+| `Ctrl+1` à `Ctrl+6` | Changer de section |
+| `Ctrl+M` | Mode Mini / vue complète |
+| `Ctrl+R` | Actualiser |
+| `↑` ou `+`, `↓` ou `−` | Volume |
+| `M` | Sourdine |
+| `1` à `4` | Source |
+| `Espace` | Lecture / pause |
+
+## Ligne de commande
+
+```bash
+stevie-ctl status                 # état actuel (--json pour les scripts)
+stevie-ctl vol +2                 # relatif (+N / -N) ou absolu (0 à 32)
+stevie-ctl mute toggle            # on | off | toggle
+stevie-ctl source phono           # phono | bt | audio_in | aura
+stevie-ctl eq equilibre           # equilibre | chaleureux | lumineux | puissant | clair | perso
+stevie-ctl preset list            # vos profils d'égaliseur
+stevie-ctl preset apply "Rock"
+stevie-ctl sonic relax --timer 2 --vol 40
+stevie-ctl key power              # une touche de la télécommande
+stevie-ctl fw-check               # chercher un firmware (voir l'avertissement plus haut)
+```
+
+Codes de retour : `0` confirmé par la platine, `1` erreur ou absence de confirmation, `3` mise en veille probable mais non confirmée, `130` interruption par Ctrl+C.
+
+Sous Linux, `stevie-ctl` et l'application peuvent fonctionner en même temps.
+
+## Langues
+
+L'application existe en 39 langues et suit celle du système. Vous pouvez en choisir une autre dans la section Platine. La plupart des traductions n'ont pas été relues par une personne dont c'est la langue : les corrections sont bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Vos données
+
+| | Linux | Windows |
+|---|---|---|
+| Réglages et profils | `~/.config/philips-stevie` | `%APPDATA%\philips-stevie` |
+| Autres fichiers | `~/.local/share/philips-stevie` | `%LOCALAPPDATA%\philips-stevie` |
+
+Ces fichiers contiennent l'adresse Bluetooth de la platine : retirez-la avant de les partager.
+
+## Licence
+
+Le code est sous licence [GNU GPL, version 3 ou ultérieure](LICENSE).
+
+L'icône de l'application et l'icône Auracast™ du dossier `assets/` viennent de l'application officielle et appartiennent à leurs propriétaires respectifs. **Elles ne sont pas couvertes par la licence GPL de ce projet.** Voir [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), qui liste aussi les composants utilisés et des icônes libres de remplacement.
+
+Philips est une marque de Koninklijke Philips N.V. Auracast™ et Bluetooth® sont des marques de Bluetooth SIG, Inc.
+
+Le protocole Bluetooth est décrit dans [docs/protocol.md](docs/protocol.md) (en anglais).

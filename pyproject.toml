@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "philips-stevie"
+version = "1.0.0"
+description = "Stevie Control: unofficial Linux and Windows app for the Philips TAV3000 “The Stevie” turntable"
+readme = "README.md"
+requires-python = ">=3.11"
+# Le code est sous GPL ; les images de assets/ appartiennent à leurs propriétaires (THIRD-PARTY-NOTICES.md).
+license = "GPL-3.0-or-later AND LicenseRef-Third-Party-Artwork"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
+authors = [{ name = "Stevie Control contributors" }]
+keywords = ["bluetooth", "ble", "turntable", "vinyl", "TAV3000", "equalizer", "auracast", "unofficial"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications :: GTK",
+    "Operating System :: Microsoft :: Windows :: Windows 11",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+# Sous Linux, PyGObject, GTK 4, Libadwaita et pycairo viennent des paquets de la distribution
+# (Fedora : python3-gobject gtk4 libadwaita python3-cairo).
+dependencies = []
+
+[project.optional-dependencies]
+windows = ["bleak", "PySide6", "PySide6-Fluent-Widgets"]
+
+[project.scripts]
+stevie-ctl = "philips_stevie.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ElMajor76/stevie-control"
+Issues = "https://github.com/ElMajor76/stevie-control/issues"
+
+[project.gui-scripts]
+philips-stevie = "philips_stevie.app:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["philips_stevie*"]
+
+[tool.setuptools.package-data]
+philips_stevie = ["locale/*/LC_MESSAGES/*.mo"]
+
+[tool.setuptools.data-files]
+"share/philips-stevie/assets" = ["assets/*"]
+"share/applications" = ["packaging/linux/io.github.philips_stevie.Control.desktop"]
+"share/metainfo" = ["packaging/linux/io.github.philips_stevie.Control.metainfo.xml"]
+"share/icons/hicolor/512x512/apps" = ["assets/io.github.philips_stevie.Control.png"]

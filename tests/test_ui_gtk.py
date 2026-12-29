@@ -1,0 +1,1357 @@
+"""Automated GTK 4 / Libadwaita UI & event-dispatch test suite for Option B."""
+
+from __future__ import annotations
+
+import gettext
+import os
+
+os.environ["STEVIE_LANG"] = "fr"  # avant tout import de philips_stevie
+from pathlib import Path
+import re
+import struct
+import sys
+import tempfile
+import unittest
+from unittest import mock
+import warnings
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+import cairo
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+
+from philips_stevie import app as stevie_app  # noqa: E402
+from philips_stevie import i18n  # noqa: E402
+from philips_stevie import fota as stevie_fota  # noqa: E402
+from philips_stevie.ui import device as stevie_device  # noqa: E402
+from philips_stevie.ble_client import ConfigStore  # noqa: E402
+from test_fota import make_image  # noqa: E402
+from philips_stevie.protocol import (  # noqa: E402
+    cmd_set_auracast_tx_start_stop,
+    PLAYBACK_PLAY_PAUSE,
+    REMOTE_KEYS,
+    SOURCE_IDS,
+    build_frame,
+    cmd_connect_permit,
+    cmd_get_fw_version,
+    cmd_remote_key,
+    cmd_set_bass,
+    cmd_set_eq_7band,
+    cmd_set_eq_simple,
+    cmd_set_treble,
+    db_to_wire,
+    parse_frame,
+)
+
+# Trames d'état relevées sur une vraie platine (sources, volume 1/32, PHONO).
+LIVE_SYSTEM_FRAMES = {
+    "sys4": (
+        "55aa8c0010035400008200de"
+        + "00" * 132
+        + "ad"
+    ),
+    "sys2": (
+        "55aa140110035200000a010300007f18803e9f106666660680102000010002"
+        + "00" * 9
+        + "060006"
+        + "00" * 51
+        + "07a0023000004800008041800030c0000c0000000500040000003f"
+        + "00" * 18
+        + "10"
+        + "00" * 110
+        + "1300010001"
+        + "00" * 25
+        + "b2"
+    ),
+    "sys3": (
+        "55aa800010035300007600c8000000000055"
+        + "00" * 66
+        + "0100000000001c0004000000000002000000010000000000000004"
+        + "00" * 11
+        + "01"
+        + "00" * 9
+        + "5e"
+    ),
+}
+
+
+class PseudoTranslation(gettext.NullTranslations):
+    """Fausse langue : textes 40 % plus longs et accentués, ou en lettres hébraïques. Variables gardées."""
+
+    ACCENTS = str.maketrans("aceiounyACEIOU", "åçéîöüñýÅÇÉÎÖÜ")
+    HEBREW = str.maketrans({chr(97 + i): chr(0x5D0 + i % 27) for i in range(26)})
+
+    def __init__(self, kind: str) -> None:
+        super().__init__()
+        self.kind = kind
+
+    def gettext(self, message: str) -> str:
+        parts = re.split(r"(\{\w+\})", message)
+        if self.kind == "rtl":
+            return "".join(p if p.startswith("{") else p.lower().translate(self.HEBREW) for p in parts)
+        words = " ".join(["lörem", "ïpsum", "dölor"] * (len(message) // 40 + 1))
+        extra = words[: -(-len(message) * 2 // 5)].strip()
+        return "".join(p if p.startswith("{") else p.translate(self.ACCENTS) for p in parts) + extra
+
+    def ngettext(self, singular: str, plural: str, n: int) -> str:
+        return self.gettext(singular if n == 1 else plural)
+
+
+def use_pseudo_language(kind: str) -> str:
+    i18n._translation = PseudoTranslation(kind)
+    i18n._current = "he" if kind == "rtl" else "en"
+    return i18n._current
+
+
+def _pump_events(iterations: int = 30) -> None:
+    ctx = GLib.MainContext.default()
+    for _ in range(iterations):
+        if not ctx.pending():
+            break
+        ctx.iteration(False)
+
+
+def _make_bt_out_list_frame(cmd: int, entries: list[tuple[bytes, str]], cur_bt_no: int = 0) -> bytes:
+    """Build a valid BT Out paired/discovered list frame (cmd=82 paired, cmd=83 discovered)."""
+    body = bytearray()
+    for mac, name in entries:
+        nb = name.encode("utf-8")
+        entry_len = 6 + len(nb)
+        body.append(entry_len)
+        body.extend(mac)
+        body.extend(nb)
+    # raw[12:14]=pad, raw[14]=page_byte (0x11 = page 1 of 1), raw[15]=(cur_bt_no << 4)
+    ext = b"\x00\x00" + bytes([0x11, (cur_bt_no & 0x0F) << 4]) + bytes(body)
+    return build_frame(1, 12, cmd, 2, 0, len(ext) & 0xFF, (len(ext) >> 8) & 0xFF, ext)
+
+
+def _make_auracast_rx_list_frame(entries: list[tuple[int, str, bool]], cur_index: int = 0) -> bytes:
+    """Build a valid Auracast RX list frame (17, 3, 82)."""
+    body = bytearray()
+    for idx, name, encrypted in entries:
+        nb = name.encode("utf-8")
+        sta = 0x03 if encrypted else 0x02  # bit0=encrypted, bit1=has_info
+        body.append(len(nb))
+        body.append(sta)
+        body.append(idx & 0xFF)
+        body.extend(nb)
+    # raw[12:14]=pad, raw[14]=0, raw[15]=0x08 (last page, page 0), raw[16]=cur_index
+    ext = b"\x00\x00" + bytes([0x00, 0x08, cur_index & 0x1F]) + bytes(body)
+    return build_frame(17, 3, 82, 4, 0, len(ext) & 0xFF, (len(ext) >> 8) & 0xFF, ext)
+
+
+def _make_auracast_rx_cur_frame(status: int, index: int, name: str) -> bytes:
+    nb = name.encode("utf-8")
+    dlen = len(nb) + 2
+    ext = b"\x00\x00" + bytes([index & 0xFF, len(nb)]) + nb
+    return build_frame(17, 3, 81, status, 0, dlen & 0xFF, (dlen >> 8) & 0xFF, ext)
+
+
+def _make_fw_version_frame(text: str) -> bytes:
+    b = text.encode("utf-8")
+    ext = b"\x00\x00" + b
+    return build_frame(16, 1, 81, 16, 0, len(b) & 0xFF, (len(b) >> 8) & 0xFF, ext)
+
+
+def _make_fw_short_version_frame(ver: str) -> bytes:
+    parts = [int(x) for x in ver.split(".")]
+    digits = f"{parts[0]:02d}{parts[1]:02d}{parts[2]:02d}".encode("ascii")
+    return build_frame(16, 1, 81, 1, 0, 6, 0, b"\x00\x00" + digits)
+
+
+def _make_auracast_tx_passwd_frame(password: str) -> bytes:
+    pw = password.encode("utf-8")
+    ext = bytes([0, 0, len(pw)]) + pw
+    return build_frame(17, 3, 91, 2, 0, len(pw) + 1, 0, ext)
+
+
+def _make_auracast_tx_mode_frame(private: bool, active: bool) -> bytes:
+    mode_type = 2 if private else 1
+    status = 2 if active else 1
+    return build_frame(17, 3, 87, mode_type, 0, 2, 0, b"\x00\x00" + bytes([status, 0]))
+
+
+def _make_source_frame(src_id: int) -> bytes:
+    return build_frame(7, 1, 82, *struct.pack("<I", src_id))
+
+
+def _make_fake_client():
+    client = mock.MagicMock()
+    client.is_connected = False
+    client.char_mtu = 517
+    return client
+
+
+@unittest.skipUnless(
+    os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"),
+    "No display available for GTK 4 UI tests",
+)
+class StevieWindowCase(unittest.TestCase):
+    """Fenêtre réelle, platine et configuration simulées."""
+
+    firmware_enabled = True
+    language = "fr"
+    _app = None  # une seule application par processus
+    pseudo = None  # fausse langue : "long" ou "rtl"
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        if not Gtk.is_initialized():
+            ok = Gtk.init_check()
+            if not ok:
+                raise unittest.SkipTest("Gtk.init_check() failed")
+        if StevieWindowCase._app is not None:
+            return
+        # NON_UNIQUE : sinon, une autre suite en cours possède déjà ce nom D-Bus, cette instance
+        # est « distante », GTK ne l'initialise pas et créer une fenêtre plante (SIGSEGV).
+        cls._app = StevieWindowCase._app = Adw.Application(
+            application_id="io.github.philips_stevie.UnitTest", flags=Gio.ApplicationFlags.NON_UNIQUE
+        )
+        cls._app.connect("activate", lambda _a: None)
+        cls._app.register(None)
+        cls._app.activate()
+        _pump_events()
+
+    def setUp(self) -> None:
+        self._tmpdir = tempfile.TemporaryDirectory()
+        self._cfg_path = Path(self._tmpdir.name) / "config.json"
+
+        # Capture GLib/GTK/Adw/Pango log warnings & criticals
+        self._glib_logs: list[str] = []
+        self._log_handler_ids: list[tuple[str, int]] = []
+        flags = (
+            GLib.LogLevelFlags.LEVEL_ERROR
+            | GLib.LogLevelFlags.LEVEL_CRITICAL
+            | GLib.LogLevelFlags.LEVEL_WARNING
+        )
+
+        def _on_glib_log(domain: str | None, level: GLib.LogLevelFlags, message: str) -> None:
+            self._glib_logs.append(f"[{domain or 'GLib'}] {message}")
+
+        for domain in ("", "Gtk", "Adwaita", "Pango", "Gdk", "GLib", "GLib-GObject", "GLib-GIO"):
+            hid = GLib.log_set_handler(domain or None, flags, _on_glib_log)
+            self._log_handler_ids.append((domain, hid))
+
+        # Capture Python warnings
+        self._warn_ctx = warnings.catch_warnings(record=True)
+        self._py_warnings = self._warn_ctx.__enter__()
+        warnings.simplefilter("always")
+
+        # Patch ConfigStore & StevieBleClient so real config.json & BlueZ are untouched
+        def _temp_config_store() -> ConfigStore:
+            return ConfigStore(path=self._cfg_path)
+
+        self._fake_client = _make_fake_client()
+        self._p_cfg = mock.patch.object(stevie_app, "ConfigStore", side_effect=_temp_config_store)
+        self._p_ble = mock.patch.object(stevie_app, "StevieBleClient", return_value=self._fake_client)
+        self._p_resume = mock.patch.object(
+            stevie_fota, "RESUME_STATE_PATH", Path(self._tmpdir.name) / "ota_resume.json"
+        )
+        self._p_fw = mock.patch.object(stevie_fota, "FIRMWARE_UPDATE_ENABLED", self.firmware_enabled)
+        self._p_fw.start()
+        self._p_env = mock.patch.dict(os.environ, {"STEVIE_LANG": self.language})
+        self._p_env.start()
+        if self.pseudo:
+            self._p_setup = mock.patch.object(i18n, "setup", side_effect=lambda _lang: use_pseudo_language(self.pseudo))
+            self._p_setup.start()
+        self._p_cfg.start()
+        self._p_ble.start()
+        self._p_resume.start()
+
+        self.win = stevie_app.StevieWindow(self._app, auto_connect=False, smoke_test=False)
+        self.win.present()
+        _pump_events(60)
+
+        # Capture sent frames
+        self.sent_frames: list[bytes] = []
+        self._p_send = mock.patch.object(self.win, "_send", side_effect=self.sent_frames.append)
+        self._p_send.start()
+
+    def tearDown(self) -> None:
+        self._p_send.stop()
+        self.win._stop_ota_verify_timer()
+        # Cancel any pending debounce timers on window
+        for attr in ("_vol_timer", "_bass_timer", "_treble_timer", "_eq7_timer", "_sonic_vol_timer"):
+            tid = getattr(self.win, attr, None)
+            if tid is not None:
+                src = GLib.MainContext.default().find_source_by_id(tid)
+                if src is not None:
+                    GLib.source_remove(tid)
+                setattr(self.win, attr, None)
+        self.win.close()
+        _pump_events(40)
+        self.win.destroy()
+        _pump_events(40)
+        self._p_resume.stop()
+        self._p_ble.stop()
+        self._p_cfg.stop()
+        self._p_fw.stop()
+        if self.pseudo:
+            self._p_setup.stop()
+        self._p_env.stop()
+        i18n.setup()
+        Gtk.Widget.set_default_direction(Gtk.TextDirection.LTR)
+
+        self._warn_ctx.__exit__(None, None, None)
+        for domain, hid in self._log_handler_ids:
+            GLib.log_remove_handler(domain, hid)
+        self._tmpdir.cleanup()
+
+        # Assert zero GTK/Pango/GLib/Adw/Python warnings (excluding upstream PyGObject gi/events.py asyncio deprecation on Python 3.15)
+        self.assertEqual(self._glib_logs, [], f"GLib/GTK/Pango warnings detected: {self._glib_logs}")
+        py_warns = [
+            f"{w.filename}:{w.lineno} {w.category.__name__}: {w.message}"
+            for w in self._py_warnings
+            if not (
+                issubclass(w.category, DeprecationWarning)
+                and str(w.filename).endswith("/gi/events.py")
+                and "event_loop_policy" in str(w.message)
+            )
+        ]
+        self.assertEqual(py_warns, [], f"Python warnings detected: {py_warns}")
+
+    def _feed(self, raw: bytes) -> None:
+        pkt = parse_frame(raw)
+        self.assertTrue(pkt.checksum_ok, f"Bad test frame checksum: {raw.hex(' ')}")
+        self.win._on_packet(pkt)
+        _pump_events(30)
+
+    def _set_connected(self, connected: bool = True) -> None:
+        self._fake_client.is_connected = connected
+        self.win._set_controls_sensitive(connected)
+        self.win._update_connection_indicators()
+        _pump_events(20)
+
+    def _find_widgets(self, root: Gtk.Widget, cls: type) -> list[Gtk.Widget]:
+        out: list[Gtk.Widget] = []
+        if isinstance(root, cls):
+            out.append(root)
+        child = root.get_first_child()
+        while child is not None:
+            out.extend(self._find_widgets(child, cls))
+            child = child.get_next_sibling()
+        return out
+
+
+class StevieGtkUiTest(StevieWindowCase):
+    # ---------------- 1. Navigation & Responsive ----------------
+
+    def test_navigation_all_sections_and_broadcast_subtabs(self) -> None:
+        expected_titles = {
+            "listen": "Écoute",
+            "sound": "Son & EQ",
+            "sonic": "Sonic",
+            "broadcast": "Diffusion",
+            "remote": "Télécommande",
+            "device": "Platine",
+        }
+        for sid, expected_title in expected_titles.items():
+            self.win._select_section(sid, show_content=True)
+            _pump_events(20)
+            self.assertEqual(self.win._active_section, sid)
+            self.assertEqual(self.win.section_stack.get_visible_child_name(), sid)
+            self.assertEqual(self.win.content_title.get_title(), expected_title)
+            self.assertIs(self.win.sidebar_list.get_selected_row(), self.win._sidebar_rows[sid])
+
+            # Allocation / measure sanity on each section page
+            child = self.win.section_stack.get_child_by_name(sid)
+            self.assertIsNotNone(child)
+            min_w, nat_w, _, _ = child.measure(Gtk.Orientation.HORIZONTAL, -1)
+            min_h, nat_h, _, _ = child.measure(Gtk.Orientation.VERTICAL, max(400, nat_w))
+            self.assertGreater(nat_w, 0, f"Zero natural width for section {sid}")
+            self.assertGreater(nat_h, 0, f"Zero natural height for section {sid}")
+            self.assertLessEqual(min_w, 600, f"Min width unexpectedly large for {sid}: {min_w}")
+
+        # Switch through all 4 Diffusion sub-views
+        self.win._select_section("broadcast", show_content=True)
+        for tab_id in ("aura_rx", "aura_tx", "bt_out", "le_audio"):
+            self.win._broadcast_tab_btns[tab_id].set_active(True)
+            _pump_events(20)
+            self.assertEqual(self.win.broadcast_stack.get_visible_child_name(), tab_id)
+
+        # Toggle compact / Mini mode ON and OFF (via button + direct check)
+        self.assertEqual(self.win.root_stack.get_visible_child_name(), "full")
+        self.assertFalse(self.win._compact_mode)
+        self.win.mini_btn.emit("clicked")
+        _pump_events(20)
+        self.assertTrue(self.win._compact_mode)
+        self.assertEqual(self.win.root_stack.get_visible_child_name(), "compact")
+        self.assertTrue(self.win.config.compact_mode)
+
+        self.win._set_compact_mode(False)
+        _pump_events(20)
+        self.assertFalse(self.win._compact_mode)
+        self.assertEqual(self.win.root_stack.get_visible_child_name(), "full")
+        self.assertFalse(self.win.config.compact_mode)
+
+        # Verify narrow resize triggers collapsed split view without errors
+        self.win.set_default_size(500, 540)
+        _pump_events(40)
+        self.win.set_default_size(760, 540)
+        _pump_events(40)
+
+    # ---------------- 2. Full Packet -> Widget Sync ----------------
+
+    def test_packet_sync_connect_and_system_state(self) -> None:
+        self._set_connected(True)
+
+        # connect_access code=2 reveals banner & auto-sends cmd_connect_permit
+        self.sent_frames.clear()
+        self._feed(build_frame(3, 3, 88, 2))
+        self.assertTrue(self.win.banner.get_revealed())
+        self.assertIn(cmd_connect_permit(), self.sent_frames)
+
+        # connect_permit code=1 hides banner
+        self._feed(build_frame(3, 3, 85, 1))
+        self.assertFalse(self.win.banner.get_revealed())
+
+        # connect_access code=1 keeps banner hidden
+        self.sent_frames.clear()
+        self._feed(build_frame(3, 3, 88, 1))
+        self.assertFalse(self.win.banner.get_revealed())
+        self.assertEqual(self.sent_frames, [])
+
+        # Trames réelles sys4/sys2/sys3
+        for frame_hex in LIVE_SYSTEM_FRAMES.values():
+            self._feed(bytes.fromhex(frame_hex))
+        self.assertEqual(self.win._volume_max, 32)
+        self.assertEqual(self.win._current_volume, 1)
+        self.assertFalse(self.win._muted)
+        self.assertEqual(self.win.vol_value_label.get_label(), "1 / 32")
+        self.assertEqual(self.win.compact_vol_label.get_label(), "1 / 32")
+        self.assertEqual(self.win._current_source, "PHONO")
+        self.assertTrue(self.win._source_buttons["PHONO"].get_active())
+        self.assertTrue(self.win._compact_source_buttons["PHONO"].get_active())
+        self.assertEqual(self.win._eq_target_bit, 0x80)
+        self.assertEqual(self.win.eq_curve._values, [0.0] * 7)
+        self.assertEqual(int(self.win.bass_scale.get_value()), 0)
+        self.assertEqual(int(self.win.treble_scale.get_value()), 0)
+        self.assertFalse(self.win._bt_out_enabled)
+        self.assertFalse(self.win.le_audio_row.get_active())
+        self.assertFalse(self.win._auracast_active)
+        self.assertFalse(self.win._auracast_private)
+        for expected_src in ("BLUETOOTH", "AUDIO_IN", "AURA", "PHONO"):
+            self.assertIn(expected_src, self.win._available_sources)
+
+        # FW version & short version
+        self._feed(_make_fw_version_frame("MCU: 26.11.20\nBT OUT: 0.0.36\nBT: 0.0.55"))
+        self.assertIn("MCU: 26.11.20", self.win.info_fw_row.get_subtitle())
+        self.assertIn("BT: 0.0.55", self.win.info_fw_row.get_subtitle())
+        self._feed(_make_fw_short_version_frame("0.0.55"))
+        self.assertEqual(self.win.info_fw_short_row.get_subtitle(), "00.00.55")
+
+    def test_packet_sync_volume_mute_source_playback(self) -> None:
+        self._set_connected(True)
+        self.win._volume_max = 32
+
+        # Volume
+        self._feed(build_frame(1, 2, 50, 0, 0, 17, 0))
+        self.assertEqual(self.win._current_volume, 17)
+        self.assertEqual(int(self.win.vol_scale.get_value()), 17)
+        self.assertEqual(int(self.win.compact_vol_scale.get_value()), 17)
+        self.assertEqual(self.win.vol_value_label.get_label(), "17 / 32")
+        self.assertEqual(self.win.compact_vol_label.get_label(), "17 / 32")
+
+        # Max volume label formatting sanity (check width_chars >= 7 for "32 / 32")
+        self._feed(build_frame(1, 2, 50, 0, 0, 32, 0))
+        self.assertEqual(self.win.compact_vol_label.get_label(), "32 / 32")
+        self.assertGreaterEqual(self.win.compact_vol_label.get_width_chars(), 7)
+
+        # Mute ON
+        self._feed(build_frame(1, 2, 84, 1))
+        self.assertTrue(self.win._muted)
+        self.assertTrue(self.win.mute_btn.get_active())
+        self.assertTrue(self.win.compact_mute_btn.get_active())
+        self.assertEqual(self.win.mute_btn.get_icon_name(), "audio-volume-muted-symbolic")
+        self.assertEqual(self.win.compact_mute_btn.get_icon_name(), "audio-volume-muted-symbolic")
+
+        # Mute OFF
+        self._feed(build_frame(1, 2, 84, 2))
+        self.assertFalse(self.win._muted)
+        self.assertFalse(self.win.mute_btn.get_active())
+        self.assertFalse(self.win.compact_mute_btn.get_active())
+        self.assertEqual(self.win.mute_btn.get_icon_name(), "audio-volume-high-symbolic")
+        self.assertEqual(self.win.compact_mute_btn.get_icon_name(), "audio-volume-high-symbolic")
+
+        # Source
+        self._feed(_make_source_frame(SOURCE_IDS["BLUETOOTH"]))
+        self.assertEqual(self.win._current_source, "BLUETOOTH")
+        self.assertTrue(self.win._source_buttons["BLUETOOTH"].get_active())
+        self.assertTrue(self.win._compact_source_buttons["BLUETOOTH"].get_active())
+        self.assertIn("Bluetooth", self.win.content_title.get_subtitle())
+
+        # Playback state playing=True -> pause icon
+        self._feed(build_frame(1, 8, 81, 1))
+        self.assertTrue(self.win._playback_playing)
+        self.assertEqual(self.win.play_btn.get_icon_name(), "media-playback-pause-symbolic")
+        r_img = self.win.remote_play_btn.get_child().get_first_child()
+        self.assertEqual(r_img.get_icon_name(), "media-playback-pause-symbolic")
+
+        # Playback state playing=False -> play icon
+        self._feed(build_frame(1, 8, 81, 2))
+        self.assertFalse(self.win._playback_playing)
+        self.assertEqual(self.win.play_btn.get_icon_name(), "media-playback-start-symbolic")
+        self.assertEqual(r_img.get_icon_name(), "media-playback-start-symbolic")
+
+    def test_packet_sync_eq_tone_and_grey_masks(self) -> None:
+        self._set_connected(True)
+
+        # EQ target -> Balanced (0x04), eq_type=1
+        self._feed(build_frame(1, 1, 83, 0x04, 0x10))
+        self.assertEqual(self.win._eq_target_bit, 0x04)
+        self.assertTrue(self.win._eq_buttons[0x04].get_active())
+
+        # 7-band low: dBs [-2, -1, 0, +1] -> wire [4, 5, 6, 7]
+        low_dl = (5 << 4) | 4
+        low_dh = (7 << 4) | 6
+        self._feed(build_frame(1, 1, 82, 1, 0, low_dl, low_dh))
+        # 7-band high: dBs [+2, +3, -5] -> wire [8, 9, 1]
+        high_dl = (9 << 4) | 8
+        high_dh = 1
+        self._feed(build_frame(1, 1, 82, 2, 0, high_dl, high_dh))
+
+        expected_dbs = [-2, -1, 0, 1, 2, 3, -5]
+        self.assertEqual(self.win.eq_curve._values, [float(v) for v in expected_dbs])
+        for i, db in enumerate(expected_dbs):
+            self.assertEqual(int(self.win._eq7_scales[i].get_value()), db)
+            self.assertEqual(
+                self.win._eq7_labels[i].get_label(),
+                f"+{db} dB" if db > 0 else f"{db} dB",
+            )
+
+        # Bass & treble
+        self._feed(build_frame(2, 1, 81, 0, 0, db_to_wire(3), 0))
+        self.assertEqual(int(self.win.bass_scale.get_value()), 3)
+        self.assertEqual(self.win.bass_label.get_label(), "+3 dB")
+        self._feed(build_frame(2, 1, 82, 0, 0, db_to_wire(-2), 0))
+        self.assertEqual(int(self.win.treble_scale.get_value()), -2)
+        self.assertEqual(self.win.treble_label.get_label(), "-2 dB")
+
+        # Grey bass mask disables bass on target 0x04; grey treble mask enables treble
+        self._feed(build_frame(2, 1, 84, 0x04, 0x00))
+        self.assertFalse(self.win.bass_row.get_sensitive())
+        self.assertTrue(self.win.treble_row.get_sensitive())
+
+        # Switch to grey treble mask for 0x04 and clear grey bass
+        self._feed(build_frame(2, 1, 84, 0x00, 0x00))
+        self._feed(build_frame(2, 1, 85, 0x04, 0x00))
+        self.assertTrue(self.win.bass_row.get_sensitive())
+        self.assertFalse(self.win.treble_row.get_sensitive())
+
+        # Switch target to Custom (0x80) -> both sensitive again
+        self._feed(build_frame(1, 1, 83, 0x80, 0x10))
+        self.assertTrue(self.win.bass_row.get_sensitive())
+        self.assertTrue(self.win.treble_row.get_sensitive())
+
+    def test_packet_sync_sonic(self) -> None:
+        self._set_connected(True)
+
+        # Pre-seed distinct volume for Pink Noise (type 4) so we verify volume sync on sonic_play
+        self.win._sonic_volumes[4] = 72
+        self.win._sonic_volumes[1] = 35
+
+        # Alpha waves playing (type=1, code=2)
+        self._feed(build_frame(7, 4, 85, 2, 0, 1, 0))
+        self.assertEqual(self.win._sonic_playing_type, 1)
+        self.assertIn("Relaxation", self.win.sonic_status_label.get_label())
+        self.assertTrue(self.win._sonic_mode_buttons[1].get_active())
+        self.assertEqual([b.get_label() for _, b in self.win._sonic_timer_buttons], ["5 min", "10 min", "15 min"])
+        self.assertEqual(int(self.win.sonic_vol_scale.get_value()), 35)
+        self.assertEqual(self.win.sonic_vol_label.get_label(), "35 %")
+
+        # Pink noise playing (type=4, code=2) -> dynamic timer switches to 30 min/1 h/1 h 30
+        self._feed(build_frame(7, 4, 85, 2, 0, 4, 0))
+        self.assertEqual(self.win._sonic_playing_type, 4)
+        self.assertIn("Masquage sonore", self.win.sonic_status_label.get_label())
+        self.assertTrue(self.win._sonic_mode_buttons[4].get_active())
+        self.assertEqual(
+            [b.get_label() for _, b in self.win._sonic_timer_buttons],
+            ["30 min", "1 h", "1 h 30"],
+        )
+        self.assertEqual(int(self.win.sonic_vol_scale.get_value()), 72)
+        self.assertEqual(self.win.sonic_vol_label.get_label(), "72 %")
+
+        # Sonic timer update -> 1 h (64)
+        self._feed(build_frame(7, 4, 83, 64, 0, 4, 0))
+        self.assertEqual(self.win._sonic_timers[4], 64)
+        active_timer = [t for t, b in self.win._sonic_timer_buttons if b.get_active()]
+        self.assertEqual(active_timer, [64])
+
+        # Sonic volume update -> 80%
+        self._feed(build_frame(7, 4, 84, 4, 0, 80, 0))
+        self.assertEqual(int(self.win.sonic_vol_scale.get_value()), 80)
+        self.assertEqual(self.win.sonic_vol_label.get_label(), "80 %")
+
+        # Sonic stop (type=4, code=1)
+        self._feed(build_frame(7, 4, 85, 1, 0, 4, 0))
+        self.assertIsNone(self.win._sonic_playing_type)
+        self.assertEqual(self.win.sonic_status_label.get_label(), "Arrêté")
+
+    def test_packet_sync_bt_out_and_auracast_special_chars(self) -> None:
+        self._set_connected(True)
+
+        # BT Out ON
+        self._feed(build_frame(1, 12, 81, 2))
+        self.assertTrue(self.win._bt_out_enabled)
+        self.assertTrue(self.win.bt_out_switch.get_active())
+
+        # BT Out paired & discovered with Pango-hostile characters
+        special_name = "Bang & Olufsen <Test>"
+        self._feed(
+            _make_bt_out_list_frame(
+                82,
+                [(b"\xAA\xBB\xCC\xDD\xEE\x01", special_name)],
+                cur_bt_no=1,
+            )
+        )
+        self.assertEqual(len(self.win._bt_paired_rows), 1)
+        self.assertEqual(self.win._bt_paired_rows[0].get_title(), special_name)
+
+        self._feed(
+            _make_bt_out_list_frame(
+                83,
+                [(b"\x11\x22\x33\x44\x55\x66", "JBL <Clip> & Go")],
+                cur_bt_no=0,
+            )
+        )
+        self.assertEqual(len(self.win._bt_disc_rows), 1)
+        self.assertEqual(self.win._bt_disc_rows[0].get_title(), "JBL <Clip> & Go")
+
+        # Auracast RX current & list with special chars + encrypted lock icon
+        rx_name = "Salon <Hi-Fi> & Jazz"
+        self._feed(_make_auracast_rx_cur_frame(4, 1, rx_name))
+        self.assertEqual(self.win.aura_rx_cur_row.get_subtitle(), rx_name)
+
+        self._feed(
+            _make_auracast_rx_list_frame(
+                [(1, rx_name, True), (2, "Public Stream", False)],
+                cur_index=1,
+            )
+        )
+        self.assertEqual(len(self.win._aura_rx_rows), 2)
+        self.assertEqual(self.win._aura_rx_rows[0].get_title(), rx_name)
+        self.assertIn("Protégé", self.win._aura_rx_rows[0].get_subtitle())
+
+        # Scan status notifications
+        for status_code in (2, 8, 4, 1):
+            self._feed(build_frame(17, 3, 100, status_code))
+
+        # Auracast TX mode & password
+        self._feed(_make_auracast_tx_mode_frame(private=True, active=True))
+        self.assertTrue(self.win._auracast_active)
+        self.assertTrue(self.win._auracast_private)
+        self.assertTrue(self.win.aura_switch.get_active())
+        self.assertTrue(self.win.aura_private_btn.get_active())
+        self.assertFalse(self.win.aura_mode_row.get_sensitive())
+        self.assertFalse(self.win.aura_pw_row.get_sensitive())
+
+        self._feed(_make_auracast_tx_passwd_frame("Stevie123"))
+        self.assertEqual(self.win.aura_pw_row.get_text(), "Stevie123")
+
+        # Auracast RX password dialog with special characters in broadcast name
+        from philips_stevie.protocol import AuracastBroadcastEntry
+        enc_entry = AuracastBroadcastEntry(index=1, name=rx_name, encrypted=True, has_info=True, selected=False)
+        self.win._on_aura_rx_join_clicked(enc_entry)
+        _pump_events(20)
+        pw_dlg = self.win.get_visible_dialog()
+        self.assertIsInstance(pw_dlg, Adw.AlertDialog)
+        pw_dlg.close()
+        _pump_events(20)
+
+        # Device firmware PreferencesGroup title renders '&' cleanly (not literal '&amp;')
+        def _find_label(w: Gtk.Widget) -> list[str]:
+            out: list[str] = []
+            if isinstance(w, Gtk.Label) and w.get_text():
+                out.append(w.get_text())
+            c = w.get_first_child()
+            while c is not None:
+                out.extend(_find_label(c))
+                c = c.get_next_sibling()
+            return out
+
+        fw_labels = _find_label(self.win.fw_group)
+        self.assertIn("Mises à jour du firmware", fw_labels)
+
+    # ---------------- 3. Custom PC EQ Presets (temp ConfigStore) ----------------
+
+    def test_custom_eq_preset_save_apply_delete(self) -> None:
+        self._set_connected(True)
+        self.win._select_section("sound", show_content=True)
+        _pump_events(20)
+
+        # Configure custom curve + bass + treble
+        self.win._eq_7band_wire = [db_to_wire(b) for b in (2, 1, 0, -1, 0, 2, 3)]
+        self.win._apply_eq7_sliders()
+        self.win._updating_ui = True
+        try:
+            self.win.bass_scale.set_value(2)
+            self.win.treble_scale.set_value(-1)
+        finally:
+            self.win._updating_ui = False
+
+        preset_name = "Rock & Roll <Live>"
+        self.win.preset_popover.popup()
+        _pump_events(20)
+        self.win.preset_name_entry.set_text(preset_name)
+        self.win.preset_name_entry.emit("activate")
+        _pump_events(40)
+
+        # Popover closed and preset appears in all 3 combo rows
+        self.assertFalse(self.win.preset_popover.get_visible())
+        self.assertIn(preset_name, self.win._preset_names)
+        idx = self.win._preset_names.index(preset_name)
+        for combo in (self.win.quick_preset_row, self.win.preset_combo_row, self.win.compact_preset_row):
+            self.assertEqual(combo.get_selected(), idx)
+            self.assertEqual(combo.get_selected_item().get_string(), preset_name)
+
+        # Apply preset -> verify 0x80, 7-band, bass, treble frames emitted
+        self.sent_frames.clear()
+        self.win._apply_selected_preset(self.win.preset_combo_row)
+        _pump_events(30)
+        expected_frames = [
+            cmd_set_eq_simple(0x80, eq_type=self.win._eq_type),
+            *cmd_set_eq_7band([db_to_wire(b) for b in (2, 1, 0, -1, 0, 2, 3)]),
+            cmd_set_bass(db_to_wire(2)),
+            cmd_set_treble(db_to_wire(-1)),
+        ]
+        self.assertEqual(self.sent_frames, expected_frames)
+
+        # Delete preset and verify removal
+        self.win._on_delete_preset_clicked(Gtk.Button())
+        _pump_events(30)
+        self.assertNotIn(preset_name, self.win._preset_names)
+
+        # Confirm temp config file was used and real config was never targeted
+        self.assertTrue(self._cfg_path.exists())
+        self.assertEqual(self.win.config.path, self._cfg_path)
+        self.assertNotEqual(
+            self.win.config.path.resolve(),
+            (Path.home() / ".config" / "philips-stevie" / "config.json").resolve(),
+        )
+
+    # ---------------- 4. Keyboard Shortcuts ----------------
+
+    def test_keyboard_shortcuts_and_suppression(self) -> None:
+        self._set_connected(True)
+        self.win._available_sources = ["PHONO", "BLUETOOTH", "AUDIO_IN", "AURA"]
+        self.win._rebuild_source_buttons(self.win._available_sources)
+        self.win._volume_max = 32
+        self.win._set_volume_ui(10)
+        self.win._set_muted_ui(False)
+        _pump_events(20)
+
+        # Ctrl+1..Ctrl+6 navigation
+        for kv, sid in (
+            (Gdk.KEY_1, "listen"),
+            (Gdk.KEY_2, "sound"),
+            (Gdk.KEY_3, "sonic"),
+            (Gdk.KEY_4, "broadcast"),
+            (Gdk.KEY_5, "remote"),
+            (Gdk.KEY_6, "device"),
+        ):
+            handled = self.win._on_key_pressed(None, kv, 0, Gdk.ModifierType.CONTROL_MASK)
+            self.assertTrue(handled)
+            self.assertEqual(self.win._active_section, sid)
+
+        # Ctrl+M toggles compact mode ON then OFF
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_m, 0, Gdk.ModifierType.CONTROL_MASK))
+        self.assertTrue(self.win._compact_mode)
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_M, 0, Gdk.ModifierType.CONTROL_MASK))
+        self.assertFalse(self.win._compact_mode)
+
+        # Volume +, =, Up, -, Down
+        for kv, expected in (
+            (Gdk.KEY_plus, 11),
+            (Gdk.KEY_equal, 12),
+            (Gdk.KEY_Up, 13),
+            (Gdk.KEY_minus, 12),
+            (Gdk.KEY_Down, 11),
+        ):
+            self.assertTrue(self.win._on_key_pressed(None, kv, 0, Gdk.ModifierType(0)))
+            self.assertEqual(self.win._current_volume, expected)
+
+        # Mute M
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_m, 0, Gdk.ModifierType(0)))
+        self.assertTrue(self.win._muted)
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_M, 0, Gdk.ModifierType(0)))
+        self.assertFalse(self.win._muted)
+
+        # Sources 1..4
+        for kv, expected_src in (
+            (Gdk.KEY_1, "PHONO"),
+            (Gdk.KEY_2, "BLUETOOTH"),
+            (Gdk.KEY_3, "AUDIO_IN"),
+            (Gdk.KEY_4, "AURA"),
+        ):
+            self.assertTrue(self.win._on_key_pressed(None, kv, 0, Gdk.ModifierType(0)))
+            self.assertEqual(self.win._current_source, expected_src)
+
+        # Space -> playback play/pause
+        self.sent_frames.clear()
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_space, 0, Gdk.ModifierType(0)))
+        self.assertTrue(any(f[4:8] == bytes([1, 8, 17, PLAYBACK_PLAY_PAUSE]) for f in self.sent_frames))
+
+        # Suppressed when preset_popover is visible
+        self.win._select_section("sound", show_content=True)
+        self.win.preset_popover.popup()
+        _pump_events(20)
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_space, 0, Gdk.ModifierType(0)))
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_m, 0, Gdk.ModifierType(0)))
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_1, 0, Gdk.ModifierType.CONTROL_MASK))
+        self.win.preset_popover.popdown()
+        _pump_events(20)
+
+        # Suppressed when focus is inside Gtk.Entry / Gtk.Text
+        self.win._select_section("broadcast", show_content=True)
+        self.win._broadcast_tab_btns["aura_tx"].set_active(True)
+        self.win._auracast_active = False
+        self.win._update_dynamic_sensitivity()
+        _pump_events(20)
+        self.win.aura_pw_row.grab_focus()
+        _pump_events(20)
+        focus = self.win.get_focus()
+        self.assertIsInstance(focus, (Gtk.Editable, Gtk.Text))
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_space, 0, Gdk.ModifierType(0)))
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_m, 0, Gdk.ModifierType(0)))
+
+    # ---------------- 5. Pairing Dialog & Conflict/Safety ----------------
+
+    def test_auracast_stop_lost_during_start_is_sent_once_more(self) -> None:
+        stop = cmd_set_auracast_tx_start_stop(False)
+        active = _make_auracast_tx_mode_frame(private=False, active=True)
+        with mock.patch.object(self.win, "_send") as send, mock.patch.object(self.win, "_reread_auracast_tx", return_value=False):
+            self._feed(active)
+            send.assert_not_called()  # diffusion lancée ailleurs : ne pas la couper
+            self.win.aura_switch.set_active(False)
+            send.reset_mock()
+            self._feed(active)
+            send.assert_called_once_with(stop)
+            self.assertFalse(self.win._auracast_active)
+            self._feed(active)
+            send.assert_called_once()
+            self.assertTrue(self.win._auracast_active)
+
+    def test_pairing_dialog_and_auracast_conflict_dialog(self) -> None:
+        # _on_scan_done([]) cleanly opens pairing help dialog without crashing
+        self.win._on_scan_done([])
+        _pump_events(30)
+        self.assertFalse(self.win._busy)
+
+        # Dismiss any presented dialog
+        dlg = self.win.get_visible_dialog()
+        self.assertIsInstance(dlg, Adw.AlertDialog)
+        dlg.close()
+        _pump_events(30)
+
+        # Auracast TX conflict dialog when bt_out_enabled=True
+        self._set_connected(True)
+        self.win._bt_out_enabled = True
+        self.win._auracast_active = False
+        self.win.aura_switch.set_active(True)
+        _pump_events(30)
+        conflict_dlg = self.win.get_visible_dialog()
+        self.assertIsInstance(conflict_dlg, Adw.AlertDialog)
+        conflict_dlg.close()
+        _pump_events(30)
+
+    # ---------------- 6. Android-Style Télécommande ----------------
+
+    def test_remote_13_buttons_sensitivity_and_frames(self) -> None:
+        self.win._select_section("remote", show_content=True)
+        _pump_events(40)
+
+        sw = self.win.section_stack.get_child_by_name("remote")
+        self.assertIsNotNone(sw)
+        buttons = self._find_widgets(sw, Gtk.Button)
+        self.assertEqual(len(buttons), 13, f"Expected 13 remote buttons, got {len(buttons)}")
+
+        expected_by_tooltip = {
+            "Marche / Veille": "POWER",
+            "Sourdine": "MUTE",
+            "Phono (Vinyle)": "PHONO",
+            "Bluetooth (appui long : mode association)": "BT",
+            "Audio-In (3,5 mm)": "AUDIO_IN",
+            "Auracast™": "AURACAST",
+            "Volume +": "VOL_UP",
+            "Précédent": "PREV",
+            "Lecture / Pause": "PLAY_PAUSE",
+            "Suivant": "NEXT",
+            "Volume −": "VOL_DOWN",
+            "Style sonore (EQ)": "EQ",
+            "Sortie Bluetooth (BT Out)": "BT_OUT",
+        }
+        btn_map: dict[str, Gtk.Button] = {}
+        for btn in buttons:
+            tip = btn.get_tooltip_text()
+            self.assertIn(tip, expected_by_tooltip, f"Unexpected remote button tooltip: {tip!r}")
+            btn_map[expected_by_tooltip[tip]] = btn
+        self.assertEqual(set(btn_map.keys()), set(expected_by_tooltip.values()))
+
+        # Disconnected -> all 13 buttons are effectively insensitive (via ancestor card)
+        self._set_connected(False)
+        for key_name, btn in btn_map.items():
+            self.assertFalse(btn.is_sensitive(), f"Remote button {key_name} should be insensitive when disconnected")
+
+        # Connected -> all 13 buttons are sensitive and emit exact cmd_remote_key frames
+        self._set_connected(True)
+        for key_name, btn in btn_map.items():
+            self.assertTrue(btn.is_sensitive(), f"Remote button {key_name} should be sensitive when connected")
+            self.sent_frames.clear()
+            btn.emit("clicked")
+            _pump_events(15)
+            expected_frame = cmd_remote_key(REMOTE_KEYS[key_name])
+            self.assertEqual(
+                self.sent_frames,
+                [expected_frame],
+                f"Button {key_name} emitted {self.sent_frames!r}, expected {[expected_frame]!r}",
+            )
+            pkt = parse_frame(expected_frame)
+            self.assertEqual((pkt.main, pkt.sub, pkt.cmd), (9, 2, 17))
+            self.assertEqual(pkt.code_h, REMOTE_KEYS[key_name])
+            self.assertEqual((pkt.data_l, pkt.data_h), (1, 0))
+
+    def test_remote_bt_long_press_and_subsequent_short_click(self) -> None:
+        self._set_connected(True)
+        self.win._select_section("remote", show_content=True)
+        _pump_events(40)
+
+        sw = self.win.section_stack.get_child_by_name("remote")
+        bt_btn = next(
+            b
+            for b in self._find_widgets(sw, Gtk.Button)
+            if b.get_tooltip_text() == "Bluetooth (appui long : mode association)"
+        )
+        long_gestures = [
+            c for c in bt_btn.observe_controllers() if isinstance(c, Gtk.GestureLongPress)
+        ]
+        self.assertEqual(len(long_gestures), 1, "BT button must have exactly one Gtk.GestureLongPress")
+        bt_long = long_gestures[0]
+
+        # Simulate long press followed by release -> clicked (must NOT send duplicate short click)
+        self.sent_frames.clear()
+        bt_long.emit("begin", None)
+        bt_long.emit("pressed", 25.0, 25.0)
+        bt_btn.emit("clicked")
+        _pump_events(25)
+
+        expected_long = cmd_remote_key(REMOTE_KEYS["BT"], long_press=True)
+        pkt_long = parse_frame(expected_long)
+        self.assertEqual((pkt_long.data_l, pkt_long.data_h), (2, 2))
+        self.assertEqual(self.sent_frames, [expected_long])
+
+        # Subsequent short click must emit long_press=False (data_l=1, data_h=0)
+        self.sent_frames.clear()
+        bt_long.emit("begin", None)
+        bt_btn.emit("clicked")
+        _pump_events(25)
+
+        expected_short = cmd_remote_key(REMOTE_KEYS["BT"], long_press=False)
+        pkt_short = parse_frame(expected_short)
+        self.assertEqual((pkt_short.data_l, pkt_short.data_h), (1, 0))
+        self.assertEqual(self.sent_frames, [expected_short])
+
+    def test_remote_diamond_ring_and_auracast_icon_light_dark(self) -> None:
+        self.win._select_section("remote", show_content=True)
+        _pump_events(40)
+
+        sw = self.win.section_stack.get_child_by_name("remote")
+        rings = self._find_widgets(sw, stevie_app.RemoteDiamondRing)
+        self.assertEqual(len(rings), 1)
+        ring = rings[0]
+
+        aura_imgs = [
+            img
+            for img in self._find_widgets(sw, Gtk.Image)
+            if img.get_icon_name() == "auracast-symbolic"
+        ]
+        self.assertEqual(len(aura_imgs), 1)
+
+        icon_theme = Gtk.IconTheme.get_for_display(Gdk.Display.get_default())
+        self.assertTrue(icon_theme.has_icon("auracast-symbolic"))
+        paintable = icon_theme.lookup_icon(
+            "auracast-symbolic",
+            None,
+            24,
+            1,
+            Gtk.TextDirection.LTR,
+            Gtk.IconLookupFlags.NONE,
+        )
+        self.assertIsNotNone(paintable)
+        self.assertIsInstance(paintable, Gtk.SymbolicPaintable)
+        icon_file = paintable.get_file()
+        self.assertIsNotNone(icon_file)
+        self.assertTrue(icon_file.get_path().endswith("/assets/auracast-symbolic.svg"))
+
+        sm = Adw.StyleManager.get_default()
+        orig_scheme = sm.get_color_scheme()
+        try:
+            renders: dict[str, bytes] = {}
+            for label, scheme, fg_hex in (
+                ("light", Adw.ColorScheme.FORCE_LIGHT, "#222222"),
+                ("dark", Adw.ColorScheme.FORCE_DARK, "#ffffff"),
+            ):
+                sm.set_color_scheme(scheme)
+                _pump_events(40)
+
+                # Verify RemoteDiamondRing renders non-empty pixels
+                surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, 268, 204)
+                cr = cairo.Context(surf)
+                ring._on_draw(ring, cr, 268, 204)
+                raw = bytes(surf.get_data())
+                self.assertGreater(sum(1 for b in raw if b != 0), 1000)
+                renders[label] = raw
+
+                # Verify auracast-symbolic snapshots cleanly with theme foreground color
+                snap = Gtk.Snapshot()
+                fg = Gdk.RGBA()
+                self.assertTrue(fg.parse(fg_hex))
+                paintable.snapshot_symbolic(snap, 24, 24, [fg])
+                self.assertIsNotNone(snap.to_node())
+
+            # Light and dark strokes must differ visually
+            self.assertNotEqual(renders["light"], renders["dark"])
+        finally:
+            sm.set_color_scheme(orig_scheme)
+            _pump_events(20)
+
+    def test_remote_page_fits_without_scrolling_and_play_icon_syncs(self) -> None:
+        self._set_connected(True)
+        self.win.set_default_size(760, 540)
+        self.win._select_section("remote", show_content=True)
+        _pump_events(60)
+
+        sw = self.win.section_stack.get_child_by_name("remote")
+        self.assertIsInstance(sw, Gtk.ScrolledWindow)
+        viewport = sw.get_child()
+        wrapper = viewport.get_child()
+        mw, nw, _, _ = wrapper.measure(Gtk.Orientation.HORIZONTAL, -1)
+        _mh, nat_h, _, _ = wrapper.measure(Gtk.Orientation.VERTICAL, max(320, nw))
+        self.assertLessEqual(nat_h, 485, f"Remote page natural height {nat_h}px exceeds 485px")
+        self.assertLessEqual(mw, 500, f"Remote page min width {mw}px unexpectedly wide")
+
+        vadj = sw.get_vadjustment()
+        self.assertLessEqual(
+            vadj.get_upper(),
+            vadj.get_page_size() + 0.5,
+            f"Remote page requires vertical scrolling: upper={vadj.get_upper()} > page={vadj.get_page_size()}",
+        )
+
+        # Verify remote_play_btn icon tracks playback_state True -> pause, False -> play
+        r_imgs = self._find_widgets(self.win.remote_play_btn, Gtk.Image)
+        self.assertEqual(len(r_imgs), 1)
+        r_img = r_imgs[0]
+
+        self._feed(build_frame(1, 8, 81, 1))
+        self.assertTrue(self.win._playback_playing)
+        self.assertEqual(r_img.get_icon_name(), "media-playback-pause-symbolic")
+
+        self._feed(build_frame(1, 8, 81, 2))
+        self.assertFalse(self.win._playback_playing)
+        self.assertEqual(r_img.get_icon_name(), "media-playback-start-symbolic")
+
+    # ---------------- Mise à jour firmware ----------------
+
+    def _start_ota(self, current: str = "0.0.55") -> None:
+        """Démarre une mise à jour V56 sur une platine simulée, sans thread ni délai réel."""
+        self.win.ota._use_threads = False
+        self.win.ota._schedule = lambda _delay, _cb: lambda: None
+        self.win._connected_mac = "AA:BB:CC:00:11:22"
+        self._set_connected(True)
+        self._feed(_make_fw_short_version_frame(current))
+        path = Path(self._tmpdir.name) / "Philips_TAV3000_V56.bin"
+        path.write_bytes(make_image())
+        self.win._start_ota_transfer(path, "0.0.56")
+        self.assertTrue(self.win.ota.is_active)
+        _pump_events()
+
+    def _finish_transfer(self) -> None:
+        size = len(make_image())
+        for ev in (
+            {"type": "fw_update_size", "packet_size": 489},
+            {"type": "fw_rbv", "rbv": 0},
+            {"type": "fw_cur_ver_ack"},
+            {"type": "fw_ota_start_resp", "packet_size": size, "offset": 0},
+            {"type": "fw_ota_packet_resp", "packet_size": 0, "offset": size},
+        ):
+            self.assertTrue(self.win.ota.handle_event(ev))
+        self.assertEqual(self.win.ota.state, "WAITING_REBOOT")
+        _pump_events()
+
+    def _drop_link(self) -> None:
+        self._fake_client.is_connected = False
+        self.win._handle_disconnected("Connexion Bluetooth perdue.")
+        _pump_events(60)
+
+    def _assert_disconnected_ui(self) -> None:
+        self.assertEqual(self.win.conn_btn_label.get_label(), "Connecter")
+        self.assertTrue(self.win.connect_btn.get_sensitive())
+        self.assertTrue(self.win.compact_connect_btn.get_sensitive())
+        self.assertFalse(self.win.local_fw_btn.get_sensitive())
+        self.assertFalse(self.win.refresh_btn.get_sensitive())
+
+    def test_second_ota_does_not_disturb_the_running_one(self) -> None:
+        self._start_ota()
+        self._fake_client.set_queue_paused.reset_mock()
+        path = Path(self._tmpdir.name) / "autre_V57.bin"
+        path.write_bytes(b"x")
+        self.win._start_ota_transfer(path, "0.0.57")
+        self.win._update_dl_progress_ui(99)
+        with mock.patch.object(self.win, "_show_firmware_refused") as refused:
+            self.win._on_fota_download_done(path, "0.0.57", None)
+        refused.assert_not_called()
+        self._fake_client.set_queue_paused.assert_not_called()
+        self.assertTrue(self.win.ota.is_active)
+        self.assertTrue(self.win.ota_box.get_visible())
+        self.assertTrue(self.win.ota_cancel_btn.get_visible())
+        self.assertNotEqual(self.win.ota_progress.get_text(), "99 %")
+        self.win.ota.cancel()
+
+    def test_ota_disconnect_during_transfer_leaves_consistent_ui(self) -> None:
+        self._start_ota()
+        self.assertFalse(self.win.connect_btn.get_sensitive())
+        self.assertTrue(self.win.ota_cancel_btn.get_visible())
+        self.assertTrue(self.win.do_close_request())
+        self._drop_link()
+        self.assertFalse(self.win.ota.is_active)
+        self._assert_disconnected_ui()
+        self.assertEqual(self.win.info_mac_row.get_subtitle(), "Non connecté")
+        self.assertIn("interrompue", self.win.ota_status_label.get_label())
+        self.assertFalse(self.win.ota_cancel_btn.get_visible())
+        self._fake_client.set_queue_paused.assert_called_with(False)
+
+    def test_ota_reboot_reconnects_and_checks_version(self) -> None:
+        for reported, outcome in (("0.0.56", "success"), ("0.0.55", "failure")):
+            with self.subTest(reported=reported):
+                self._start_ota()
+                self._finish_transfer()
+                self.assertFalse(self.win.ota_cancel_btn.get_visible())
+                self._drop_link()
+                # Rien n'est annoncé avant la relecture de la version
+                self.assertTrue(self.win.ota.is_verifying)
+                self.assertIsNone(self.win.ota.last_outcome)
+                self._assert_disconnected_ui()
+                with mock.patch.object(self.win, "_start_connect_flow") as reconnect:
+                    self.assertTrue(self.win._on_ota_verify_tick())
+                    reconnect.assert_called_once_with()
+                self._set_connected(True)
+                self._feed(_make_fw_short_version_frame(reported))
+                self.assertEqual(self.win.ota.last_outcome, outcome)
+                self.assertIsNone(self.win._ota_verify_timer)
+                self.assertEqual(self.win.conn_btn_label.get_label(), "Déconnecter")
+                self.assertTrue(self.win.local_fw_btn.get_sensitive())
+                self.assertFalse(self.win.do_close_request())
+
+    def test_ota_never_reconnected_is_unverified_without_dialogs(self) -> None:
+        self._start_ota()
+        self._finish_transfer()
+        self._drop_link()
+        with (
+            mock.patch.object(self.win, "_start_connect_flow") as reconnect,
+            mock.patch.object(stevie_device.Adw.AlertDialog, "present") as present,
+        ):
+            for _ in range(stevie_device.OTA_VERIFY_MAX_ATTEMPTS):
+                self.assertTrue(self.win._on_ota_verify_tick())
+                self.win._show_pairing_help_dialog()
+            GLib.source_remove(self.win._ota_verify_timer)
+            self.assertFalse(self.win._on_ota_verify_tick())
+            self.assertEqual(reconnect.call_count, stevie_device.OTA_VERIFY_MAX_ATTEMPTS)
+            present.assert_not_called()
+        _pump_events()
+        self.assertEqual(self.win.ota.last_outcome, "unverified")
+        self.assertIn("Impossible de vérifier", self.win.ota_status_label.get_label())
+        self._assert_disconnected_ui()
+
+    def test_ota_confirmed_without_link_loss_asks_version(self) -> None:
+        self._start_ota()
+        self._finish_transfer()
+        self.win.ota.handle_event({"type": "fw_ota_complete_notify", "success": True, "code": 1})
+        _pump_events()
+        self.assertTrue(self.win.ota.is_verifying)
+        self.sent_frames.clear()
+        for _ in range(stevie_device.OTA_VERIFY_STILL_LINKED_TICKS - 1):
+            self.win._on_ota_verify_tick()
+        self.assertEqual(self.sent_frames, [])
+        self.win._on_ota_verify_tick()
+        self.assertEqual(self.sent_frames, [cmd_get_fw_version()])
+        self._feed(_make_fw_short_version_frame("0.0.56"))
+        self.assertEqual(self.win.ota.last_outcome, "success")
+
+    def test_manual_disconnect_during_verification_does_not_leave_ui_busy(self) -> None:
+        self._start_ota()
+        self._finish_transfer()
+        self.win.ota.handle_event({"type": "fw_ota_complete_notify", "success": True, "code": 1})
+        _pump_events()
+        self.win._set_busy(True, "Déconnexion…")
+        self._drop_link()
+        self.assertFalse(self.win._busy)
+        self._assert_disconnected_ui()
+
+    def test_ota_refuses_bad_or_unversioned_file_before_confirmation(self) -> None:
+        self._set_connected(True)
+        td = Path(self._tmpdir.name)
+        (td / "Philips_TAV5000_V56.bin").write_bytes(make_image(model=b"The Stevie Pro-LE"))
+        (td / "firmware.bin").write_bytes(make_image())
+        (td / "Philips_TAV3000_V56.bin").write_bytes(make_image())
+        for name, heading in (
+            ("Philips_TAV5000_V56.bin", "Firmware refusé"),
+            ("firmware.bin", "Firmware refusé"),
+            ("Philips_TAV3000_V56.bin", "Installer cette mise à jour du firmware ?"),
+        ):
+            with self.subTest(name=name), mock.patch.object(stevie_device.Adw, "AlertDialog") as dialog:
+                self.win._confirm_and_start_ota(td / name, target_version=None)
+                self.assertEqual(dialog.call_args.kwargs["heading"], heading)
+                dialog.return_value.present.assert_called_once_with(self.win)
+        self.assertFalse(self.win.ota.is_active)
+
+
+class LanguageUiTest(StevieWindowCase):
+    language = "en"
+
+    def _texts(self, root: Gtk.Widget) -> set[str]:
+        found = {label.get_text() for label in self._find_widgets(root, Gtk.Label)}
+        return found | {w.get_tooltip_text() for w in self._find_widgets(root, Gtk.Widget) if w.get_tooltip_text()}
+
+    def test_english_interface_has_no_french(self) -> None:
+        self.assertEqual(self.win.get_title(), "Stevie Control")
+        self.assertEqual(self.win.content_title.get_title(), "Listen")
+        self.assertEqual(self.win.sidebar_status_label.get_label(), "Not connected")
+        self.assertEqual(self.win._source_buttons["PHONO"].get_label(), "Phono (Vinyl)")
+        self._set_connected(True)
+        self._feed(build_frame(7, 4, 85, 2, 0, 4, 0))
+        self.assertEqual(self.win.sonic_status_label.get_label(), "Playing: Sound masking")
+        self.assertEqual(self.win.sonic_vol_label.get_label(), "50%")
+        native = set(i18n.LANGUAGES.values())
+        accented = {t for t in self._texts(self.win) - native if re.search("[à-ÿÀ-Ý«»]", t)}
+        self.assertEqual(accented, set())
+
+    def test_language_choice_is_saved_and_applies_after_restart(self) -> None:
+        row = self.win.language_row
+        names = [row.get_model().get_string(i) for i in range(row.get_model().get_n_items())]
+        self.assertEqual(names, ["Automatic (system)", *i18n.LANGUAGES.values()])
+        self.assertEqual(row.get_selected(), 0)
+        with mock.patch.object(self.win, "_toast") as toast:
+            row.set_selected(names.index("Deutsch"))
+        toast.assert_called_once()
+        self.assertEqual(ConfigStore(path=self._cfg_path).language, "de")
+        self.assertEqual(self.win.content_title.get_title(), "Listen")  # rien ne change avant le redémarrage
+
+        with mock.patch.object(i18n, "setup", wraps=i18n.setup) as setup:
+            again = stevie_app.StevieWindow(self._app, auto_connect=False)
+        setup.assert_called_with("de")
+        self.assertEqual(again.language_row.get_selected(), names.index("Deutsch"))
+        again.destroy()
+
+    def test_unofficial_notice_and_about_dialog(self) -> None:
+        texts = self._texts(self.win.section_stack.get_child_by_name("device"))
+        self.assertIn("Unofficial app for the Philips TAV3000 “The Stevie” turntable", texts)
+        self.assertTrue(any("not made, approved or supported by Philips" in t for t in texts))
+        self.win._show_about_dialog()
+        about = self.win.get_visible_dialog()
+        self.assertIsInstance(about, Adw.AboutDialog)
+        self.assertEqual(about.get_application_name(), "Stevie Control")
+        self.assertEqual(about.get_license_type(), Gtk.License.GPL_3_0)
+        self.assertIn("independent project", about.get_comments())
+        about.force_close()
+
+    def test_firmware_warning_and_online_check_consent(self) -> None:
+        self.assertEqual(self.win.fw_warning_row.get_title(), stevie_fota.FIRMWARE_WARNING)
+        self.win._connected_mac = "02:00:00:00:00:01"
+        self.win._fw_short_version = "0.0.55"
+        with mock.patch.object(self.win, "_check_firmware") as check:
+            for answer, calls in (("cancel", 0), ("continue", 1)):
+                self.win.fw_check_btn.emit("clicked")
+                dialog = self.win.get_visible_dialog()
+                self.assertEqual(dialog.get_body(), stevie_fota.FIRMWARE_CHECK_NOTICE)
+                self.assertEqual(dialog.get_close_response(), "cancel")
+                dialog.emit("response", answer)
+                dialog.force_close()
+                _pump_events()
+                self.assertEqual(check.call_count, calls)
+            self.win.fw_check_btn.emit("clicked")  # accord valable pour la session
+            self.assertEqual(check.call_count, 2)
+
+    def test_install_needs_the_checkbox(self) -> None:
+        self._set_connected(True)
+        path = Path(self._tmpdir.name) / "Philips_TAV3000_V56.bin"
+        path.write_bytes(make_image())
+        self.win._confirm_and_start_ota(path, target_version=None)
+        dialog = self.win.get_visible_dialog()
+        accept = dialog.get_extra_child()
+        self.assertEqual(accept.get_child().get_label(), stevie_fota.FIRMWARE_CONFIRM)
+        self.assertFalse(accept.get_active())
+        self.assertFalse(dialog.get_response_enabled("flash"))
+        self.assertEqual(dialog.get_default_response(), "cancel")
+        with mock.patch.object(self.win, "_start_ota_transfer") as start:
+            dialog.emit("response", "flash")
+            start.assert_not_called()
+            accept.set_active(True)
+            self.assertTrue(dialog.get_response_enabled("flash"))
+            dialog.emit("response", "flash")
+            start.assert_called_once()
+        dialog.force_close()
+        _pump_events()
+
+
+class FirmwareHiddenUiTest(StevieWindowCase):
+    firmware_enabled = False
+
+    def test_firmware_card_is_absent_but_versions_stay(self) -> None:
+        self.assertIsNone(self.win.fw_group)
+        self.assertFalse(hasattr(self.win, "fw_check_btn"))
+        self._set_connected(True)
+        self._feed(_make_fw_short_version_frame("0.0.55"))
+        self.assertEqual(self.win.info_fw_short_row.get_subtitle(), "00.00.55")
+        self.win._start_ota_transfer(Path("absent.bin"), "0.0.56")
+        self.assertFalse(self.win.ota.is_active)
+
+
+class LongLanguageUiTest(StevieWindowCase):
+    """Textes 40 % plus longs : ni fenêtre élargie, ni texte coupé sans infobulle."""
+
+    language = "en"
+    pseudo = "long"
+
+    def test_every_page_fits_the_narrowest_window(self) -> None:
+        self._set_connected(True)
+        self._feed(build_frame(7, 4, 85, 2, 0, 4, 0))
+        self._feed(_make_bt_out_list_frame(82, [(b"\x02\x00\x00\x00\x00\x01", "Casque")], cur_bt_no=1))
+        self._feed(_make_auracast_rx_list_frame([(1, "Gare", True), (2, "Salon", False)], cur_index=1))
+        pages = {s: self.win.section_stack.get_child_by_name(s) for s in self.win._sidebar_rows}
+        widths = {s: page.measure(Gtk.Orientation.HORIZONTAL, -1)[0] for s, page in pages.items()}
+        widths["mini"] = self.win.root_stack.get_child_by_name("compact").measure(Gtk.Orientation.HORIZONTAL, -1)[0]
+        self.assertLessEqual(max(v for k, v in widths.items() if k != "mini"), 400, widths)
+        self.assertLessEqual(widths["mini"], 380, widths)
+        for button in self._find_widgets(self.win.section_stack, Gtk.Button):
+            if button.get_label() and button.get_can_shrink():
+                self.assertTrue(button.get_has_tooltip() or button.get_tooltip_text(), button.get_label())
+
+
+class RightToLeftUiTest(StevieWindowCase):
+    language = "en"
+    pseudo = "rtl"
+
+    def test_layout_is_mirrored_except_controls(self) -> None:
+        rtl, ltr = Gtk.TextDirection.RTL, Gtk.TextDirection.LTR
+        self.assertEqual(self.win.sidebar_list.get_direction(), rtl)
+        self.assertEqual(self.win.aura_mode_row.get_direction(), rtl)
+        for widget in (
+            self.win.vol_scale,
+            self.win.compact_vol_scale,
+            self.win.vol_value_label,
+            self.win.bass_scale,
+            self.win.sonic_vol_scale,
+            self.win._eq7_scales[0],
+            self.win.play_btn,
+            self.win.remote_play_btn,
+        ):
+            self.assertEqual(widget.get_direction(), ltr)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

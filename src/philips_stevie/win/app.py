@@ -1,0 +1,767 @@
+"""Application Windows 11 pour la platine Philips TAV3000 (« The Stevie »)."""
+
+from __future__ import annotations
+
+import argparse
+import ctypes
+import getpass
+import logging
+import logging.handlers
+import re
+import sys
+import tempfile
+import threading
+from pathlib import Path
+
+from PySide6.QtCore import QEvent, QLockFile, QObject, QRectF, QSize, Qt, QTimer
+from PySide6.QtGui import QCloseEvent, QColor, QIcon, QKeyEvent, QPainter, QPixmap
+from PySide6.QtNetwork import QLocalServer, QLocalSocket
+from PySide6.QtWidgets import (
+    QAbstractSlider,
+    QAbstractSpinBox,
+    QApplication,
+    QComboBox,
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLineEdit,
+    QPlainTextEdit,
+    QSizePolicy,
+    QStackedWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
+)
+from qfluentwidgets import (
+    FluentIcon,
+    FluentWidget,
+    IconWidget,
+    IndeterminateProgressRing,
+    InfoBarIcon,
+    NavigationPushButton,
+    SubtitleLabel,
+    Theme,
+    isDarkTheme,
+    qconfig,
+    setTheme,
+    setThemeColor,
+    themeColor,
+)
+
+from .. import i18n
+from ..config import DATA_DIR, ConfigStore
+from ..i18n import N_, _, is_rtl
+from ..protocol import PLAYBACK_PLAY_PAUSE
+from .compact import CompactView
+from .controller import Controller
+from .language import apply_language, isolate, ltr
+from .pages.broadcast import BROADCAST_TABS, BroadcastPage
+from .pages.device import DevicePage
+from .pages.listen import ListenPage
+from .pages.remote import RemotePage
+from .pages.sonic import SonicPage
+from .pages.sound import SoundPage
+from .widgets import (
+    AskDialog,
+    FitText,
+    MainButton,
+    MutedLabel,
+    PlainLabel,
+    TextButton,
+    Toast,
+    WrapLabel,
+    asset_path,
+    icon_button,
+    set_accessible,
+    source_label,
+)
+
+log = logging.getLogger("philips_stevie")
+
+APP_ID = "PhilipsStevie.Control"
+APP_TITLE = "Stevie Control"
+ICON_PNG = "io.github.philips_stevie.Control.png"
+ACCENT = "#0b5ed7"
+FULL_SIZE = QSize(760, 540)
+FULL_MINIMUM = QSize(640, 440)
+COMPACT_SIZE = QSize(380, 260)
+
+SECTIONS = (
+    ("listen", N_("Listen"), FluentIcon.MUSIC, ListenPage),
+    ("sound", N_("Sound & EQ"), FluentIcon.MIX_VOLUMES, SoundPage),
+    ("sonic", "Sonic", FluentIcon.QUIET_HOURS, SonicPage),
+    ("broadcast", N_("Broadcast"), FluentIcon.BLUETOOTH, BroadcastPage),
+    ("remote", N_("Remote"), FluentIcon.GAME, RemotePage),
+    ("device", N_("Turntable"), FluentIcon.ALBUM, DevicePage),
+)
+
+PLAY_PAUSE_GLYPH = "▶||"
+# TRANSLATORS: {key} is the symbol printed on the Play/Pause button
+HELP_TEXT = N_(
+    "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+    "2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+)
+HELP_TEXT_SHORT = N_("Turn it on, disconnect the mobile app, then press its Play/Pause button ({key}).")
+PAIRING_TEXT = N_(
+    "Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer."
+)
+PAIRING_TEXT_SHORT = N_("Pairing: press Play/Pause ({key}) on the turntable.")
+
+
+# ---------------- Environnement ----------------
+
+
+def app_icon() -> QIcon:
+    for name in ("icon.ico", ICON_PNG):
+        path = asset_path(name)
+        if path.is_file():
+            return QIcon(str(path))
+    return QIcon()
+
+
+def setup_logging(folder: Path) -> None:
+    """Journalise dans app.log, y compris les exceptions non gérées (le .exe n'a pas de console)."""
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        handler: logging.Handler = logging.handlers.RotatingFileHandler(
+            folder / "app.log", maxBytes=500_000, backupCount=1, encoding="utf-8", delay=True
+        )
+    except OSError:
+        handler = logging.NullHandler()
+    handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(name)s : %(message)s"))
+    log.addHandler(handler)
+    log.setLevel(logging.INFO)
+
+    def on_error(kind, value, trace) -> None:
+        log.critical("Exception non gérée", exc_info=(kind, value, trace))
+        if sys.stderr is not None:
+            sys.__excepthook__(kind, value, trace)
+
+    sys.excepthook = on_error
+    threading.excepthook = lambda args: on_error(args.exc_type, args.exc_value, args.exc_traceback)
+
+
+class SingleInstance(QObject):
+    """Une seule fenêtre par utilisateur ; un second lancement ramène la première au premier plan."""
+
+    def __init__(self, folder: Path, name: str = "philips-stevie") -> None:
+        super().__init__()
+        user = re.sub(r"\W", "_", getpass.getuser())
+        self._name = f"{name}-{user}"
+        self._window: QWidget | None = None
+        self._server: QLocalServer | None = None
+        # Le fichier verrou départage les lancements ; Windows laisse deux serveurs écouter le même nom.
+        self._lock = QLockFile(str(folder / f"{name}.lock"))
+        self._lock.setStaleLockTime(0)
+
+    def acquire(self) -> bool:
+        """Vrai si cette instance est la première ; sinon prévient l'autre."""
+        if not self._lock.tryLock(200) and self._lock.error() == QLockFile.LockError.LockFailedError:
+            socket = QLocalSocket()
+            socket.connectToServer(self._name)
+            if socket.waitForConnected(1000):
+                if sys.platform == "win32":
+                    # Sans cette permission, Windows ne ferait que clignoter la fenêtre existante.
+                    ctypes.windll.user32.AllowSetForegroundWindow(-1)
+                socket.write(b"show")
+                socket.waitForBytesWritten(1000)
+                socket.disconnectFromServer()
+            return False
+        self._server = QLocalServer(self)
+        self._server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
+        self._server.newConnection.connect(self._on_connection)
+        if not self._server.listen(self._name):
+            log.warning("Instance unique : %s", self._server.errorString())
+        return True
+
+    def attach(self, window: QWidget) -> None:
+        self._window = window
+
+    def _on_connection(self) -> None:
+        while (socket := self._server.nextPendingConnection()) is not None:
+            socket.disconnected.connect(socket.deleteLater)
+            if self._window is not None:
+                window = self._window
+                window.setWindowState(window.windowState() & ~Qt.WindowState.WindowMinimized)
+                window.show()
+                window.raise_()
+                window.activateWindow()
+
+    def release(self) -> None:
+        if self._server is not None:
+            self._server.close()
+        self._lock.unlock()
+
+
+# ---------------- Éléments de la fenêtre ----------------
+
+
+class StatusDot(QWidget):
+    """Voyant de connexion : vert ou gris."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.on = False
+        self.setFixedSize(10, 10)
+
+    def set_on(self, on: bool) -> None:
+        self.on = on
+        self.update()
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#2ec27e") if self.on else QColor(128, 128, 128, 150))
+        painter.drawEllipse(1, 1, 8, 8)
+
+
+def pairing_text(short: bool = False) -> str:
+    return _(PAIRING_TEXT_SHORT if short else PAIRING_TEXT).format(key=ltr(PLAY_PAUSE_GLYPH))
+
+
+class NavButton(FitText, NavigationPushButton):
+    """Entrée de la barre latérale ; se dessine de droite à gauche si la langue le demande."""
+
+    def __init__(self, icon, text: str, selectable: bool) -> None:
+        super().__init__(icon, text, selectable)
+        self.setText(text)
+
+    def _padding(self) -> int:
+        return 57  # 44 avant le texte, 13 après
+
+    def _show_text(self, text: str) -> None:
+        self._text = text
+        self.update()
+
+    def paintEvent(self, _event) -> None:
+        painter = QPainter(self)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setOpacity(0.7 if self.isPressed else 1.0 if self.isEnabled() else 0.4)
+        width, rtl = self.width(), is_rtl()
+        shade = 255 if isDarkTheme() else 0
+        if self.isSelected or (self.isEnter and self.isEnabled()):
+            painter.setBrush(QColor(shade, shade, shade, 6 if self.isSelected and self.isEnter else 10))
+            painter.drawRoundedRect(self.rect(), 5, 5)
+        if self.isSelected:
+            painter.setBrush(themeColor())
+            painter.drawRoundedRect(QRectF(width - 3 if rtl else 0, 10, 3, 16), 1.5, 1.5)
+        self._icon.render(painter, QRectF(width - 27.5 if rtl else 11.5, 10, 16, 16))
+        painter.setFont(self.font())
+        painter.setPen(self.textColor())
+        side = Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft
+        painter.drawText(
+            QRectF(13 if rtl else 44, 0, width - 57, self.height()),
+            side | Qt.AlignmentFlag.AlignAbsolute | Qt.AlignmentFlag.AlignVCenter,
+            self._text,
+        )
+
+
+class PairingBanner(QFrame):
+    """Bandeau demandant d'autoriser cet ordinateur sur la platine."""
+
+    def __init__(self, controller: Controller, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("pairingBanner")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setSpacing(10)
+        icon = IconWidget(InfoBarIcon.WARNING)
+        icon.setFixedSize(16, 16)
+        layout.addWidget(icon)
+        self.label = WrapLabel(pairing_text())
+        layout.addWidget(self.label, 1)
+        self.button = TextButton(_("I pressed it"))
+        self.button.clicked.connect(controller.confirm_pairing)
+        layout.addWidget(self.button)
+        self.hide()
+
+    def apply_theme(self, dark: bool) -> None:
+        colors = ("#433519", "#6b5626") if dark else ("#fff4ce", "#f0dfa8")
+        self.setStyleSheet(
+            f"#pairingBanner {{ background: {colors[0]}; border: 1px solid {colors[1]}; border-radius: 6px; }}"
+        )
+
+
+class MainWindow(FluentWidget):
+    """Fenêtre principale : barre latérale, sections, mode Mini et raccourcis."""
+
+    def __init__(self, controller: Controller) -> None:
+        self._compact = False
+        self._full_size = QSize(FULL_SIZE)
+        self._full_maximized = False
+        self._section = "listen"
+        self._help: AskDialog | None = None
+        self._bars: list[tuple[str, Toast]] = []
+        super().__init__()
+        self.controller = controller
+        self.setWindowIcon(app_icon())
+        self.setWindowTitle(APP_TITLE)
+        self._build_ui()
+
+        controller.connection_changed.connect(self._update_connection)
+        controller.controls_enabled.connect(self._update_connection)
+        controller.ota_finished.connect(self._on_ota_finished)
+        controller.state_changed.connect(self._update_titles)
+        controller.status_text.connect(self.status_label.setText)
+        controller.toast.connect(self.show_toast)
+        controller.pairing_required.connect(self._on_pairing)
+        controller.device_not_found.connect(self.show_help)
+        qconfig.themeChangedFinished.connect(self._apply_theme)
+        QApplication.instance().installEventFilter(self)
+
+        self._apply_theme()
+        self._update_connection()
+        self.select_section("listen")
+        self.setMinimumSize(FULL_MINIMUM)
+        self.resize(FULL_SIZE)
+        if controller.config.compact_mode:
+            self.set_compact(True, persist=False)
+
+    # ---------------- Construction ----------------
+
+    def _build_ui(self) -> None:
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, self.titleBar.height(), 0, 0)
+        root.setSpacing(0)
+        banner_box = QHBoxLayout()
+        banner_box.setContentsMargins(8, 0, 8, 0)
+        self.banner = PairingBanner(self.controller)
+        banner_box.addWidget(self.banner)
+        root.addLayout(banner_box)
+
+        self.root_stack = QStackedWidget()
+        root.addWidget(self.root_stack, 1)
+        self.full_view = QWidget()
+        layout = QHBoxLayout(self.full_view)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        layout.addWidget(self._build_sidebar())
+        layout.addWidget(self._build_content(), 1)
+        self.root_stack.addWidget(self.full_view)
+        self.compact_view = CompactView(self.controller)
+        self.compact_view.exit_requested.connect(lambda: self.set_compact(False))
+        self.root_stack.addWidget(self.compact_view)
+        self.titleBar.setLayoutDirection(Qt.LayoutDirection.LeftToRight)  # la bibliothèque le suppose
+        self.titleBar.raise_()
+
+    def _build_sidebar(self) -> QWidget:
+        sidebar = QWidget()
+        sidebar.setFixedWidth(196)
+        layout = QVBoxLayout(sidebar)
+        layout.setContentsMargins(8, 4, 8, 8)
+        layout.setSpacing(4)
+
+        top = QHBoxLayout()
+        top.setSpacing(6)
+        self.connect_btn = MainButton(_("Connect"))
+        self.connect_btn.clicked.connect(self.controller.start_connection)
+        self.disconnect_btn = TextButton(_("Disconnect"))
+        self.disconnect_btn.clicked.connect(self.controller.disconnect_device)
+        self.refresh_btn = icon_button(FluentIcon.SYNC, _("Refresh"), _("Refresh status (Ctrl+R)"))
+        self.refresh_btn.clicked.connect(self.controller.refresh)
+        top.addWidget(self.connect_btn, 1)
+        top.addWidget(self.disconnect_btn, 1)
+        top.addWidget(self.refresh_btn)
+        layout.addLayout(top)
+        layout.addSpacing(6)
+
+        self.nav_buttons: dict[str, NavButton] = {}
+        for index, (key, name, icon, _page) in enumerate(SECTIONS, start=1):
+            title = _(name)
+            button = NavButton(icon, title, True)
+            button.EXPAND_WIDTH = 180
+            button.setCompacted(False)
+            set_accessible(button, title, _("{title} (Ctrl+{number})").format(title=title, number=index))
+            button.clicked.connect(lambda _user, k=key: self.select_section(k))
+            self.nav_buttons[key] = button
+            layout.addWidget(button)
+        layout.addStretch(1)
+
+        footer = QHBoxLayout()
+        footer.setContentsMargins(6, 0, 0, 0)
+        footer.setSpacing(8)
+        self.dot = StatusDot()
+        self.spinner = IndeterminateProgressRing(start=False)
+        self.spinner.setFixedSize(14, 14)
+        self.spinner.setStrokeWidth(2)
+        self.status_label = MutedLabel(_("Not connected"), wrap=True)
+        self.mini_btn = icon_button(FluentIcon.BACK_TO_WINDOW, _("Mini mode"), _("Mini mode (Ctrl+M)"))
+        self.mini_btn.clicked.connect(lambda: self.set_compact(True))
+        footer.addWidget(self.dot)
+        footer.addWidget(self.spinner)
+        footer.addWidget(self.status_label, 1)
+        footer.addWidget(self.mini_btn)
+        layout.addLayout(footer)
+        return sidebar
+
+    def _build_content(self) -> QWidget:
+        self.content = QFrame()
+        self.content.setObjectName("contentCard")
+        # Les pages défilent : leur hauteur idéale ne doit pas empêcher de réduire la fenêtre.
+        self.content.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Ignored)
+        layout = QVBoxLayout(self.content)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+        header = QHBoxLayout()
+        header.setContentsMargins(16, 8, 12, 4)
+        self.title_label = SubtitleLabel(_("Listen"))
+        self.subtitle_label = PlainLabel(_("Not connected"), muted=True)
+        self.power_btn = icon_button(
+            FluentIcon.POWER_BUTTON.colored(QColor("#c8102e"), QColor("#ff6b7d")), _("Standby"), _("Standby / Power")
+        )
+        self.power_btn.clicked.connect(lambda: self.controller.remote_key("POWER"))
+        header.addWidget(self.title_label)
+        header.addSpacing(10)
+        header.addWidget(self.subtitle_label, 1, Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(self.power_btn)
+        layout.addLayout(header)
+
+        self.section_stack = QStackedWidget()
+        self.pages: dict[str, QWidget] = {}
+        for key, _title, _icon, page_class in SECTIONS:
+            self.pages[key] = page_class(self.controller)
+            self.section_stack.addWidget(self.pages[key])
+        layout.addWidget(self.section_stack, 1)
+        return self.content
+
+    def _apply_theme(self) -> None:
+        dark = isDarkTheme()
+        self.banner.apply_theme(dark)
+        fill, line = ("rgba(255,255,255,0.04)", "rgba(255,255,255,0.08)") if dark else (
+            "rgba(255,255,255,0.55)", "rgba(0,0,0,0.08)")
+        self.content.setStyleSheet(
+            f"#contentCard {{ background: {fill}; border-top: 1px solid {line}; "
+            f"border-left: 1px solid {line}; border-top-left-radius: 8px; }}"
+        )
+
+    # ---------------- Affichage ----------------
+
+    def _update_connection(self, *_args) -> None:
+        ctl = self.controller
+        linked = ctl.connection == "connected"
+        ota = ctl.ota.is_active
+        self.connect_btn.setVisible(ctl.connection == "disconnected")
+        self.disconnect_btn.setVisible(ctl.connection != "disconnected")
+        self.disconnect_btn.setText(_("Cancel") if ctl.connection == "connecting" else _("Disconnect"))
+        self.connect_btn.setEnabled(not ota)
+        self.disconnect_btn.setEnabled(not ota and ctl.connection != "disconnecting")
+        self.dot.set_on(linked)
+        self.dot.setVisible(not ctl.busy)
+        self.spinner.setVisible(ctl.busy)
+        if ctl.busy:
+            self.spinner.start()
+        else:
+            self.spinner.stop()
+        self.refresh_btn.setEnabled(ctl.controls_allowed)
+        self.power_btn.setEnabled(ctl.controls_allowed)
+        self._update_titles()
+
+    def _on_ota_finished(self, outcome: str, message: str) -> None:
+        self._update_connection()
+        if self._compact or self._section != "device":  # sinon la page affiche déjà le résultat
+            self.show_toast(message, {"success": "success", "failure": "error"}.get(outcome, "warning"))
+
+    def _on_pairing(self, needed: bool) -> None:
+        self.banner.setVisible(needed)
+        if self._compact:
+            self._fit_compact()
+
+    def _fit_compact(self) -> None:
+        """Taille du mode Mini, agrandie de la hauteur du bandeau s'il est affiché."""
+        extra = self.banner.heightForWidth(COMPACT_SIZE.width() - 16) if self.controller.pairing else 0
+        self.resize(COMPACT_SIZE.width(), COMPACT_SIZE.height() + max(0, extra))
+
+    def _update_titles(self) -> None:
+        st = self.controller.state
+        if self.controller.connected:
+            text = f"{isolate(st.name or 'The Stevie')} • {isolate(source_label(st.source))}"
+        else:
+            text = _("Not connected")
+        self.subtitle_label.setText(text)
+
+    def select_section(self, key: str) -> None:
+        if key not in self.pages:
+            return
+        self._section = key
+        for name, button in self.nav_buttons.items():
+            button.setSelected(name == key)
+        self.title_label.setText(next(_(title) for k, title, *_rest in SECTIONS if k == key))
+        self.section_stack.setCurrentWidget(self.pages[key])
+
+    def set_compact(self, compact: bool, persist: bool = True) -> None:
+        """Passe en mode Mini, ou revient à la taille précédente de la vue complète."""
+        if compact == self._compact:
+            return
+        self._compact = compact
+        self.banner.label.setText(pairing_text(short=compact))
+        if compact:
+            self._full_maximized = self.isMaximized()
+            if self._full_maximized:
+                self._full_size = self.normalGeometry().size()
+                self.showNormal()
+            else:
+                self._full_size = self.size()
+            self.root_stack.setCurrentWidget(self.compact_view)
+            self.setMinimumSize(COMPACT_SIZE.width() - 20, COMPACT_SIZE.height() - 20)
+            self._fit_compact()
+        else:
+            self.root_stack.setCurrentWidget(self.full_view)
+            self.resize(self._full_size.expandedTo(FULL_MINIMUM))
+            self.setMinimumSize(FULL_MINIMUM)
+            if self._full_maximized:
+                self.showMaximized()
+        self.titleBar.maxBtn.setVisible(not compact)
+        self.titleBar.setDoubleClickEnabled(not compact)
+        if persist:
+            try:
+                self.controller.config.compact_mode = compact
+            except OSError as exc:
+                log.warning("Configuration non enregistrée : %s", exc)
+
+    def show_toast(self, message: str, level: str = "info") -> None:
+        self._bars = [(text, bar) for text, bar in self._bars if not bar.isHidden()]
+        if any(text == message for text, _bar in self._bars):
+            return
+        bar = Toast(message, level, self)
+        bar.show()
+        entry = (message, bar)
+        self._bars.append(entry)
+        bar.closedSignal.connect(lambda: entry in self._bars and self._bars.remove(entry))
+
+    def show_help(self, _reason: str = "") -> None:
+        """Aide affichée quand la platine est introuvable."""
+        if self._help is not None:
+            return
+        if self._compact:
+            title, text = _("Turntable not found"), _(HELP_TEXT_SHORT)
+        else:
+            title, text = _("Turntable not found / Pairing required"), _(HELP_TEXT)
+        dialog = AskDialog(title, text.format(key=ltr(PLAY_PAUSE_GLYPH)), _("Try again"), self, close=_("Close"))
+        dialog.yesSignal.connect(self.controller.start_connection)
+        dialog.finished.connect(self._on_help_closed)
+        self._help = dialog
+        dialog.open()
+
+    def _on_help_closed(self, _result: int) -> None:
+        if self._help is not None:
+            self._help.deleteLater()
+            self._help = None
+
+    # ---------------- Clavier ----------------
+
+    def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        # Filtre de toute l'application : la touche est prise avant le bouton qui a le focus.
+        if event.type() in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) and isinstance(obj, QWidget):
+            if obj.window() is self and self._shortcuts_allowed() and self._handle_key(event):
+                return True
+        return super().eventFilter(obj, event)
+
+    def _shortcuts_allowed(self) -> bool:
+        if QApplication.activeModalWidget() is not None or QApplication.activePopupWidget() is not None:
+            return False
+        # Les dialogues de qfluentwidgets sont des enfants de la fenêtre, pas des fenêtres modales.
+        if any(dialog.isVisible() for dialog in self.findChildren(QDialog)):
+            return False
+        focus = QApplication.focusWidget()
+        if isinstance(focus, QComboBox):
+            return not focus.isEditable()
+        return not isinstance(focus, (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox))
+
+    @staticmethod
+    def _digit(event: QKeyEvent) -> int:
+        """Chiffre de la touche, même sans Maj sur un clavier AZERTY (code physique 2 = touche 1)."""
+        if Qt.Key.Key_1 <= event.key() <= Qt.Key.Key_9:
+            return event.key() - Qt.Key.Key_0
+        shift = event.modifiers() & Qt.KeyboardModifier.ShiftModifier
+        code = event.nativeScanCode()
+        return code - 1 if not shift and 2 <= code <= 10 else 0
+
+    def _handle_key(self, event: QKeyEvent) -> bool:
+        """Exécute le raccourci ; vrai si la touche est consommée (appui et relâchement)."""
+        press = event.type() == QEvent.Type.KeyPress
+        first = press and not event.isAutoRepeat()
+        key, mods = event.key(), event.modifiers()
+        ctl = self.controller
+        if mods & (Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier):
+            return False
+
+        if mods & Qt.KeyboardModifier.ControlModifier:
+            digit = self._digit(event)
+            if key == Qt.Key.Key_M:
+                if first:
+                    self.set_compact(not self._compact)
+            elif key == Qt.Key.Key_R:
+                if first:
+                    ctl.refresh()
+            elif 1 <= digit <= len(SECTIONS):
+                if first:
+                    self.set_compact(False)
+                    self.select_section(SECTIONS[digit - 1][0])
+            else:
+                return False
+            return True
+
+        if not ctl.controls_allowed:
+            return False
+        if key in (Qt.Key.Key_Up, Qt.Key.Key_Down) and isinstance(QApplication.focusWidget(), QAbstractSlider):
+            return False  # les flèches règlent le curseur choisi
+        if key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal, Qt.Key.Key_Up):
+            if press:
+                ctl.nudge_volume(+1)
+        elif key in (Qt.Key.Key_Minus, Qt.Key.Key_Down):
+            if press:
+                ctl.nudge_volume(-1)
+        elif key == Qt.Key.Key_M:
+            if first:
+                ctl.toggle_mute()
+        elif key == Qt.Key.Key_Space:
+            if first:
+                ctl.playback(PLAYBACK_PLAY_PAUSE)
+        elif 1 <= (digit := self._digit(event)) <= 4:
+            if first and digit <= len(ctl.state.sources):
+                ctl.set_source(ctl.state.sources[digit - 1])
+        else:
+            return False
+        return True
+
+    # ---------------- Fermeture ----------------
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self.controller.ota.is_active:
+            self.show_toast(_("A firmware update is in progress. Please wait or cancel it."), "warning")
+            event.ignore()
+            return
+        QApplication.instance().removeEventFilter(self)
+        self.hide()  # la fermeture de la liaison peut durer quelques secondes
+        self.controller.shutdown()
+        event.accept()
+        QApplication.instance().quit()
+
+
+# ---------------- Lancement ----------------
+
+
+def follow_system_theme(app: QApplication) -> None:
+    hints = app.styleHints()
+
+    def apply() -> None:
+        setTheme(Theme.DARK if hints.colorScheme() == Qt.ColorScheme.Dark else Theme.LIGHT)
+
+    hints.colorSchemeChanged.connect(apply)
+    apply()
+
+
+class Capture(QObject):
+    """Enregistre une image de chaque section et du mode Mini, en clair puis en sombre, puis quitte."""
+
+    STEP_MS = 450  # laisse finir les animations
+
+    def __init__(self, window: MainWindow, folder: Path) -> None:
+        super().__init__(window)
+        self._window = window
+        self._folder = folder
+        self._folder.mkdir(parents=True, exist_ok=True)
+        window.setMicaEffectEnabled(False)  # sinon le fond des images serait transparent
+        views = [view for section, *_rest in SECTIONS for view in self._views(section)] + ["mini"]
+        self._todo = [(theme, view) for theme in (Theme.LIGHT, Theme.DARK) for view in views]
+        self._prepare()
+
+    @staticmethod
+    def _views(section: str) -> list[str]:
+        if section != "broadcast":
+            return [section]
+        return [f"{section}-{tab}" for tab, _label in BROADCAST_TABS]
+
+    @staticmethod
+    def _back(theme: Theme) -> QColor:
+        return QColor(32, 32, 32) if theme == Theme.DARK else QColor(240, 244, 249)
+
+    def _prepare(self) -> None:
+        if not self._todo:
+            self._window.close()
+            return
+        theme, view = self._todo[0]
+        if isDarkTheme() != (theme == Theme.DARK):
+            setTheme(theme)
+        self._window.setBackgroundColor(self._back(theme))
+        section, _dash, tab = view.partition("-")
+        self._window.set_compact(section == "mini", persist=False)
+        self._window.select_section(section)
+        if tab:
+            self._window.pages[section].show_tab(tab)
+        QTimer.singleShot(self.STEP_MS, self, self._save)
+
+    def _save(self) -> None:
+        theme, view = self._todo.pop(0)
+        prefix = "sombre" if theme == Theme.DARK else "clair"
+        shot = self._window.grab()
+        image = QPixmap(shot.size())  # fond opaque : la fenêtre est translucide sous Windows 11
+        image.setDevicePixelRatio(shot.devicePixelRatio())
+        image.fill(self._back(theme))
+        painter = QPainter(image)
+        painter.drawPixmap(0, 0, shot)
+        painter.end()
+        image.save(str(self._folder / f"{prefix}-{view}.png"))
+        self._prepare()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=_("Control the Philips TAV3000 “The Stevie” turntable"))
+    parser.add_argument("--no-autoconnect", action="store_true", help=_("Do not connect automatically at startup"))
+    parser.add_argument("--smoke-test", action="store_true", help=_("Build the window, then quit"))
+    parser.add_argument("--capture", metavar=_("FOLDER"), help=_("Save a screenshot of each view, then quit"))
+    args = parser.parse_args(argv)
+    testing = args.smoke_test or args.capture is not None
+
+    folder = DATA_DIR
+    setup_logging(folder)
+    if sys.platform == "win32":
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
+    app = QApplication.instance() or QApplication(sys.argv[:1])
+    app.setApplicationName(APP_TITLE)
+    app.setWindowIcon(app_icon())
+    app.setQuitOnLastWindowClosed(False)  # closeEvent quitte lui-même, une fois la liaison coupée
+
+    # Les vues de contrôle ne doivent pas toucher à la configuration de l'utilisateur.
+    scratch = tempfile.TemporaryDirectory(prefix="stevie-") if testing else None
+    config = ConfigStore(Path(scratch.name) / "config.json") if scratch else ConfigStore()
+    i18n.setup(config.language)
+    apply_language(app)
+
+    instance = None
+    if not testing:
+        instance = SingleInstance(folder)
+        if not instance.acquire():
+            return 0
+
+    setThemeColor(ACCENT)
+    follow_system_theme(app)
+    controller = Controller(config)
+    window = MainWindow(controller)
+    window.show()
+    if instance is not None:
+        instance.attach(window)
+    if args.capture is not None:
+        QTimer.singleShot(0, window, lambda: Capture(window, Path(args.capture)))
+    elif args.smoke_test:
+        if sys.stdout is not None:
+            print("SMOKE_TEST_ACTIVATED", flush=True)
+        QTimer.singleShot(300, window, window.close)
+    elif not args.no_autoconnect:
+        QTimer.singleShot(0, controller, controller.start_connection)
+    log.info("Démarrage (langue : %s)", i18n.current_language())
+    try:
+        return app.exec()
+    finally:
+        controller.shutdown()  # sans effet si la fenêtre l'a déjà fait
+        if instance is not None:
+            instance.release()
+        if scratch is not None:
+            scratch.cleanup()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Stevie Control
+GenericName=Turntable Control
+GenericName[fr]=Commande de platine vinyle
+Comment=Unofficial app for the Philips TAV3000 “The Stevie” turntable
+Comment[fr]=Application non officielle pour la platine Philips TAV3000 « The Stevie »
+Exec=philips-stevie
+Icon=io.github.philips_stevie.Control
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=turntable;vinyl;bluetooth;equalizer;TAV3000;
+StartupWMClass=io.github.philips_stevie.Control

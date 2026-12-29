@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.philips_stevie.Control</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <!-- Code sous GPL ; icônes appartenant à leurs propriétaires, voir THIRD-PARTY-NOTICES.md. -->
+  <project_license>GPL-3.0-or-later AND LicenseRef-proprietary</project_license>
+  <name>Stevie Control</name>
+  <developer id="io.github.philips_stevie">
+    <name>Stevie Control contributors</name>
+  </developer>
+  <summary>Unofficial app for the Philips TAV3000 turntable</summary>
+  <summary xml:lang="fr">Application non officielle pour la platine Philips TAV3000</summary>
+  <description>
+    <p>Stevie Control controls the Philips TAV3000 “The Stevie” turntable over Bluetooth Low Energy: source, volume, sound styles, 7-band equalizer, Sonic soundscapes, Auracast, Bluetooth output and virtual remote control.</p>
+    <p>This is an independent project. It is not made, approved or supported by Philips or TP Vision.</p>
+    <p xml:lang="fr">Stevie Control pilote la platine Philips TAV3000 « The Stevie » en Bluetooth Low Energy : source, volume, styles sonores, égaliseur 7 bandes, ambiances Sonic, Auracast, sortie Bluetooth et télécommande virtuelle.</p>
+    <p xml:lang="fr">Ce projet est indépendant. Il n'est ni créé, ni approuvé, ni pris en charge par Philips ou TP Vision.</p>
+  </description>
+  <url type="homepage">https://github.com/ElMajor76/stevie-control</url>
+  <url type="bugtracker">https://github.com/ElMajor76/stevie-control/issues</url>
+  <url type="vcs-browser">https://github.com/ElMajor76/stevie-control</url>
+  <launchable type="desktop-id">io.github.philips_stevie.Control.desktop</launchable>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Audio</category>
+  </categories>
+  <provides>
+    <binary>philips-stevie</binary>
+    <binary>stevie-ctl</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-29"/>
+  </releases>
+</component>

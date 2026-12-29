@@ -1,0 +1,2276 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: philips-stevie\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "A firmware update is in progress. Please wait or cancel it."
+msgstr "يجري الآن تحديث البرنامج الثابت. يُرجى الانتظار أو إلغاء التحديث."
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Control the Philips TAV3000 “The Stevie” turntable"
+msgstr "التحكم في مشغّل الأسطوانات Philips TAV3000 (The Stevie)"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Do not connect automatically at startup"
+msgstr "عدم الاتصال تلقائيًا عند بدء التشغيل"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Build the window, then quit"
+msgstr "إنشاء النافذة ثم الإنهاء"
+
+#: src/philips_stevie/ble_client.py
+msgid "No Bluetooth adapter (org.bluez.Adapter1) found."
+msgstr "لم يُعثر على محوّل Bluetooth (org.bluez.Adapter1)."
+
+#: src/philips_stevie/ble_client.py
+#, python-brace-format
+msgid "Characteristic {characteristic} (service {service}) not found on {device}."
+msgstr "لم يُعثر على الخاصية {characteristic} (الخدمة {service}) على {device}."
+
+#: src/philips_stevie/ble_client.py
+msgid "Bluetooth connection lost while reading the Bluetooth LE services."
+msgstr "انقطع اتصال Bluetooth أثناء قراءة خدمات Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Timed out while reading the Bluetooth LE services."
+msgstr "انتهت المهلة أثناء قراءة خدمات Bluetooth LE."
+
+#: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "تعذّر الاتصال."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Bluetooth connection lost during setup."
+msgstr "انقطع اتصال Bluetooth أثناء الإعداد."
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Not connected to the turntable."
+msgstr "لا يوجد اتصال بمشغّل الأسطوانات."
+
+#: src/philips_stevie/cli.py
+msgid "Bluetooth is busy with another connection. Try again in a few seconds."
+msgstr "‏Bluetooth مشغول باتصال آخر. أعد المحاولة بعد بضع ثوانٍ."
+
+#: src/philips_stevie/cli.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and disconnected from the mobile app, then press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "لم يُعثر على مشغّل أسطوانات Philips عبر Bluetooth. تأكد من أنه قيد التشغيل وغير متصل بتطبيق الهاتف، ثم اضغط على زر التشغيل/الإيقاف المؤقت (▶⏸) في مشغّل الأسطوانات لإقرانه."
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth link lost before the turntable answered."
+msgstr "انقطع اتصال Bluetooth قبل أن يستجيب مشغّل الأسطوانات."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: no command was sent."
+msgstr "تعذّرت قراءة حالة مشغّل الأسطوانات: لم يُرسل أي أمر."
+
+#. TRANSLATORS: {label} is the setting that was changed, for example “Volume”
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable."
+msgstr "{label}: أُرسل الأمر لكن مشغّل الأسطوانات لم يؤكده."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable (requested: {expected}, reported: {seen})."
+msgstr "{label}: أُرسل الأمر لكن مشغّل الأسطوانات لم يؤكده (المطلوب: {expected}، المُبلَّغ عنه: {seen})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Pairing required: press the Play/Pause button (▶⏸) on the turntable, then try again."
+msgstr "الاقتران مطلوب: اضغط على زر التشغيل/الإيقاف المؤقت (▶⏸) في مشغّل الأسطوانات، ثم أعد المحاولة."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume"
+msgstr "مستوى الصوت"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "off"
+msgstr "معطّل"
+
+#. TRANSLATORS: state of the mute setting
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "on"
+msgstr "مفعّل"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py src/philips_stevie/win/widgets.py
+msgid "Mute"
+msgstr "كتم الصوت"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: the turntable refused the change (code {code})."
+msgstr "المصدر: رفض مشغّل الأسطوانات التغيير (الرمز {code})."
+
+#: src/philips_stevie/cli_core.py
+msgid "Source"
+msgstr "المصدر"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sound style"
+msgstr "نمط الصوت"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 1 to 4)"
+msgstr "المعادل (النطاقات من 1 إلى 4)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 5 to 7)"
+msgstr "المعادل (النطاقات من 5 إلى 7)"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "off"
+msgstr "معطّل"
+
+#. TRANSLATORS: state of the Sonic mode (soundscapes)
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "on"
+msgstr "مفعّل"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode"
+msgstr "وضع Sonic"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic timer"
+msgstr "مؤقت Sonic"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Sonic volume"
+msgstr "مستوى صوت Sonic"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button {key}"
+msgstr "الزر {key}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{error} Already applied: {settings}."
+msgstr "{error} طُبِّق بالفعل: {settings}."
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: it did not answer in time."
+msgstr "تعذّرت قراءة حالة مشغّل الأسطوانات: لم يستجب في الوقت المحدد."
+
+#. TRANSLATORS: value that the turntable did not report
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "unknown"
+msgstr "غير معروف"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value} dB"
+msgstr "‎{value} dB"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum}"
+msgstr "{volume}/{maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum} [MUTED]"
+msgstr "{volume}/{maximum} [الصوت مكتوم]"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/app.py
+msgid "Turntable"
+msgstr "مشغّل الأسطوانات"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Bass"
+msgstr "الجهير"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Treble"
+msgstr "الطبقة العالية"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer"
+msgstr "المعادل الصوتي"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "Off"
+msgstr "معطّل"
+
+#. TRANSLATORS: state of the Bluetooth output (BT Out)
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "On"
+msgstr "مفعّل"
+
+#. TRANSLATORS: state of the Auracast broadcast sent by the turntable
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Broadcasting"
+msgstr "البث جارٍ"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Stopped"
+msgstr "متوقف"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid volume: {value} (expected: 0..{maximum}, +N or -N)."
+msgstr "مستوى صوت غير صالح: ‎{value} (المتوقع: من 0 إلى {maximum}، أو ‎+N أو ‎-N)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level}"
+msgstr "مستوى الصوت: {level}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The current volume could not be read: no command was sent."
+msgstr "تعذّرت قراءة مستوى الصوت الحالي: لم يُرسل أي أمر."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level} / {maximum}"
+msgstr "مستوى الصوت: {level}/{maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid value for {command} (choices: {choices})."
+msgstr "قيمة غير صالحة للأمر {command} (الخيارات: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "The mute state could not be read: no command was sent."
+msgstr "تعذّرت قراءة حالة كتم الصوت: لم يُرسل أي أمر."
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: off"
+msgstr "كتم الصوت: معطّل"
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: on"
+msgstr "كتم الصوت: مفعّل"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown source: {name} (choices: {choices})."
+msgstr "مصدر غير معروف: {name} (الخيارات: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: {name}"
+msgstr "المصدر: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown sound style: {name} (choices: {choices})."
+msgstr "نمط صوت غير معروف: {name} (الخيارات: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sound style: {name}"
+msgstr "نمط الصوت: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Bass {bass} dB, treble {treble} dB"
+msgstr "الجهير ‎{bass} dB، الطبقة العالية ‎{treble} dB"
+
+#: src/philips_stevie/cli_core.py
+msgid "Give the name of the preset to apply."
+msgstr "حدّد اسم الإعداد المسبق المطلوب تطبيقه."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Preset not found: {name}"
+msgstr "لم يُعثر على الإعداد المسبق: {name}"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Preset applied: {name}"
+msgstr "طُبِّق الإعداد المسبق: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown preset action: {action}"
+msgstr "إجراء غير معروف للإعدادات المسبقة: {action}"
+
+#: src/philips_stevie/cli_core.py
+msgid "--timer and --vol cannot be used with “sonic off”."
+msgstr "لا يمكن استخدام ‎--timer و‎--vol مع «sonic off»."
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode: off"
+msgstr "وضع Sonic: معطّل"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown Sonic mode: {name} (choices: {choices})."
+msgstr "وضع Sonic غير معروف: {name} (الخيارات: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid timer for {mode}: {value} (choices: {choices})."
+msgstr "مؤقت غير صالح للوضع {mode}: {value} (الخيارات: {choices})."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid Sonic volume: {value} (expected: 0..100)."
+msgstr "مستوى صوت Sonic غير صالح: ‎{value} (المتوقع: من 0 إلى 100)."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sonic mode: {mode} on"
+msgstr "وضع Sonic: تم تفعيل {mode}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown button: {name} (choices: {choices})."
+msgstr "زر غير معروف: {name} (الخيارات: {choices})."
+
+#: src/philips_stevie/cli_core.py
+msgid "POWER button: the turntable closed the connection before acknowledging. It has probably gone into standby, but this is not confirmed."
+msgstr "الزر POWER: أنهى مشغّل الأسطوانات الاتصال قبل تأكيد الاستلام. من المحتمل أنه دخل وضع الاستعداد، لكن ذلك غير مؤكد."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button sent: {key}"
+msgstr "أُرسل الزر: {key}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The firmware version of the turntable could not be read."
+msgstr "تعذّرت قراءة إصدار البرنامج الثابت لمشغّل الأسطوانات."
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Checking the official Philips server for {model} ({address}), current version: {version}…"
+msgstr "جارٍ البحث عن تحديثات على خادم Philips الرسمي للطراز {model} ({address})، الإصدار الحالي: {version}…"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Update available: {version}"
+msgstr "يتوفر تحديث: {version}"
+
+#: src/philips_stevie/cli_core.py
+msgid "What’s new:"
+msgstr "الجديد:"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Up to date: {message}"
+msgstr "البرنامج محدَّث: {message}"
+
+#: src/philips_stevie/cli_core.py
+msgid "Arguments"
+msgstr "الوسيطات"
+
+#: src/philips_stevie/cli_core.py
+msgid "Options"
+msgstr "الخيارات"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show this help and exit"
+msgstr "عرض هذه المساعدة والإنهاء"
+
+#: src/philips_stevie/cli_core.py
+msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
+msgstr "التحكم في مشغّل الأسطوانات Philips TAV3000 (The Stevie) من سطر الأوامر"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
+msgstr "تطبيق غير رسمي لمشغّل الأسطوانات Philips TAV3000 (The Stevie)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the version and exit"
+msgstr "عرض الإصدار والإنهاء"
+
+#: src/philips_stevie/cli_core.py
+msgid "Commands"
+msgstr "الأوامر"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the current state of the turntable"
+msgstr "عرض الحالة الراهنة لمشغّل الأسطوانات"
+
+#: src/philips_stevie/cli_core.py
+msgid "Output in JSON format"
+msgstr "الإخراج بتنسيق JSON"
+
+#: src/philips_stevie/cli_core.py
+msgid "Set the volume (0..32, +N or -N)"
+msgstr "ضبط مستوى الصوت (من 0 إلى 32، أو ‎+N أو ‎-N)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Absolute or relative level (e.g. 12, +2, -1)"
+msgstr "مستوى مطلق أو نسبي (مثل: 12، ‎+2، ‎-1)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn mute on or off, or toggle it"
+msgstr "تفعيل كتم الصوت أو تعطيله أو تبديل حالته"
+
+#: src/philips_stevie/cli_core.py
+msgid "Change the audio source"
+msgstr "تغيير مصدر الصوت"
+
+#: src/philips_stevie/cli_core.py
+msgid "Choose a built-in sound style"
+msgstr "اختيار نمط صوت مدمج"
+
+#: src/philips_stevie/cli_core.py
+msgid "List or apply an EQ preset saved on this computer"
+msgstr "عرض الإعدادات المسبقة للمعادل المحفوظة على هذا الكمبيوتر أو تطبيق أحدها"
+
+#: src/philips_stevie/cli_core.py
+msgid "Name of the preset to apply"
+msgstr "اسم الإعداد المسبق المطلوب تطبيقه"
+
+#: src/philips_stevie/cli_core.py
+msgid "Control the built-in Sonic mode"
+msgstr "التحكم في وضع Sonic المدمج"
+
+#: src/philips_stevie/cli_core.py
+msgid "Timer code (1/2/4 or 16/64/256)"
+msgstr "رمز المؤقت (1/2/4 أو 16/64/256)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic volume (0..100)"
+msgstr "مستوى صوت Sonic (من 0 إلى 100)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Send a button of the virtual remote control"
+msgstr "إرسال أحد أزرار جهاز التحكم الافتراضي"
+
+#: src/philips_stevie/cli_core.py
+msgid "Check for updates on the official Philips server (read only)"
+msgstr "البحث عن تحديثات على خادم Philips الرسمي (للقراءة فقط)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth address (otherwise the connected or saved turntable)"
+msgstr "عنوان Bluetooth (وإلا فمشغّل الأسطوانات المتصل أو المحفوظ)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Current version (e.g. 0.0.55)"
+msgstr "الإصدار الحالي (مثل: 0.0.55)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Model name sent to the server (default: TAV3000)"
+msgstr "اسم الطراز المُرسل إلى الخادم (الافتراضي: TAV3000)"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "Interrupted."
+msgstr "تمت المقاطعة."
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "خطأ: {error}"
+
+#. TRANSLATORS: equalizer preset with no correction
+#: src/philips_stevie/config.py
+msgid "Flat (0 dB)"
+msgstr "مسطّح (‎0 dB)"
+
+#. TRANSLATORS: equalizer preset for listening to vinyl records
+#: src/philips_stevie/config.py
+msgid "Vinyl"
+msgstr "أسطوانات الفينيل"
+
+#: src/philips_stevie/config.py
+msgid "Night listening"
+msgstr "استماع ليلي"
+
+#: src/philips_stevie/config.py
+msgid "Rock"
+msgstr "روك"
+
+#: src/philips_stevie/config.py
+msgid "Jazz / Acoustic"
+msgstr "جاز / أكوستيك"
+
+#: src/philips_stevie/config.py
+msgid "The preset name cannot be empty."
+msgstr "لا يمكن أن يكون اسم الإعداد المسبق فارغًا."
+
+#: src/philips_stevie/fota.py
+msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+msgstr "لم يسبق قط اختبار تثبيت البرنامج الثابت بهذا التطبيق على مشغّل أسطوانات حقيقي. قد يؤدي فشل التحديث إلى جعل الجهاز غير صالح للاستخدام نهائيًا. تطبيق Philips الرسمي هو الخيار الأكثر أمانًا."
+
+#: src/philips_stevie/fota.py
+msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
+msgstr "يؤدي البحث عن تحديثات إلى الاتصال بخادم تابع لشركة Philips وإرسال عنوان Bluetooth الخاص بمشغّل الأسطوانات لديك إليه. هذا التطبيق ليس من إنتاج Philips ولم توافق عليه."
+
+#: src/philips_stevie/fota.py
+msgid "I understand that my turntable could be permanently damaged and I accept this risk."
+msgstr "أدرك أن مشغّل الأسطوانات الخاص بي قد يتعرض لتلف دائم وأقبل هذه المخاطرة."
+
+#: src/philips_stevie/fota.py
+msgid "Firmware updates are turned off in this app."
+msgstr "تحديثات البرنامج الثابت معطّلة في هذا التطبيق."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "المجموع الاختباري MD5 غير صالح (المتوقع: {expected}، المستلم: {received})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "حجم البرنامج الثابت غير صالح ({size} بايت؛ المتوقع بين {minimum} و{maximum})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "This firmware is made for another model ({model}), not for the TAV3000."
+msgstr "هذا البرنامج الثابت مخصص لطراز آخر ({model})، وليس للطراز TAV3000."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The size stated in the file header ({stated}) differs from the actual size ({actual})."
+msgstr "الحجم المذكور في ترويسة الملف ({stated}) يختلف عن الحجم الفعلي ({actual})."
+
+#: src/philips_stevie/fota.py
+msgid "The CRC32 checksum in the file header is wrong."
+msgstr "المجموع الاختباري CRC32 في ترويسة الملف غير صحيح."
+
+#: src/philips_stevie/fota.py
+msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
+msgstr "لا يذكر الملف الطراز TAV3000 («The Stevie-LE»)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file is not valid."
+msgstr "ملف البرنامج الثابت غير صالح."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "HTTP error {code} from the firmware server: {error}"
+msgstr "خطأ HTTP {code} من خادم البرنامج الثابت: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Registration with the firmware server failed (code {code}): {error}"
+msgstr "فشل التسجيل لدى خادم البرنامج الثابت (الرمز {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Sign-in to the firmware server failed (code {code}): {error}"
+msgstr "فشل تسجيل الدخول إلى خادم البرنامج الثابت (الرمز {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The firmware is already up to date."
+msgstr "البرنامج الثابت محدَّث بالفعل."
+
+#: src/philips_stevie/fota.py
+msgid "An update is available."
+msgstr "يتوفر تحديث."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "فشل التحقق من البرنامج الثابت (الرمز {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the firmware address does not use HTTPS."
+msgstr "رُفض التنزيل: عنوان البرنامج الثابت لا يستخدم HTTPS."
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the file is too large to be a firmware."
+msgstr "رُفض التنزيل: الملف أكبر من أن يكون برنامجًا ثابتًا."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Incomplete download ({received} of {total} bytes)."
+msgstr "التنزيل غير مكتمل ({received} من {total} بايت)."
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file has changed since it was confirmed."
+msgstr "تغيّر ملف البرنامج الثابت منذ تأكيده."
+
+#: src/philips_stevie/fota.py
+msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
+msgstr "إصدار البرنامج الثابت غير معروف: يجب أن يتضمنه اسم الملف (مثل «_V55_» أو «0.0.55»)."
+
+#: src/philips_stevie/fota.py
+msgid "The previous update is still being verified."
+msgstr "لا يزال التحقق من التحديث السابق جاريًا."
+
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/controller.py src/philips_stevie/win/pages/device.py
+msgid "A firmware update is already in progress."
+msgstr "يجري بالفعل تحديث البرنامج الثابت."
+
+#: src/philips_stevie/fota.py
+msgid "The previous transfer is finishing. Try again in a few seconds."
+msgstr "يوشك النقل السابق على الانتهاء. أعد المحاولة بعد بضع ثوانٍ."
+
+#: src/philips_stevie/fota.py src/philips_stevie/win/pages/device.py
+msgid "Preparing the transfer…"
+msgstr "جارٍ التحضير للنقل…"
+
+#: src/philips_stevie/fota.py
+msgid "Update canceled."
+msgstr "أُلغي التحديث."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Internal error during the update: {error}"
+msgstr "خطأ داخلي أثناء التحديث: {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable did not report its version in time."
+msgstr "لم يُبلغ مشغّل الأسطوانات عن إصداره في الوقت المحدد."
+
+#: src/philips_stevie/fota.py
+msgid "Timed out: the whole firmware was sent, but the turntable neither confirmed nor restarted. Wait a few minutes before turning it off, then check its version."
+msgstr "انتهت المهلة: أُرسل البرنامج الثابت بالكامل، لكن مشغّل الأسطوانات لم يؤكد ذلك ولم يُعد التشغيل. انتظر بضع دقائق قبل إيقاف تشغيله، ثم تحقق من إصداره."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Timed out: the turntable no longer responds (step {step})."
+msgstr "انتهت المهلة: لم يعد مشغّل الأسطوانات يستجيب (الخطوة {step})."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Bluetooth LE write error: {error}"
+msgstr "خطأ في الكتابة عبر Bluetooth LE: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The transfer details could not be saved: {error}"
+msgstr "تعذّر حفظ تفاصيل النقل: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transfer refused: the turntable asks to start at byte {requested} instead of {expected}."
+msgstr "رُفض النقل: يطلب مشغّل الأسطوانات البدء من البايت {requested} بدلًا من {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable stopped the transfer before the end ({sent} of {total} bytes)."
+msgstr "أوقف مشغّل الأسطوانات النقل قبل اكتماله ({sent} من {total} بايت)."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable is checking the firmware and restarting…"
+msgstr "يتحقق مشغّل الأسطوانات من البرنامج الثابت ويعيد التشغيل…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Inconsistent request from the turntable (bytes {start} to {end} of {total}): transfer stopped."
+msgstr "طلب غير متسق من مشغّل الأسطوانات (البايتات من {start} إلى {end} من أصل {total}): أُوقف النقل."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable keeps asking for the same data: transfer stopped."
+msgstr "يكرر مشغّل الأسطوانات طلب البيانات نفسها: أُوقف النقل."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transferring… {percent}% ({done} / {total} KiB)"
+msgstr "جارٍ النقل… {percent}% ({done}/{total} KiB)"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an invalid packet size ({size})."
+msgstr "أبلغ مشغّل الأسطوانات عن حجم حزمة غير صالح ({size})."
+
+#: src/philips_stevie/fota.py
+msgid "Checking whether a transfer can be resumed…"
+msgstr "جارٍ التحقق من إمكانية استئناف نقل سابق…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an update error (code {code})."
+msgstr "أبلغ مشغّل الأسطوانات عن خطأ في التحديث (الرمز {code})."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable reported the end of the update before receiving the whole firmware."
+msgstr "أبلغ مشغّل الأسطوانات عن انتهاء التحديث قبل استلام البرنامج الثابت كاملًا."
+
+#: src/philips_stevie/fota.py
+msgid "Transfer finished, to be verified: waiting for the turntable to restart…"
+msgstr "انتهى النقل ويلزم التحقق منه: في انتظار إعادة تشغيل مشغّل الأسطوانات…"
+
+#: src/philips_stevie/fota.py
+msgid "No reconnection is planned."
+msgstr "لا يُخطَّط لإعادة الاتصال."
+
+#: src/philips_stevie/fota.py
+msgid "The update could not be verified."
+msgstr "تعذّر التحقق من التحديث."
+
+#: src/philips_stevie/fota.py
+msgid "The turntable confirmed that it received the update."
+msgstr "أكّد مشغّل الأسطوانات استلام التحديث."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Reconnect the turntable and check that its version is {version}."
+msgstr "أعد الاتصال بمشغّل الأسطوانات وتأكد من أن إصداره هو {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Another turntable answered."
+msgstr "استجاب مشغّل أسطوانات آخر."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The update failed: the turntable reports version {installed} instead of {expected}."
+msgstr "فشل التحديث: يُبلغ مشغّل الأسطوانات عن الإصدار {installed} بدلًا من {expected}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable has not restarted and still reports version {version}."
+msgstr "لم يُعد مشغّل الأسطوانات التشغيل ولا يزال يُبلغ عن الإصدار {version}."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Update successful: version {version} installed."
+msgstr "نجح التحديث: ثُبِّت الإصدار {version}."
+
+#: src/philips_stevie/fota.py
+msgid "This version was already installed before the update."
+msgstr "كان هذا الإصدار مثبّتًا بالفعل قبل التحديث."
+
+#: src/philips_stevie/fota.py
+msgid "The version installed before the update is unknown."
+msgstr "الإصدار الذي كان مثبّتًا قبل التحديث غير معروف."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable confirmed the update and is running version {version}."
+msgstr "أكّد مشغّل الأسطوانات التحديث ويعمل بالإصدار {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Comparing versions cannot prove that the update succeeded."
+msgstr "لا يمكن لمقارنة الإصدارات أن تثبت نجاح التحديث."
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reports version {version}."
+msgstr "يُبلغ مشغّل الأسطوانات عن الإصدار {version}."
+
+#: src/philips_stevie/fota.py
+msgid "Bluetooth connection lost during the update."
+msgstr "انقطع اتصال Bluetooth أثناء التحديث."
+
+#. TRANSLATORS: name of the turntable (record player) input
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Phono (Vinyl)"
+msgstr "‏Phono (فينيل)"
+
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Audio In (3.5 mm)"
+msgstr "دخل الصوت (3.5 مم)"
+
+#: src/philips_stevie/protocol.py
+msgid "USB audio"
+msgstr "صوت USB"
+
+#. TRANSLATORS: optical digital audio input
+#: src/philips_stevie/protocol.py
+msgid "Optical"
+msgstr "بصري"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Balanced"
+msgstr "متوازن"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Warm"
+msgstr "دافئ"
+
+#. TRANSLATORS: built-in sound style (tone of the music, more treble), not screen brightness
+#: src/philips_stevie/protocol.py
+msgid "Bright"
+msgstr "ساطع"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Powerful"
+msgstr "قوي"
+
+#. TRANSLATORS: built-in sound style (clear, distinct sound), not the action of erasing
+#: src/philips_stevie/protocol.py
+msgid "Clear"
+msgstr "واضح"
+
+#. TRANSLATORS: sound style set by the user
+#: src/philips_stevie/protocol.py
+msgid "Custom"
+msgstr "مخصص"
+
+#: src/philips_stevie/protocol.py
+msgid "150 Hz"
+msgstr "150 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "300 Hz"
+msgstr "300 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "600 Hz"
+msgstr "600 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "1.2 kHz"
+msgstr "1.2 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "2.5 kHz"
+msgstr "2.5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "5 kHz"
+msgstr "5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "10 kHz"
+msgstr "10 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "Alpha waves"
+msgstr "موجات ألفا"
+
+#: src/philips_stevie/protocol.py
+msgid "Relaxation"
+msgstr "استرخاء"
+
+#: src/philips_stevie/protocol.py
+msgid "Beta waves"
+msgstr "موجات بيتا"
+
+#. TRANSLATORS: soundscape that helps you concentrate
+#: src/philips_stevie/protocol.py
+msgid "Focus"
+msgstr "تركيز"
+
+#: src/philips_stevie/protocol.py
+msgid "Pink noise"
+msgstr "ضوضاء وردية"
+
+#. TRANSLATORS: soundscape that covers surrounding noise
+#: src/philips_stevie/protocol.py
+msgid "Sound masking"
+msgstr "حجب الضوضاء"
+
+#: src/philips_stevie/protocol.py
+msgid "5 min"
+msgstr "5 دقائق"
+
+#: src/philips_stevie/protocol.py
+msgid "10 min"
+msgstr "10 دقائق"
+
+#: src/philips_stevie/protocol.py
+msgid "15 min"
+msgstr "15 دقيقة"
+
+#: src/philips_stevie/protocol.py
+msgid "30 min"
+msgstr "30 دقيقة"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h"
+msgstr "ساعة واحدة"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h 30 min"
+msgstr "ساعة ونصف"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Low"
+msgstr "منخفض"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Medium"
+msgstr "متوسط"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "High"
+msgstr "مرتفع"
+
+#. TRANSLATORS: default name of a nearby Auracast broadcast
+#: src/philips_stevie/protocol.py
+#, python-brace-format
+msgid "Broadcast {number}"
+msgstr "البث {number}"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ reception (RX)"
+msgstr "استقبال ‎Auracast™‎ (RX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play a nearby Auracast™ broadcast on the turntable."
+msgstr "شغّل بث ‎Auracast™‎ قريبًا على مشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Current broadcast"
+msgstr "البث الحالي"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/events.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcast selected"
+msgstr "لم يُحدَّد أي بث"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Refresh"
+msgstr "تحديث"
+
+#. TRANSLATORS: narrow button, searches for nearby broadcasts or devices
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scan"
+msgstr "بحث"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found"
+msgstr "لم يُعثر على أي بث ‎Auracast™‎"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ transmission (TX)"
+msgstr "إرسال ‎Auracast™‎ (TX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast the sound to several Auracast™ speakers or headphones."
+msgstr "بث الصوت إلى عدة مكبرات صوت أو سماعات رأس تدعم ‎Auracast™‎."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Auracast™ broadcast"
+msgstr "تفعيل بث ‎Auracast™‎"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public"
+msgstr "عام"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Private"
+msgstr "خاص"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast privacy"
+msgstr "خصوصية البث"
+
+#: src/philips_stevie/ui/broadcast.py
+msgid "Password (4–16 characters)"
+msgstr "كلمة المرور (من 4 إلى 16 حرفًا)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Save"
+msgstr "حفظ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth output (BT Out)"
+msgstr "خرج Bluetooth (BT Out)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play your records on Bluetooth headphones or a Bluetooth speaker (not needed with RCA)."
+msgstr "استمع إلى أسطواناتك عبر سماعة رأس أو مكبر صوت Bluetooth (غير مطلوب مع RCA)."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Bluetooth output"
+msgstr "تفعيل خرج Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Paired devices"
+msgstr "الأجهزة المقترنة"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No paired devices"
+msgstr "لا توجد أجهزة مقترنة"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth Out discovery"
+msgstr "اكتشاف أجهزة Bluetooth Out"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search for nearby speakers / headphones"
+msgstr "البحث عن مكبرات صوت / سماعات رأس قريبة"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No devices found"
+msgstr "لم يُعثر على أجهزة"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "LE Audio compatibility"
+msgstr "توافق LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Next-generation Bluetooth option, available when the Bluetooth source is selected and the Auracast™ broadcast (TX) is off."
+msgstr "خيار Bluetooth من الجيل التالي، متاح عند تحديد مصدر Bluetooth وإيقاف بث ‎Auracast™‎ (TX)."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on LE Audio"
+msgstr "تفعيل LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth source only"
+msgstr "لمصدر Bluetooth فقط"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{address}  •  Connected"
+msgstr "‎{address}  •  متصل"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Disconnect"
+msgstr "قطع الاتصال"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connect"
+msgstr "اتصال"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Forget this device"
+msgstr "نسيان هذا الجهاز"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected  •  Active"
+msgstr "محمي بكلمة مرور  •  نشط"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast  •  Active"
+msgstr "بث عام  •  نشط"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected"
+msgstr "محمي بكلمة مرور"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast"
+msgstr "بث عام"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected"
+msgstr "متصل"
+
+#. TRANSLATORS: button, joins (starts receiving) an Auracast broadcast
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Join"
+msgstr "انضمام"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ scan started…"
+msgstr "بدأ البحث عن ‎Auracast™‎…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Incorrect password for “{name}”. Please try again:"
+msgstr "كلمة المرور غير صحيحة للبث «{name}». أعد المحاولة:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "The broadcast “{name}” is protected. Enter the password:"
+msgstr "البث «{name}» محمي. أدخل كلمة المرور:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password"
+msgstr "كلمة مرور ‎Auracast™‎"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password"
+msgstr "كلمة مرور البث"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/widgets.py
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Searching for Bluetooth Out devices…"
+msgstr "جارٍ البحث عن أجهزة Bluetooth Out…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth output (BT Out) is on. The Auracast™ broadcast will turn it off."
+msgstr "خرج Bluetooth (BT Out) مفعّل. سيؤدي بث ‎Auracast™‎ إلى تعطيله."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The current source is Auracast™ (reception). Switch to Phono, Bluetooth or Audio In to broadcast."
+msgstr "المصدر الحالي هو ‎Auracast™‎ (استقبال). بدّل إلى Phono أو Bluetooth أو دخل الصوت لتتمكن من البث."
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast mode conflict"
+msgstr "تعارض في وضع البث"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Continue"
+msgstr "متابعة"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The password must be 4 to 16 characters long."
+msgstr "يجب أن تتكون كلمة المرور من 4 إلى 16 حرفًا."
+
+#. TRANSLATORS: title of the section with source, volume and playback
+#: src/philips_stevie/ui/common.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py
+msgid "Listen"
+msgstr "الاستماع"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Sound & EQ"
+msgstr "الصوت والمعادل"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Broadcast"
+msgstr "البث"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Remote"
+msgstr "جهاز التحكم"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value}%"
+msgstr "{value}%"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Disconnecting…"
+msgstr "جارٍ قطع الاتصال…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Disconnected from the turntable."
+msgstr "تم قطع الاتصال بمشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Connecting…"
+msgstr "جارٍ الاتصال…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Turntable not found / Pairing required"
+msgstr "لم يُعثر على مشغّل الأسطوانات / الاقتران مطلوب"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr "1. تأكد من أن مشغّل الأسطوانات قيد التشغيل (يدخل وضع الاستعداد بعد 15 دقيقة) وغير متصل بتطبيق الهاتف.\n2. لإقران مشغّل الأسطوانات بهذا التطبيق، اضغط على زر التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+msgid "Close"
+msgstr "إغلاق"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Try again"
+msgstr "إعادة المحاولة"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Cannot connect"
+msgstr "تعذّر الاتصال"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Searching…"
+msgstr "جارٍ البحث…"
+
+#: src/philips_stevie/ui/connection.py
+#, python-brace-format
+msgid "Bluetooth error: {error}"
+msgstr "خطأ في Bluetooth: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connection failed: {error}"
+msgstr "فشل الاتصال: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connected to {name}"
+msgstr "متصل بـ {name}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Bluetooth connection lost."
+msgstr "انقطع اتصال Bluetooth."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Not connected"
+msgstr "غير متصل"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Could not send the command over Bluetooth: {error}"
+msgstr "تعذّر إرسال الأمر عبر Bluetooth: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Turntable information"
+msgstr "معلومات مشغّل الأسطوانات"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Model"
+msgstr "الطراز"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Bluetooth address"
+msgstr "عنوان Bluetooth"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Detailed versions"
+msgstr "الإصدارات بالتفصيل"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware version"
+msgstr "إصدار البرنامج الثابت"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Pairing"
+msgstr "الاقتران"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Press Play/Pause ({key}) on the turntable."
+msgstr "اضغط على التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "التطبيق"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
+msgstr "هذا مشروع مستقل. لم تُنتجه شركة Philips أو TP Vision ولم توافق عليه ولا تقدّم الدعم له."
+
+#: src/philips_stevie/ui/device.py
+msgid "About"
+msgstr "حول"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "اللغة"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "يسري بعد إعادة التشغيل"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "تلقائي (النظام)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "تعذّر حفظ اللغة."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "ستُستخدم اللغة الجديدة عند بدء تشغيل التطبيق في المرة القادمة."
+
+#: src/philips_stevie/ui/device.py
+msgid "Firmware updates"
+msgstr "تحديثات البرنامج الثابت"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips server"
+msgstr "خادم Philips الرسمي"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Click “Check” to look for updates."
+msgstr "انقر على «تحقق» للبحث عن تحديثات."
+
+#. TRANSLATORS: narrow button, checks for a firmware update
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check"
+msgstr "تحقق"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "What’s new"
+msgstr "الجديد"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download and install"
+msgstr "تنزيل وتثبيت"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Local firmware file"
+msgstr "ملف برنامج ثابت محلي"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official .bin or .ufw file for TAV3000 (size, CRC32 and model are checked)."
+msgstr "ملف رسمي بتنسيق ‎.bin‎ أو ‎.ufw‎ للطراز TAV3000 (يجري التحقق من الحجم وCRC32 والطراز)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose…"
+msgstr "اختيار…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Cancel update"
+msgstr "إلغاء التحديث"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable first to read its firmware version."
+msgstr "اتصل بمشغّل الأسطوانات أولًا لقراءة إصدار برنامجه الثابت."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check for updates?"
+msgstr "هل تريد البحث عن تحديثات؟"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Contacting the official Philips server…"
+msgstr "جارٍ الاتصال بخادم Philips الرسمي…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Update available: {latest} (current: {current})"
+msgstr "يتوفر تحديث: {latest} (الحالي: {current})"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips update."
+msgstr "تحديث رسمي من Philips."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Up to date ({version}): {message}"
+msgstr "البرنامج محدَّث ({version}): {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Downloading the official firmware…"
+msgstr "جارٍ تنزيل البرنامج الثابت الرسمي…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download finished. An update is already in progress; start the installation again afterwards."
+msgstr "انتهى التنزيل. يوجد تحديث جارٍ بالفعل؛ ابدأ التثبيت من جديد بعد انتهائه."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "فشل التنزيل: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable before starting an update."
+msgstr "اتصل بمشغّل الأسطوانات قبل بدء التحديث."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose a Philips firmware file (.bin / .ufw)"
+msgstr "اختيار ملف برنامج ثابت من Philips (‎.bin‎ / ‎.ufw‎)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Turntable disconnected."
+msgstr "انقطع الاتصال بمشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "The file could not be read: {error}"
+msgstr "تعذّرت قراءة الملف: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Unknown firmware version. Keep the original name of the official file, which contains it (for example “_V55_”)."
+msgstr "إصدار البرنامج الثابت غير معروف. احتفظ بالاسم الأصلي للملف الرسمي لأنه يتضمن الإصدار (مثل «_V55_»)."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (verified with the Philips server)"
+msgstr "‏MD5: {md5} (تم التحقق منه مع خادم Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (not verified by the Philips server)"
+msgstr "‏MD5: {md5} (لم يتحقق منه خادم Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "File: {name}"
+msgstr "الملف: {name}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Size: {size} byte"
+msgid_plural "Size: {size} bytes"
+msgstr[0] "الحجم: {size} بايت"
+msgstr[1] "الحجم: {size} بايت"
+msgstr[2] "الحجم: {size} بايت"
+msgstr[3] "الحجم: {size} بايت"
+msgstr[4] "الحجم: {size} بايت"
+msgstr[5] "الحجم: {size} بايت"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Target version: {version}"
+msgstr "الإصدار المستهدف: {version}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Warning: {message}"
+msgstr "تحذير: {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
+msgstr "هذا الإصدار مثبّت بالفعل، لذا لا يمكن لمقارنة الإصدارات أن تثبت نجاح التحديث."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+msgstr "لا توقف تشغيل مشغّل الأسطوانات أو Bluetooth إطلاقًا حتى يكتمل النقل."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install this firmware update?"
+msgstr "هل تريد تثبيت تحديث البرنامج الثابت هذا؟"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install now"
+msgstr "التثبيت الآن"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware rejected"
+msgstr "رُفض البرنامج الثابت"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "{reason}\n\nNothing was sent to the turntable."
+msgstr "{reason}\n\nلم يُرسل أي شيء إلى مشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "The update could not be started: {error}"
+msgstr "تعذّر بدء التحديث: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Restarting…"
+msgstr "جارٍ إعادة التشغيل…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Could not reconnect to the turntable."
+msgstr "تعذّرت إعادة الاتصال بمشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Checking the result: reconnecting to the turntable (attempt {attempt} of {total})…"
+msgstr "جارٍ التحقق من النتيجة: إعادة الاتصال بمشغّل الأسطوانات (المحاولة {attempt} من {total})…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The turntable now accepts this computer."
+msgstr "أصبح مشغّل الأسطوانات يقبل هذا الكمبيوتر."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/sonic.py
+#, python-brace-format
+msgid "Playing: {name}"
+msgstr "قيد التشغيل: {name}"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Stopped"
+msgstr "متوقف"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search in progress…"
+msgstr "البحث جارٍ…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scanning for Auracast™…"
+msgstr "جارٍ البحث عن ‎Auracast™‎…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ broadcasts found."
+msgstr "عُثر على عمليات بث ‎Auracast™‎."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found."
+msgstr "لم يُعثر على أي بث ‎Auracast™‎."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcasts found"
+msgstr "لم يُعثر على أي بث"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "The Auracast™ scan failed."
+msgstr "فشل البحث عن ‎Auracast™‎."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected to the Auracast™ broadcast."
+msgstr "تم الاتصال ببث ‎Auracast™‎."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "This Auracast™ broadcast could not be joined."
+msgstr "تعذّر الانضمام إلى بث ‎Auracast™‎ هذا."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password saved."
+msgstr "حُفظت كلمة مرور ‎Auracast™‎."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The source cannot be changed right now."
+msgstr "لا يمكن تغيير المصدر الآن."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/widgets.py
+msgid "Mute (M)"
+msgstr "كتم الصوت (M)"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Unmute (M)"
+msgstr "إلغاء كتم الصوت (M)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Audio source"
+msgstr "مصدر الصوت"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down (↓)"
+msgstr "خفض مستوى الصوت (↓)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up (↑)"
+msgstr "رفع مستوى الصوت (↑)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Previous"
+msgstr "السابق"
+
+#. TRANSLATORS: "Space" is the space bar
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Play / Pause (Space)"
+msgstr "تشغيل / إيقاف مؤقت (مفتاح المسافة)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Next"
+msgstr "التالي"
+
+#. TRANSLATORS: keyboard shortcuts; "Space" is the space bar, M is the M key
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Space: play/pause  •  M: mute  •  ↑/↓: volume  •  1–4: source"
+msgstr "مفتاح المسافة: تشغيل/إيقاف مؤقت  •  M: كتم الصوت  •  ↑/↓: مستوى الصوت  •  من 1 إلى 4: المصدر"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Quick EQ preset (PC)"
+msgstr "إعداد معادل سريع (الكمبيوتر)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Saved preset"
+msgstr "إعداد مسبق محفوظ"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
+msgid "Apply"
+msgstr "تطبيق"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Power / Standby"
+msgstr "الطاقة / الاستعداد"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth (long press: pairing mode)"
+msgstr "‏Bluetooth (ضغطة طويلة: وضع الاقتران)"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth pairing command sent"
+msgstr "أُرسل أمر اقتران Bluetooth"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume +"
+msgstr "مستوى الصوت +"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Play / Pause"
+msgstr "تشغيل / إيقاف مؤقت"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume −"
+msgstr "مستوى الصوت −"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Sound style (EQ)"
+msgstr "نمط الصوت (EQ)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "تحديث الحالة (Ctrl+R)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "الوضع المصغّر (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py
+msgid "Standby / Power"
+msgstr "الاستعداد / الطاقة"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer."
+msgstr "الاقتران مطلوب: اضغط على زر التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات للسماح لهذا الكمبيوتر."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "I pressed it"
+msgstr "ضغطتُ عليه"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "Full view (Ctrl+M)"
+msgstr "العرض الكامل (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Connect / Disconnect"
+msgstr "اتصال / قطع الاتصال"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "EQ preset"
+msgstr "إعداد المعادل"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Built-in Sonic mode"
+msgstr "وضع Sonic المدمج"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscapes played by the turntable itself (no audio from the PC or phone)."
+msgstr "أجواء صوتية يشغّلها مشغّل الأسطوانات نفسه (دون صوت من الكمبيوتر أو الهاتف)."
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscape"
+msgstr "الأجواء"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Status"
+msgstr "الحالة"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Start"
+msgstr "بدء"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Stop"
+msgstr "إيقاف"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Sleep timer"
+msgstr "مؤقت النوم"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Volume presets"
+msgstr "مستويات مسبقة"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Fine adjustment"
+msgstr "ضبط دقيق"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Built-in sound style"
+msgstr "نمط الصوت المدمج"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "PC presets"
+msgstr "إعدادات الكمبيوتر"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save current settings"
+msgstr "حفظ الإعدادات الحالية"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "e.g. Vinyl, evening"
+msgstr "مثل: فينيل، مساءً"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save a new PC preset"
+msgstr "حفظ إعداد مسبق جديد على الكمبيوتر"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Delete this preset"
+msgstr "حذف هذا الإعداد المسبق"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Bass & Treble"
+msgstr "الجهير والطبقة العالية"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset bass and treble"
+msgstr "إعادة ضبط الجهير والطبقة العالية"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "7-band equalizer (Custom)"
+msgstr "معادل صوتي بسبعة نطاقات (مخصص)"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset the 7-band equalizer"
+msgstr "إعادة ضبط المعادل ذي النطاقات السبعة"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "{frequency} band"
+msgstr "نطاق {frequency}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Enter a name for the preset."
+msgstr "أدخل اسمًا للإعداد المسبق."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset saved: {name}"
+msgstr "حُفظ الإعداد المسبق: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset deleted: {name}"
+msgstr "حُذف الإعداد المسبق: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "Bass and treble reset."
+msgstr "أُعيد ضبط الجهير والطبقة العالية."
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "7-band equalizer reset."
+msgstr "أُعيد ضبط المعادل ذي النطاقات السبعة."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Turn it on, disconnect the mobile app, then press its Play/Pause button ({key})."
+msgstr "شغّله، وافصل تطبيق الهاتف عنه، ثم اضغط على زر التشغيل/الإيقاف المؤقت فيه ({key})."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing: press Play/Pause ({key}) on the turntable."
+msgstr "الاقتران: اضغط على التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات."
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "{title} (Ctrl+{number})"
+msgstr "{title} (Ctrl+{number})"
+
+#: src/philips_stevie/win/app.py
+msgid "Mini mode"
+msgstr "الوضع المصغّر"
+
+#: src/philips_stevie/win/app.py
+msgid "Standby"
+msgstr "الاستعداد"
+
+#: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
+msgid "Turntable not found"
+msgstr "لم يُعثر على مشغّل الأسطوانات"
+
+#: src/philips_stevie/win/app.py
+msgid "FOLDER"
+msgstr "المجلد"
+
+#: src/philips_stevie/win/app.py
+msgid "Save a screenshot of each view, then quit"
+msgstr "حفظ لقطة شاشة لكل صفحة ثم الإنهاء"
+
+#: src/philips_stevie/win/ble.py
+msgid "No Bluetooth adapter was detected on this PC."
+msgstr "لم يُكتشف أي محوّل Bluetooth على هذا الكمبيوتر."
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth adapter of this PC does not support Bluetooth Low Energy (BLE)."
+msgstr "محوّل Bluetooth في هذا الكمبيوتر لا يدعم Bluetooth منخفض الطاقة (BLE)."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth is turned off. Turn it on in Windows settings, then try again."
+msgstr "‏Bluetooth متوقف عن التشغيل. شغّله من إعدادات Windows ثم أعد المحاولة."
+
+#. TRANSLATORS: “Privacy & security” is a section of the Windows settings; use its name in your language
+#: src/philips_stevie/win/ble.py
+msgid "Windows denies access to Bluetooth. Allow it in Privacy & security."
+msgstr "يرفض Windows الوصول إلى Bluetooth. اسمح به في «الخصوصية والأمان»."
+
+#: src/philips_stevie/win/ble.py
+msgid "Access to Bluetooth is blocked by the administrator of this PC."
+msgstr "حظر مسؤول هذا الكمبيوتر الوصول إلى Bluetooth."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "The Bluetooth module “bleak” cannot be used: {error}"
+msgstr "تعذّر استخدام وحدة Bluetooth المسمّاة «bleak»: {error}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth unavailable: {error}"
+msgstr "‏Bluetooth غير متاح: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth connection has been shut down."
+msgstr "أُغلق اتصال Bluetooth."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out."
+msgstr "انتهت المهلة."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connection canceled."
+msgstr "أُلغي الاتصال."
+
+#: src/philips_stevie/win/ble.py
+msgid "Could not connect to the turntable: timed out."
+msgstr "تعذّر الاتصال بمشغّل الأسطوانات: انتهت المهلة."
+
+#: src/philips_stevie/win/ble.py
+msgid "Connecting to the saved turntable…"
+msgstr "جارٍ الاتصال بمشغّل الأسطوانات المحفوظ…"
+
+#. TRANSLATORS: name of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "saved address"
+msgstr "العنوان المحفوظ"
+
+#: src/philips_stevie/win/ble.py
+msgid "Searching for the turntable…"
+msgstr "جارٍ البحث عن مشغّل الأسطوانات…"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and that no other device (mobile app, another PC) is connected to it."
+msgstr "لم يُعثر على مشغّل أسطوانات Philips عبر Bluetooth. تأكد من أنه قيد التشغيل وأنه لا يوجد جهاز آخر (تطبيق الهاتف أو كمبيوتر آخر) متصل به."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Connecting to {name} (attempt {number}/{total})…"
+msgstr "جارٍ الاتصال بـ {name} (المحاولة {number}/{total})…"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "attempt {number}"
+msgstr "المحاولة {number}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Could not connect to {name} ({count} attempt): {error}"
+msgid_plural "Could not connect to {name} ({count} attempts): {error}"
+msgstr[0] "تعذّر الاتصال بـ {name} (عدد المحاولات: {count}): {error}"
+msgstr[1] "تعذّر الاتصال بـ {name} (عدد المحاولات: {count}): {error}"
+msgstr[2] "تعذّر الاتصال بـ {name} (عدد المحاولات: {count}): {error}"
+msgstr[3] "تعذّر الاتصال بـ {name} (عدد المحاولات: {count}): {error}"
+msgstr[4] "تعذّر الاتصال بـ {name} (عدد المحاولات: {count}): {error}"
+msgstr[5] "تعذّر الاتصال بـ {name} (عدد المحاولات: {count}): {error}"
+
+#. TRANSLATORS: result of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "canceled"
+msgstr "أُلغيت"
+
+#: src/philips_stevie/win/ble.py
+msgid "The connection timed out."
+msgstr "انتهت مهلة الاتصال."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while turning on notifications."
+msgstr "انتهت المهلة أثناء تفعيل الإشعارات."
+
+#: src/philips_stevie/win/ble.py
+msgid "Philips turntable"
+msgstr "مشغّل أسطوانات Philips"
+
+#: src/philips_stevie/win/ble.py
+msgid "The control service cannot be reached: another program on this PC may already be using the turntable."
+msgstr "تعذّر الوصول إلى خدمة التحكم: ربما يستخدم برنامج آخر على هذا الكمبيوتر مشغّل الأسطوانات بالفعل."
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while starting the search."
+msgstr "انتهت المهلة أثناء بدء البحث."
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth search failed: {error}"
+msgstr "فشل البحث عبر Bluetooth: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while stopping the search."
+msgstr "انتهت المهلة أثناء إيقاف البحث."
+
+#: src/philips_stevie/win/ble.py
+msgid "The disconnection timed out."
+msgstr "انتهت مهلة قطع الاتصال."
+
+#: src/philips_stevie/win/ble.py
+msgid "The turntable did not answer in time."
+msgstr "لم يستجب مشغّل الأسطوانات في الوقت المحدد."
+
+#: src/philips_stevie/win/ble.py
+msgid "Another Bluetooth operation is still blocking the connection."
+msgstr "لا تزال عملية Bluetooth أخرى تمنع الاتصال."
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth link lost."
+msgstr "انقطع اتصال Bluetooth."
+
+#: src/philips_stevie/win/cli.py
+msgid "If Stevie Control is open on this PC, close it or disconnect it there, then try again."
+msgstr "إذا كان Stevie Control مفتوحًا على هذا الكمبيوتر، فأغلقه أو اقطع الاتصال بمشغّل الأسطوانات من خلاله، ثم أعد المحاولة."
+
+#: src/philips_stevie/win/cli.py
+msgid "Press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "اضغط على زر التشغيل/الإيقاف المؤقت (▶⏸) في مشغّل الأسطوانات لإقرانه."
+
+#: src/philips_stevie/win/compact.py
+msgid "Full view"
+msgstr "العرض الكامل"
+
+#: src/philips_stevie/win/compact.py
+msgid "Cancel connection"
+msgstr "إلغاء الاتصال"
+
+#: src/philips_stevie/win/compact.py
+msgid "Disconnecting"
+msgstr "جارٍ قطع الاتصال"
+
+#: src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "أوقف بث ‎Auracast™‎ أولًا (قسم «البث»)."
+
+#: src/philips_stevie/win/diag.py
+msgid "connection lost"
+msgstr "انقطع الاتصال"
+
+#: src/philips_stevie/win/diag.py
+msgid "no answer"
+msgstr "لا استجابة"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "FAILED, {error}"
+msgstr "فشل، {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} بايت"
+msgstr[1] "{count} بايت"
+msgstr[2] "{count} بايت"
+msgstr[3] "{count} بايت"
+msgstr[4] "{count} بايت"
+msgstr[5] "{count} بايت"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{value} (write {write} s, answer {answer} s)"
+msgstr "{value} (الكتابة {write} ث، الاستجابة {answer} ث)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Bluetooth diagnostics (read only): {date}, {system}"
+msgstr "تشخيص Bluetooth (للقراءة فقط): {date}، {system}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter or search: FAILED, {error}"
+msgstr "المحوّل أو البحث: فشل، {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter: present. {duration} s scan: {count} device seen."
+msgid_plural "Adapter: present. {duration} s scan: {count} devices seen."
+msgstr[0] "المحوّل: موجود. بحث لمدة {duration} ث، عدد الأجهزة المرصودة: {count}."
+msgstr[1] "المحوّل: موجود. بحث لمدة {duration} ث، عدد الأجهزة المرصودة: {count}."
+msgstr[2] "المحوّل: موجود. بحث لمدة {duration} ث، عدد الأجهزة المرصودة: {count}."
+msgstr[3] "المحوّل: موجود. بحث لمدة {duration} ث، عدد الأجهزة المرصودة: {count}."
+msgstr[4] "المحوّل: موجود. بحث لمدة {duration} ث، عدد الأجهزة المرصودة: {count}."
+msgstr[5] "المحوّل: موجود. بحث لمدة {duration} ث، عدد الأجهزة المرصودة: {count}."
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{name} [{address}], address type: {type}, {rssi} dBm"
+msgstr "{name} [‎{address}]، نوع العنوان: {type}، ‎{rssi} dBm"
+
+#: src/philips_stevie/win/diag.py
+msgid "No Philips turntable among them (off, in standby or already connected elsewhere?)"
+msgstr "لا يوجد بينها مشغّل أسطوانات Philips (متوقف أو في وضع الاستعداد أو متصل بجهاز آخر؟)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Attempt “{name}”: {result} ({duration} s)"
+msgstr "المحاولة «{name}»: {result} ({duration} ث)"
+
+#: src/philips_stevie/win/diag.py
+msgid "succeeded"
+msgstr "نجحت"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: FAILED after {duration} s, {error}"
+msgstr "الاتصال: فشل بعد {duration} ث، {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: {name} [{address}] in {duration} s, MTU {mtu}"
+msgstr "الاتصال: {name} [‎{address}] خلال {duration} ث، MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: succeeded in {duration} s, final MTU {mtu}"
+msgstr "قطع الاتصال: نجح خلال {duration} ث، MTU النهائي {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: TIMED OUT after {duration} s, final MTU {mtu}"
+msgstr "قطع الاتصال: انتهت المهلة بعد {duration} ث، MTU النهائي {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: succeeded in {duration} s, {count} attempt"
+msgid_plural "Cycle {number}/{total}: succeeded in {duration} s, {count} attempts"
+msgstr[0] "الدورة {number}/{total}: نجحت خلال {duration} ث، عدد المحاولات: {count}"
+msgstr[1] "الدورة {number}/{total}: نجحت خلال {duration} ث، عدد المحاولات: {count}"
+msgstr[2] "الدورة {number}/{total}: نجحت خلال {duration} ث، عدد المحاولات: {count}"
+msgstr[3] "الدورة {number}/{total}: نجحت خلال {duration} ث، عدد المحاولات: {count}"
+msgstr[4] "الدورة {number}/{total}: نجحت خلال {duration} ث، عدد المحاولات: {count}"
+msgstr[5] "الدورة {number}/{total}: نجحت خلال {duration} ث، عدد المحاولات: {count}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: FAILED after {duration} s, {count} attempt: {error}"
+msgid_plural "Cycle {number}/{total}: FAILED after {duration} s, {count} attempts: {error}"
+msgstr[0] "الدورة {number}/{total}: فشلت بعد {duration} ث، عدد المحاولات: {count}، {error}"
+msgstr[1] "الدورة {number}/{total}: فشلت بعد {duration} ث، عدد المحاولات: {count}، {error}"
+msgstr[2] "الدورة {number}/{total}: فشلت بعد {duration} ث، عدد المحاولات: {count}، {error}"
+msgstr[3] "الدورة {number}/{total}: فشلت بعد {duration} ث، عدد المحاولات: {count}، {error}"
+msgstr[4] "الدورة {number}/{total}: فشلت بعد {duration} ث، عدد المحاولات: {count}، {error}"
+msgstr[5] "الدورة {number}/{total}: فشلت بعد {duration} ث، عدد المحاولات: {count}، {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Read: FAILED, {error}"
+msgstr "القراءة: فشل، {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed cycles: {failed}/{total}"
+msgstr "الدورات الفاشلة: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed attempts: {failed}/{total}"
+msgstr "المحاولات الفاشلة: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Unexpected disconnections: {count}"
+msgstr "حالات انقطاع الاتصال غير المتوقعة: {count}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection time: {min} s min., {median} s median, {max} s max."
+msgstr "زمن الاتصال: الأدنى {min} ث، الوسيط {median} ث، الأقصى {max} ث."
+
+#: src/philips_stevie/win/diag.py
+msgid "Bluetooth diagnostics of the turntable, read only (no setting is changed)."
+msgstr "تشخيص Bluetooth لمشغّل الأسطوانات، للقراءة فقط (لا يُغيَّر أي إعداد)."
+
+#: src/philips_stevie/win/diag.py
+msgid "Connection/disconnection cycles (default: 20)"
+msgstr "دورات الاتصال/قطع الاتصال (الافتراضي: 20)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Length of the first scan in seconds (default: 8)"
+msgstr "مدة البحث الأول بالثواني (الافتراضي: 8)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Pause between two cycles in seconds (default: 1)"
+msgstr "الفاصل بين كل دورتين بالثواني (الافتراضي: 1)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Address to try first (otherwise the saved one)"
+msgstr "العنوان الذي يُجرَّب أولًا (وإلا فالعنوان المحفوظ)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Scan again at each cycle, without the saved address"
+msgstr "إعادة البحث في كل دورة دون استخدام العنوان المحفوظ"
+
+#: src/philips_stevie/win/diag.py
+msgid "Also write the report in JSON format"
+msgstr "كتابة التقرير بتنسيق JSON أيضًا"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "JSON report: {path}"
+msgstr "تقرير JSON: ‎{path}"
+
+#: src/philips_stevie/win/language.py
+msgid "Cut"
+msgstr "قص"
+
+#: src/philips_stevie/win/language.py
+msgid "Copy"
+msgstr "نسخ"
+
+#: src/philips_stevie/win/language.py
+msgid "Paste"
+msgstr "لصق"
+
+#: src/philips_stevie/win/language.py
+msgid "Undo"
+msgstr "تراجع"
+
+#: src/philips_stevie/win/language.py
+msgid "Select all"
+msgstr "تحديد الكل"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast view"
+msgstr "قسم البث"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "4 to 16 characters"
+msgstr "من 4 إلى 16 حرفًا"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Password"
+msgstr "كلمة المرور"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password, 4 to 16 characters"
+msgstr "كلمة مرور البث، من 4 إلى 16 حرفًا"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Unnamed broadcast"
+msgstr "بث بلا اسم"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{action}: {name}"
+msgstr "{action}: {name}"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Forget this device: {name}"
+msgstr "نسيان هذا الجهاز: {name}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update successful"
+msgstr "نجح التحديث"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update failed"
+msgstr "فشل التحديث"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Result not verified"
+msgstr "لم يتم التحقق من النتيجة"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Firmware update"
+msgstr "تحديث البرنامج الثابت"
+
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "الإصدار {version}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "GNU GPL 3.0 or later"
+msgstr "‏GNU GPL 3.0 أو أحدث"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Download"
+msgstr "تنزيل"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "برنامج Philips الثابت"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update in progress"
+msgstr "التحديث جارٍ"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Verification"
+msgstr "التحقق"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Play"
+msgstr "تشغيل"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "Active"
+msgstr "نشط"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "PAIRING: long press on Bluetooth"
+msgstr "‏PAIRING: ضغطة طويلة على Bluetooth"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Preset name"
+msgstr "اسم الإعداد المسبق"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "B: flat 0 dB"
+msgstr "‏B: مسطّح ‎0 dB"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Return to my curve"
+msgstr "العودة إلى منحناي"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restore my curve"
+msgstr "استعادة منحناي"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restores the curve you had before comparing with flat"
+msgstr "يستعيد المنحنى الذي كان لديك قبل المقارنة بالوضع المسطّح"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "A: my curve"
+msgstr "‏A: منحناي"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Compare with flat (0 dB)"
+msgstr "المقارنة بالوضع المسطّح (‎0 dB)"
+
+#: src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "A/B comparison, {state}"
+msgstr "مقارنة A/B، {state}"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be saved."
+msgstr "تعذّر حفظ الإعداد المسبق."
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be deleted."
+msgstr "تعذّر حذف الإعداد المسبق."
+
+#: src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "مفعّل"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Off"
+msgstr "معطّل"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down"
+msgstr "خفض مستوى الصوت"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up"
+msgstr "رفع مستوى الصوت"
+
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "Equalizer curve: {values}"
+msgstr "منحنى المعادل الصوتي: ‎{values}"

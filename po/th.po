@@ -1,0 +1,2246 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: philips-stevie\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "A firmware update is in progress. Please wait or cancel it."
+msgstr "กำลังอัปเดตเฟิร์มแวร์ โปรดรอหรือยกเลิกการอัปเดต"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Control the Philips TAV3000 “The Stevie” turntable"
+msgstr "ควบคุมเครื่องเล่นแผ่นเสียง Philips TAV3000 “The Stevie”"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Do not connect automatically at startup"
+msgstr "ไม่​เชื่อม​ต่อ​อัตโนมัติ​เมื่อ​เริ่ม​แอป"
+
+#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+msgid "Build the window, then quit"
+msgstr "สร้างหน้าต่างแล้วออก"
+
+#: src/philips_stevie/ble_client.py
+msgid "No Bluetooth adapter (org.bluez.Adapter1) found."
+msgstr "ไม่พบอะแดปเตอร์ Bluetooth (org.bluez.Adapter1)"
+
+#: src/philips_stevie/ble_client.py
+#, python-brace-format
+msgid "Characteristic {characteristic} (service {service}) not found on {device}."
+msgstr "ไม่พบคุณลักษณะ {characteristic} (บริการ {service}) บน {device}"
+
+#: src/philips_stevie/ble_client.py
+msgid "Bluetooth connection lost while reading the Bluetooth LE services."
+msgstr "การเชื่อมต่อ Bluetooth ขาดหายขณะอ่านบริการ Bluetooth LE"
+
+#: src/philips_stevie/ble_client.py
+msgid "Timed out while reading the Bluetooth LE services."
+msgstr "หมดเวลาขณะอ่านบริการ Bluetooth LE"
+
+#: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "เชื่อมต่อไม่ได้"
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Bluetooth connection lost during setup."
+msgstr "การเชื่อมต่อ Bluetooth ขาดหายระหว่างการตั้งค่า"
+
+#: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
+msgid "Not connected to the turntable."
+msgstr "ไม่​ได้​เชื่อม​ต่อ​กับ​เครื่องเล่น​แผ่นเสียง"
+
+#: src/philips_stevie/cli.py
+msgid "Bluetooth is busy with another connection. Try again in a few seconds."
+msgstr "Bluetooth กำลังใช้งานกับการเชื่อมต่ออื่น ลองอีกครั้งในอีกไม่กี่วินาที"
+
+#: src/philips_stevie/cli.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and disconnected from the mobile app, then press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "ไม่พบเครื่องเล่นแผ่นเสียง Philips ผ่าน Bluetooth ตรวจสอบ​ว่า​เครื่อง​เปิด​อยู่​และ​ไม่​ได้​เชื่อม​ต่อ​กับ​แอป​มือถือ แล้วกดปุ่มเล่น/หยุดชั่วคราว (▶⏸) บน​เครื่องเล่น​แผ่นเสียง​เพื่อ​จับ​คู่"
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth link lost before the turntable answered."
+msgstr "ลิงก์ Bluetooth ขาด​หาย​ก่อน​ที่​เครื่องเล่น​แผ่นเสียง​จะ​ตอบ​กลับ"
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: no command was sent."
+msgstr "อ่าน​สถานะ​ของ​เครื่องเล่น​แผ่นเสียง​ไม่​ได้: ไม่มีการส่งคำสั่งใดๆ"
+
+#. TRANSLATORS: {label} is the setting that was changed, for example “Volume”
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable."
+msgstr "{label}: ส่งคำสั่งแล้ว แต่​เครื่องเล่น​แผ่นเสียง​ไม่​ได้​ยืนยัน"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{label}: command sent but not confirmed by the turntable (requested: {expected}, reported: {seen})."
+msgstr "{label}: ส่งคำสั่งแล้ว แต่​เครื่องเล่น​แผ่นเสียง​ไม่​ได้​ยืนยัน (ที่ขอ: {expected}, ที่รายงาน: {seen})"
+
+#: src/philips_stevie/cli_core.py
+msgid "Pairing required: press the Play/Pause button (▶⏸) on the turntable, then try again."
+msgstr "ต้องจับคู่ก่อน: กดปุ่มเล่น/หยุดชั่วคราว (▶⏸) บนเครื่องเล่นแผ่นเสียง แล้วลองอีกครั้ง"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume"
+msgstr "ระดับเสียง"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "off"
+msgstr "ไม่ใช้งาน"
+
+#. TRANSLATORS: state of the mute setting
+#: src/philips_stevie/cli_core.py
+msgctxt "mute"
+msgid "on"
+msgstr "ใช้งาน"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py src/philips_stevie/win/widgets.py
+msgid "Mute"
+msgstr "ปิดเสียง"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: the turntable refused the change (code {code})."
+msgstr "แหล่งเสียง: เครื่องเล่น​แผ่นเสียง​ปฏิเสธ​การ​เปลี่ยน (รหัส {code})"
+
+#: src/philips_stevie/cli_core.py
+msgid "Source"
+msgstr "แหล่งเสียง"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sound style"
+msgstr "สไตล์เสียง"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 1 to 4)"
+msgstr "อีควอไลเซอร์ (ย่าน 1 ถึง 4)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer (bands 5 to 7)"
+msgstr "อีควอไลเซอร์ (ย่าน 5 ถึง 7)"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "off"
+msgstr "ปิด"
+
+#. TRANSLATORS: state of the Sonic mode (soundscapes)
+#: src/philips_stevie/cli_core.py
+msgctxt "Sonic mode"
+msgid "on"
+msgstr "เปิด"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode"
+msgstr "โหมด Sonic"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic timer"
+msgstr "ตัวตั้งเวลา Sonic"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Sonic volume"
+msgstr "ระดับเสียง Sonic"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button {key}"
+msgstr "ปุ่ม {key}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{error} Already applied: {settings}."
+msgstr "{error} ใช้ไปแล้ว: {settings}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The state of the turntable could not be read: it did not answer in time."
+msgstr "อ่าน​สถานะ​ของ​เครื่องเล่น​แผ่นเสียง​ไม่​ได้: เครื่อง​ไม่​ตอบ​กลับ​ภายใน​เวลา​ที่​กำหนด"
+
+#. TRANSLATORS: value that the turntable did not report
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "unknown"
+msgstr "ไม่ทราบ"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value} dB"
+msgstr "{value} dB"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum}"
+msgstr "{volume} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "{volume} / {maximum} [MUTED]"
+msgstr "{volume} / {maximum} [ปิดเสียงอยู่]"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
+#: src/philips_stevie/win/app.py
+msgid "Turntable"
+msgstr "เครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Bass"
+msgstr "เสียงทุ้ม"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Treble"
+msgstr "เสียงแหลม"
+
+#: src/philips_stevie/cli_core.py
+msgid "Equalizer"
+msgstr "อีควอไลเซอร์"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "Off"
+msgstr "ปิด"
+
+#. TRANSLATORS: state of the Bluetooth output (BT Out)
+#: src/philips_stevie/cli_core.py
+msgctxt "BT Out"
+msgid "On"
+msgstr "เปิด"
+
+#. TRANSLATORS: state of the Auracast broadcast sent by the turntable
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Broadcasting"
+msgstr "กำลังกระจายเสียง"
+
+#: src/philips_stevie/cli_core.py
+msgctxt "Auracast"
+msgid "Stopped"
+msgstr "หยุดแล้ว"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid volume: {value} (expected: 0..{maximum}, +N or -N)."
+msgstr "ระดับเสียงไม่ถูกต้อง: {value} (ค่าที่ใช้ได้: 0..{maximum}, +N หรือ -N)"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level}"
+msgstr "ระดับเสียง: {level}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The current volume could not be read: no command was sent."
+msgstr "อ่านระดับเสียงปัจจุบันไม่ได้: ไม่มีการส่งคำสั่งใดๆ"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Volume: {level} / {maximum}"
+msgstr "ระดับเสียง: {level} / {maximum}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid value for {command} (choices: {choices})."
+msgstr "ค่าสำหรับ {command} ไม่ถูกต้อง (ตัวเลือก: {choices})"
+
+#: src/philips_stevie/cli_core.py
+msgid "The mute state could not be read: no command was sent."
+msgstr "อ่านสถานะการปิดเสียงไม่ได้: ไม่มีการส่งคำสั่งใดๆ"
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: off"
+msgstr "การปิดเสียง: ไม่ใช้งาน"
+
+#: src/philips_stevie/cli_core.py
+msgid "Mute: on"
+msgstr "การปิดเสียง: ใช้งาน"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown source: {name} (choices: {choices})."
+msgstr "ไม่รู้จักแหล่งเสียง: {name} (ตัวเลือก: {choices})"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Source: {name}"
+msgstr "แหล่งเสียง: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown sound style: {name} (choices: {choices})."
+msgstr "ไม่รู้จักสไตล์เสียง: {name} (ตัวเลือก: {choices})"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sound style: {name}"
+msgstr "สไตล์เสียง: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Bass {bass} dB, treble {treble} dB"
+msgstr "เสียงทุ้ม {bass} dB, เสียงแหลม {treble} dB"
+
+#: src/philips_stevie/cli_core.py
+msgid "Give the name of the preset to apply."
+msgstr "ระบุชื่อพรีเซ็ตที่ต้องการใช้"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Preset not found: {name}"
+msgstr "ไม่พบพรีเซ็ต: {name}"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Preset applied: {name}"
+msgstr "ใช้พรีเซ็ตแล้ว: {name}"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown preset action: {action}"
+msgstr "ไม่​รู้จัก​การ​ดำเนิน​การ​กับ​พรีเซ็ต: {action}"
+
+#: src/philips_stevie/cli_core.py
+msgid "--timer and --vol cannot be used with “sonic off”."
+msgstr "ใช้ --timer และ --vol ร่วมกับ “sonic off” ไม่ได้"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic mode: off"
+msgstr "โหมด Sonic: ปิด"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown Sonic mode: {name} (choices: {choices})."
+msgstr "ไม่รู้จักโหมด Sonic: {name} (ตัวเลือก: {choices})"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid timer for {mode}: {value} (choices: {choices})."
+msgstr "เวลาที่ตั้งสำหรับ {mode} ไม่ถูกต้อง: {value} (ตัวเลือก: {choices})"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Invalid Sonic volume: {value} (expected: 0..100)."
+msgstr "ระดับเสียง Sonic ไม่ถูกต้อง: {value} (ค่าที่ใช้ได้: 0..100)"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Sonic mode: {mode} on"
+msgstr "โหมด Sonic: เปิด {mode} แล้ว"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Unknown button: {name} (choices: {choices})."
+msgstr "ไม่รู้จักปุ่ม: {name} (ตัวเลือก: {choices})"
+
+#: src/philips_stevie/cli_core.py
+msgid "POWER button: the turntable closed the connection before acknowledging. It has probably gone into standby, but this is not confirmed."
+msgstr "ปุ่ม POWER: เครื่องเล่น​แผ่นเสียง​ตัด​การ​เชื่อม​ต่อ​ก่อน​ตอบ​รับ เครื่อง​น่า​จะ​เข้า​สู่​โหมด​สแตนด์บายแล้ว แต่ยังไม่มีการยืนยัน"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Button sent: {key}"
+msgstr "ส่งปุ่มแล้ว: {key}"
+
+#: src/philips_stevie/cli_core.py
+msgid "The firmware version of the turntable could not be read."
+msgstr "อ่าน​เวอร์ชัน​เฟิร์มแวร์​ของ​เครื่องเล่น​แผ่นเสียง​ไม่​ได้"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Checking the official Philips server for {model} ({address}), current version: {version}…"
+msgstr "กำลัง​ตรวจ​หา​อัปเดต​บน​เซิร์ฟเวอร์​ทางการ​ของ Philips สำหรับ {model} ({address}) เวอร์ชันปัจจุบัน: {version}…"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Update available: {version}"
+msgstr "มีอัปเดต: {version}"
+
+#: src/philips_stevie/cli_core.py
+msgid "What’s new:"
+msgstr "มีอะไรใหม่:"
+
+#: src/philips_stevie/cli_core.py
+#, python-brace-format
+msgid "Up to date: {message}"
+msgstr "เป็นเวอร์ชันล่าสุดแล้ว: {message}"
+
+#: src/philips_stevie/cli_core.py
+msgid "Arguments"
+msgstr "อาร์กิวเมนต์"
+
+#: src/philips_stevie/cli_core.py
+msgid "Options"
+msgstr "ตัวเลือก"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show this help and exit"
+msgstr "แสดงวิธีใช้นี้แล้วออก"
+
+#: src/philips_stevie/cli_core.py
+msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
+msgstr "ควบคุมเครื่องเล่นแผ่นเสียง Philips TAV3000 (The Stevie) ด้วยบรรทัดคำสั่ง"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
+msgstr "แอป​ที่​ไม่​เป็น​ทางการ​สำหรับ​เครื่องเล่น​แผ่นเสียง Philips TAV3000 “The Stevie”"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the version and exit"
+msgstr "แสดงเวอร์ชันแล้วออก"
+
+#: src/philips_stevie/cli_core.py
+msgid "Commands"
+msgstr "คำสั่ง"
+
+#: src/philips_stevie/cli_core.py
+msgid "Show the current state of the turntable"
+msgstr "แสดง​สถานะ​ปัจจุบัน​ของ​เครื่องเล่น​แผ่นเสียง"
+
+#: src/philips_stevie/cli_core.py
+msgid "Output in JSON format"
+msgstr "แสดงผลในรูปแบบ JSON"
+
+#: src/philips_stevie/cli_core.py
+msgid "Set the volume (0..32, +N or -N)"
+msgstr "ตั้งระดับเสียง (0..32, +N หรือ -N)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Absolute or relative level (e.g. 12, +2, -1)"
+msgstr "ระดับแบบสัมบูรณ์หรือสัมพัทธ์ (เช่น 12, +2, -1)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn mute on or off, or toggle it"
+msgstr "เปิด ปิด หรือสลับการปิดเสียง"
+
+#: src/philips_stevie/cli_core.py
+msgid "Change the audio source"
+msgstr "เปลี่ยนแหล่งเสียง"
+
+#: src/philips_stevie/cli_core.py
+msgid "Choose a built-in sound style"
+msgstr "เลือกสไตล์เสียงในตัว"
+
+#: src/philips_stevie/cli_core.py
+msgid "List or apply an EQ preset saved on this computer"
+msgstr "แสดงรายการหรือใช้พรีเซ็ต EQ ที่​บันทึก​ไว้​ใน​คอมพิวเตอร์​เครื่อง​นี้"
+
+#: src/philips_stevie/cli_core.py
+msgid "Name of the preset to apply"
+msgstr "ชื่อพรีเซ็ตที่ต้องการใช้"
+
+#: src/philips_stevie/cli_core.py
+msgid "Control the built-in Sonic mode"
+msgstr "ควบคุมโหมด Sonic ในตัว"
+
+#: src/philips_stevie/cli_core.py
+msgid "Timer code (1/2/4 or 16/64/256)"
+msgstr "รหัสตัวตั้งเวลา (1/2/4 หรือ 16/64/256)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Sonic volume (0..100)"
+msgstr "ระดับเสียง Sonic (0..100)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Send a button of the virtual remote control"
+msgstr "ส่งปุ่มของรีโมตเสมือน"
+
+#: src/philips_stevie/cli_core.py
+msgid "Check for updates on the official Philips server (read only)"
+msgstr "ตรวจ​หา​อัปเดต​บน​เซิร์ฟเวอร์​ทางการ​ของ Philips (อ่านอย่างเดียว)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Bluetooth address (otherwise the connected or saved turntable)"
+msgstr "ที่อยู่ Bluetooth (หากไม่ระบุ จะ​ใช้​เครื่อง​ที่​เชื่อม​ต่อ​อยู่​หรือ​ที่​บันทึก​ไว้)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Current version (e.g. 0.0.55)"
+msgstr "เวอร์ชันปัจจุบัน (เช่น 0.0.55)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Model name sent to the server (default: TAV3000)"
+msgstr "ชื่อรุ่นที่ส่งไปยังเซิร์ฟเวอร์ (ค่าเริ่มต้น: TAV3000)"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
+msgid "Interrupted."
+msgstr "ถูกขัดจังหวะ"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "ข้อผิดพลาด: {error}"
+
+#. TRANSLATORS: equalizer preset with no correction
+#: src/philips_stevie/config.py
+msgid "Flat (0 dB)"
+msgstr "แบบราบ (0 dB)"
+
+#. TRANSLATORS: equalizer preset for listening to vinyl records
+#: src/philips_stevie/config.py
+msgid "Vinyl"
+msgstr "แผ่นเสียงไวนิล"
+
+#: src/philips_stevie/config.py
+msgid "Night listening"
+msgstr "ฟังยามค่ำคืน"
+
+#: src/philips_stevie/config.py
+msgid "Rock"
+msgstr "ร็อก"
+
+#: src/philips_stevie/config.py
+msgid "Jazz / Acoustic"
+msgstr "แจ๊ส / อะคูสติก"
+
+#: src/philips_stevie/config.py
+msgid "The preset name cannot be empty."
+msgstr "ชื่อพรีเซ็ตต้องไม่เว้นว่าง"
+
+#: src/philips_stevie/fota.py
+msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+msgstr "การ​ติดตั้ง​เฟิร์มแวร์​ด้วย​แอป​นี้​ไม่​เคย​ผ่าน​การ​ทดสอบ​กับ​เครื่องเล่น​แผ่นเสียง​จริง หากการอัปเดตล้มเหลว เครื่อง​อาจ​ใช้งาน​ไม่​ได้​อย่าง​ถาวร แอปทางการของ Philips เป็นทางเลือกที่ปลอดภัยกว่า"
+
+#: src/philips_stevie/fota.py
+msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
+msgstr "การ​ตรวจ​หา​อัปเดต​จะ​ติดต่อ​เซิร์ฟเวอร์​ของ Philips และส่งที่อยู่ Bluetooth ของ​เครื่องเล่น​แผ่นเสียง​ของ​คุณ​ไป​ให้ แอปนี้ไม่ได้จัดทำหรือรับรองโดย Philips"
+
+#: src/philips_stevie/fota.py
+msgid "I understand that my turntable could be permanently damaged and I accept this risk."
+msgstr "ฉัน​เข้าใจ​ว่า​เครื่องเล่น​แผ่นเสียง​ของ​ฉัน​อาจ​เสียหาย​อย่าง​ถาวร และฉันยอมรับความเสี่ยงนี้"
+
+#: src/philips_stevie/fota.py
+msgid "Firmware updates are turned off in this app."
+msgstr "การ​อัปเดต​เฟิร์มแวร์​ถูก​ปิด​ใช้งาน​ใน​แอป​นี้"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "ค่าตรวจสอบ MD5 ไม่ถูกต้อง (ที่คาดไว้: {expected}, ที่ได้รับ: {received})"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "ขนาดเฟิร์มแวร์ไม่ถูกต้อง ({size} ไบต์ ควรอยู่ระหว่าง {minimum} ถึง {maximum})"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "This firmware is made for another model ({model}), not for the TAV3000."
+msgstr "เฟิร์มแวร์​นี้​สร้าง​มา​สำหรับ​รุ่น​อื่น ({model}) ไม่ใช่ TAV3000"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The size stated in the file header ({stated}) differs from the actual size ({actual})."
+msgstr "ขนาดที่ระบุในส่วนหัวของไฟล์ ({stated}) ไม่ตรงกับขนาดจริง ({actual})"
+
+#: src/philips_stevie/fota.py
+msgid "The CRC32 checksum in the file header is wrong."
+msgstr "ค่าตรวจสอบ CRC32 ในส่วนหัวของไฟล์ไม่ถูกต้อง"
+
+#: src/philips_stevie/fota.py
+msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
+msgstr "ไฟล์ไม่ได้ระบุถึงรุ่น TAV3000 (“The Stevie-LE”)"
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file is not valid."
+msgstr "ไฟล์เฟิร์มแวร์ไม่ถูกต้อง"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "HTTP error {code} from the firmware server: {error}"
+msgstr "ข้อผิดพลาด HTTP {code} จากเซิร์ฟเวอร์เฟิร์มแวร์: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Registration with the firmware server failed (code {code}): {error}"
+msgstr "ลง​ทะเบียน​กับ​เซิร์ฟเวอร์​เฟิร์มแวร์​ไม่​สำเร็จ (รหัส {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Sign-in to the firmware server failed (code {code}): {error}"
+msgstr "ลง​ชื่อ​เข้า​ใช้​เซิร์ฟเวอร์​เฟิร์มแวร์​ไม่​สำเร็จ (รหัส {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The firmware is already up to date."
+msgstr "เฟิร์มแวร์​เป็น​เวอร์ชัน​ล่า​สุด​อยู่​แล้ว"
+
+#: src/philips_stevie/fota.py
+msgid "An update is available."
+msgstr "มีอัปเดต"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "ตรวจสอบเฟิร์มแวร์ไม่สำเร็จ (รหัส {code}): {error}"
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the firmware address does not use HTTPS."
+msgstr "ปฏิเสธการดาวน์โหลด: ที่อยู่ของเฟิร์มแวร์ไม่ได้ใช้ HTTPS"
+
+#: src/philips_stevie/fota.py
+msgid "Download refused: the file is too large to be a firmware."
+msgstr "ปฏิเสธการดาวน์โหลด: ไฟล์​มี​ขนาด​ใหญ่​เกิน​กว่า​จะ​เป็น​เฟิร์มแวร์"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Incomplete download ({received} of {total} bytes)."
+msgstr "ดาวน์โหลดไม่สมบูรณ์ ({received} จาก {total} ไบต์)"
+
+#: src/philips_stevie/fota.py
+msgid "The firmware file has changed since it was confirmed."
+msgstr "ไฟล์​เฟิร์มแวร์​มี​การ​เปลี่ยนแปลง​หลัง​จาก​ที่​ยืนยัน​แล้ว"
+
+#: src/philips_stevie/fota.py
+msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
+msgstr "ไม่ทราบเวอร์ชันเฟิร์มแวร์: ชื่อไฟล์ต้องมีเวอร์ชันอยู่ด้วย (เช่น “_V55_” หรือ “0.0.55”)"
+
+#: src/philips_stevie/fota.py
+msgid "The previous update is still being verified."
+msgstr "ยัง​อยู่​ระหว่าง​การ​ยืนยัน​ผล​การ​อัปเดต​ก่อนหน้า"
+
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/controller.py src/philips_stevie/win/pages/device.py
+msgid "A firmware update is already in progress."
+msgstr "กำลังอัปเดตเฟิร์มแวร์อยู่แล้ว"
+
+#: src/philips_stevie/fota.py
+msgid "The previous transfer is finishing. Try again in a few seconds."
+msgstr "การ​ถ่าย​โอน​ก่อนหน้า​กำลัง​จะ​เสร็จสิ้น ลองอีกครั้งในอีกไม่กี่วินาที"
+
+#: src/philips_stevie/fota.py src/philips_stevie/win/pages/device.py
+msgid "Preparing the transfer…"
+msgstr "กำลังเตรียมการถ่ายโอน…"
+
+#: src/philips_stevie/fota.py
+msgid "Update canceled."
+msgstr "ยกเลิกการอัปเดตแล้ว"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Internal error during the update: {error}"
+msgstr "เกิด​ข้อ​ผิดพลาด​ภายใน​ระหว่าง​การ​อัปเดต: {error}"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable did not report its version in time."
+msgstr "เครื่องเล่น​แผ่นเสียง​ไม่​ได้​รายงาน​เวอร์ชัน​ภายใน​เวลา​ที่​กำหนด"
+
+#: src/philips_stevie/fota.py
+msgid "Timed out: the whole firmware was sent, but the turntable neither confirmed nor restarted. Wait a few minutes before turning it off, then check its version."
+msgstr "หมดเวลา: ส่งเฟิร์มแวร์ครบทั้งหมดแล้ว แต่​เครื่องเล่น​แผ่นเสียง​ไม่​ได้​ยืนยัน​และ​ไม่​ได้​รี​สตาร์​ต รอสักสองสามนาทีก่อนปิดเครื่อง แล้วตรวจสอบเวอร์ชัน"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Timed out: the turntable no longer responds (step {step})."
+msgstr "หมดเวลา: เครื่องเล่น​แผ่นเสียง​ไม่​ตอบ​สนอง​แล้ว (ขั้นตอน {step})"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Bluetooth LE write error: {error}"
+msgstr "ข้อผิดพลาดในการเขียนผ่าน Bluetooth LE: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The transfer details could not be saved: {error}"
+msgstr "บันทึก​รายละเอียด​การ​ถ่าย​โอน​ไม่​ได้: {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transfer refused: the turntable asks to start at byte {requested} instead of {expected}."
+msgstr "ปฏิเสธการถ่ายโอน: เครื่องเล่น​แผ่นเสียง​ขอ​เริ่ม​ที่​ไบต์ {requested} แทนที่จะเป็น {expected}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable stopped the transfer before the end ({sent} of {total} bytes)."
+msgstr "เครื่องเล่น​แผ่นเสียง​หยุด​การ​ถ่าย​โอน​ก่อน​เสร็จสิ้น ({sent} จาก {total} ไบต์)"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable is checking the firmware and restarting…"
+msgstr "เครื่องเล่น​แผ่นเสียง​กำลัง​ตรวจสอบ​เฟิร์มแวร์​และ​รี​สตาร์​ต…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Inconsistent request from the turntable (bytes {start} to {end} of {total}): transfer stopped."
+msgstr "คำ​ขอ​จาก​เครื่องเล่น​แผ่นเสียง​ไม่​สอดคล้อง​กัน (ไบต์ {start} ถึง {end} จาก {total}): หยุดการถ่ายโอนแล้ว"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable keeps asking for the same data: transfer stopped."
+msgstr "เครื่องเล่น​แผ่นเสียง​ขอ​ข้อมูล​เดิม​ซ้ำๆ: หยุดการถ่ายโอนแล้ว"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Transferring… {percent}% ({done} / {total} KiB)"
+msgstr "กำลังถ่ายโอน… {percent}% ({done} / {total} KiB)"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an invalid packet size ({size})."
+msgstr "เครื่องเล่น​แผ่นเสียง​รายงาน​ขนาด​แพ็กเก็ต​ไม่​ถูกต้อง ({size})"
+
+#: src/philips_stevie/fota.py
+msgid "Checking whether a transfer can be resumed…"
+msgstr "กำลัง​ตรวจสอบ​ว่า​ถ่าย​โอน​ต่อ​จาก​เดิม​ได้​หรือ​ไม่…"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reported an update error (code {code})."
+msgstr "เครื่องเล่น​แผ่นเสียง​รายงาน​ข้อ​ผิดพลาด​ใน​การ​อัปเดต (รหัส {code})"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable reported the end of the update before receiving the whole firmware."
+msgstr "เครื่องเล่น​แผ่นเสียง​รายงาน​ว่า​การ​อัปเดต​สิ้นสุด​แล้ว ทั้ง​ที่​ยัง​ได้​รับ​เฟิร์มแวร์​ไม่​ครบ"
+
+#: src/philips_stevie/fota.py
+msgid "Transfer finished, to be verified: waiting for the turntable to restart…"
+msgstr "ถ่ายโอนเสร็จแล้ว รอการยืนยัน: กำลัง​รอ​ให้​เครื่องเล่น​แผ่นเสียง​รี​สตาร์​ต…"
+
+#: src/philips_stevie/fota.py
+msgid "No reconnection is planned."
+msgstr "ไม่มีกำหนดเชื่อมต่อใหม่"
+
+#: src/philips_stevie/fota.py
+msgid "The update could not be verified."
+msgstr "ยืนยันผลการอัปเดตไม่ได้"
+
+#: src/philips_stevie/fota.py
+msgid "The turntable confirmed that it received the update."
+msgstr "เครื่องเล่น​แผ่นเสียง​ยืนยัน​ว่า​ได้​รับ​การ​อัปเดต​แล้ว"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Reconnect the turntable and check that its version is {version}."
+msgstr "เชื่อม​ต่อ​เครื่องเล่น​แผ่นเสียง​อีก​ครั้ง แล้วตรวจสอบว่าเป็นเวอร์ชัน {version}"
+
+#: src/philips_stevie/fota.py
+msgid "Another turntable answered."
+msgstr "เครื่องเล่น​แผ่นเสียง​เครื่อง​อื่น​ตอบ​กลับ​มา"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The update failed: the turntable reports version {installed} instead of {expected}."
+msgstr "การอัปเดตล้มเหลว: เครื่องเล่น​แผ่นเสียง​รายงาน​เวอร์ชัน {installed} แทนที่จะเป็น {expected}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable has not restarted and still reports version {version}."
+msgstr "เครื่องเล่น​แผ่นเสียง​ยัง​ไม่​ได้​รี​สตาร์​ต และยังรายงานเวอร์ชัน {version}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "Update successful: version {version} installed."
+msgstr "อัปเดตสำเร็จ: ติดตั้งเวอร์ชัน {version} แล้ว"
+
+#: src/philips_stevie/fota.py
+msgid "This version was already installed before the update."
+msgstr "เวอร์ชัน​นี้​ติดตั้ง​อยู่​แล้ว​ก่อน​การ​อัปเดต"
+
+#: src/philips_stevie/fota.py
+msgid "The version installed before the update is unknown."
+msgstr "ไม่​ทราบ​เวอร์ชัน​ที่​ติดตั้ง​อยู่​ก่อน​การ​อัปเดต"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable confirmed the update and is running version {version}."
+msgstr "เครื่องเล่น​แผ่นเสียง​ยืนยัน​การ​อัปเดต​แล้ว และกำลังทำงานด้วยเวอร์ชัน {version}"
+
+#: src/philips_stevie/fota.py
+msgid "Comparing versions cannot prove that the update succeeded."
+msgstr "การ​เปรียบเทียบ​เวอร์ชัน​ไม่​สามารถ​พิสูจน์​ได้​ว่า​การ​อัปเดต​สำเร็จ"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
+msgid "The turntable reports version {version}."
+msgstr "เครื่องเล่น​แผ่นเสียง​รายงาน​เวอร์ชัน {version}"
+
+#: src/philips_stevie/fota.py
+msgid "Bluetooth connection lost during the update."
+msgstr "การเชื่อมต่อ Bluetooth ขาดหายระหว่างการอัปเดต"
+
+#. TRANSLATORS: name of the turntable (record player) input
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Phono (Vinyl)"
+msgstr "Phono (แผ่นเสียง)"
+
+#: src/philips_stevie/protocol.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Audio In (3.5 mm)"
+msgstr "ช่องรับเสียง (3.5 มม.)"
+
+#: src/philips_stevie/protocol.py
+msgid "USB audio"
+msgstr "เสียง USB"
+
+#. TRANSLATORS: optical digital audio input
+#: src/philips_stevie/protocol.py
+msgid "Optical"
+msgstr "ออปติคัล"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Balanced"
+msgstr "สมดุล"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Warm"
+msgstr "อบอุ่น"
+
+#. TRANSLATORS: built-in sound style (tone of the music, more treble), not screen brightness
+#: src/philips_stevie/protocol.py
+msgid "Bright"
+msgstr "สดใส"
+
+#. TRANSLATORS: built-in sound style (tone of the music)
+#: src/philips_stevie/protocol.py
+msgid "Powerful"
+msgstr "ทรงพลัง"
+
+#. TRANSLATORS: built-in sound style (clear, distinct sound), not the action of erasing
+#: src/philips_stevie/protocol.py
+msgid "Clear"
+msgstr "คมชัด"
+
+#. TRANSLATORS: sound style set by the user
+#: src/philips_stevie/protocol.py
+msgid "Custom"
+msgstr "กำหนดเอง"
+
+#: src/philips_stevie/protocol.py
+msgid "150 Hz"
+msgstr "150 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "300 Hz"
+msgstr "300 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "600 Hz"
+msgstr "600 Hz"
+
+#: src/philips_stevie/protocol.py
+msgid "1.2 kHz"
+msgstr "1.2 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "2.5 kHz"
+msgstr "2.5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "5 kHz"
+msgstr "5 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "10 kHz"
+msgstr "10 kHz"
+
+#: src/philips_stevie/protocol.py
+msgid "Alpha waves"
+msgstr "คลื่นอัลฟา"
+
+#: src/philips_stevie/protocol.py
+msgid "Relaxation"
+msgstr "ผ่อนคลาย"
+
+#: src/philips_stevie/protocol.py
+msgid "Beta waves"
+msgstr "คลื่นเบตา"
+
+#. TRANSLATORS: soundscape that helps you concentrate
+#: src/philips_stevie/protocol.py
+msgid "Focus"
+msgstr "สมาธิ"
+
+#: src/philips_stevie/protocol.py
+msgid "Pink noise"
+msgstr "พิงก์นอยส์"
+
+#. TRANSLATORS: soundscape that covers surrounding noise
+#: src/philips_stevie/protocol.py
+msgid "Sound masking"
+msgstr "กลบเสียงรบกวน"
+
+#: src/philips_stevie/protocol.py
+msgid "5 min"
+msgstr "5 นาที"
+
+#: src/philips_stevie/protocol.py
+msgid "10 min"
+msgstr "10 นาที"
+
+#: src/philips_stevie/protocol.py
+msgid "15 min"
+msgstr "15 นาที"
+
+#: src/philips_stevie/protocol.py
+msgid "30 min"
+msgstr "30 นาที"
+
+#: src/philips_stevie/protocol.py
+msgid "1 h"
+msgstr "1 ชม."
+
+#: src/philips_stevie/protocol.py
+msgid "1 h 30 min"
+msgstr "1 ชม. 30 นาที"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Low"
+msgstr "เบา"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "Medium"
+msgstr "ปานกลาง"
+
+#. TRANSLATORS: sound level
+#: src/philips_stevie/protocol.py
+msgid "High"
+msgstr "ดัง"
+
+#. TRANSLATORS: default name of a nearby Auracast broadcast
+#: src/philips_stevie/protocol.py
+#, python-brace-format
+msgid "Broadcast {number}"
+msgstr "การกระจายเสียง {number}"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ reception (RX)"
+msgstr "การรับ Auracast™ (RX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play a nearby Auracast™ broadcast on the turntable."
+msgstr "เล่นการกระจายเสียง Auracast™ ที่​อยู่​ใกล้​เคียง​บน​เครื่องเล่น​แผ่นเสียง"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Current broadcast"
+msgstr "การกระจายเสียงปัจจุบัน"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/events.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcast selected"
+msgstr "ไม่ได้เลือกการกระจายเสียง"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Refresh"
+msgstr "รีเฟรช"
+
+#. TRANSLATORS: narrow button, searches for nearby broadcasts or devices
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scan"
+msgstr "สแกน"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found"
+msgstr "ไม่พบการกระจายเสียง Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ transmission (TX)"
+msgstr "การส่ง Auracast™ (TX)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast the sound to several Auracast™ speakers or headphones."
+msgstr "กระจายเสียงไปยังลำโพงหรือหูฟัง Auracast™ หลายเครื่อง"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Auracast™ broadcast"
+msgstr "เปิดการกระจายเสียง Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public"
+msgstr "สาธารณะ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Private"
+msgstr "ส่วนตัว"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast privacy"
+msgstr "ความ​เป็น​ส่วนตัว​ของ​การ​กระจาย​เสียง"
+
+#: src/philips_stevie/ui/broadcast.py
+msgid "Password (4–16 characters)"
+msgstr "รหัสผ่าน (4–16 อักขระ)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/sound.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/sound.py
+msgid "Save"
+msgstr "บันทึก"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth output (BT Out)"
+msgstr "เอาต์พุต Bluetooth (BT Out)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Play your records on Bluetooth headphones or a Bluetooth speaker (not needed with RCA)."
+msgstr "เล่น​แผ่นเสียง​ของ​คุณ​ผ่าน​หู​ฟัง​หรือ​ลำโพง Bluetooth (ไม่จำเป็นเมื่อใช้ RCA)"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on Bluetooth output"
+msgstr "เปิดเอาต์พุต Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Paired devices"
+msgstr "อุปกรณ์ที่จับคู่แล้ว"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No paired devices"
+msgstr "ไม่มีอุปกรณ์ที่จับคู่"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth Out discovery"
+msgstr "การค้นหา Bluetooth Out"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search for nearby speakers / headphones"
+msgstr "ค้นหาลำโพง / หูฟังที่อยู่ใกล้เคียง"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "No devices found"
+msgstr "ไม่พบอุปกรณ์"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "LE Audio compatibility"
+msgstr "ความเข้ากันได้กับ LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Next-generation Bluetooth option, available when the Bluetooth source is selected and the Auracast™ broadcast (TX) is off."
+msgstr "ตัวเลือก Bluetooth รุ่นใหม่ ใช้ได้เมื่อเลือกแหล่งเสียง Bluetooth และปิดการกระจายเสียง Auracast™ (TX) อยู่"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Turn on LE Audio"
+msgstr "เปิด LE Audio"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth source only"
+msgstr "เฉพาะแหล่งเสียง Bluetooth"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{address}  •  Connected"
+msgstr "{address}  •  เชื่อมต่อแล้ว"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Disconnect"
+msgstr "ยกเลิกการเชื่อมต่อ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/connection.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connect"
+msgstr "เชื่อมต่อ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Forget this device"
+msgstr "ลืมอุปกรณ์นี้"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected  •  Active"
+msgstr "มีรหัสผ่านป้องกัน  •  ใช้งานอยู่"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast  •  Active"
+msgstr "การกระจายเสียงสาธารณะ  •  ใช้งานอยู่"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Password protected"
+msgstr "มีรหัสผ่านป้องกัน"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Public broadcast"
+msgstr "การกระจายเสียงสาธารณะ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected"
+msgstr "เชื่อมต่อแล้ว"
+
+#. TRANSLATORS: button, joins (starts receiving) an Auracast broadcast
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Join"
+msgstr "เข้าร่วม"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ scan started…"
+msgstr "เริ่มสแกน Auracast™ แล้ว…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Incorrect password for “{name}”. Please try again:"
+msgstr "รหัสผ่านของ “{name}” ไม่ถูกต้อง โปรดลองอีกครั้ง:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "The broadcast “{name}” is protected. Enter the password:"
+msgstr "การกระจายเสียง “{name}” มีการป้องกัน ป้อนรหัสผ่าน:"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password"
+msgstr "รหัสผ่าน Auracast™"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password"
+msgstr "รหัสผ่านการกระจายเสียง"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/widgets.py
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Searching for Bluetooth Out devices…"
+msgstr "กำลังค้นหาอุปกรณ์ Bluetooth Out…"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Bluetooth output (BT Out) is on. The Auracast™ broadcast will turn it off."
+msgstr "เอาต์พุต Bluetooth (BT Out) เปิดอยู่ การกระจายเสียง Auracast™ จะปิดเอาต์พุตนี้"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The current source is Auracast™ (reception). Switch to Phono, Bluetooth or Audio In to broadcast."
+msgstr "แหล่งเสียงปัจจุบันคือ Auracast™ (การรับ) เปลี่ยนเป็น Phono, Bluetooth หรือ​ช่อง​รับ​เสียง​เพื่อ​กระจาย​เสียง"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast mode conflict"
+msgstr "โหมดกระจายเสียงขัดแย้งกัน"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/pages/broadcast.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Continue"
+msgstr "ดำเนินการต่อ"
+
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
+msgid "The password must be 4 to 16 characters long."
+msgstr "รหัสผ่านต้องมีความยาว 4 ถึง 16 อักขระ"
+
+#. TRANSLATORS: title of the section with source, volume and playback
+#: src/philips_stevie/ui/common.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py
+msgid "Listen"
+msgstr "ฟัง"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Sound & EQ"
+msgstr "เสียงและ EQ"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Broadcast"
+msgstr "กระจายเสียง"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/app.py
+msgid "Remote"
+msgstr "รีโมต"
+
+#: src/philips_stevie/ui/common.py src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "{value}%"
+msgstr "{value}%"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Disconnecting…"
+msgstr "กำลังยกเลิกการเชื่อมต่อ…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Disconnected from the turntable."
+msgstr "ยกเลิก​การ​เชื่อม​ต่อ​กับ​เครื่องเล่น​แผ่นเสียง​แล้ว"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/compact.py
+#: src/philips_stevie/win/controller.py
+msgid "Connecting…"
+msgstr "กำลังเชื่อมต่อ…"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Turntable not found / Pairing required"
+msgstr "ไม่พบเครื่องเล่นแผ่นเสียง / ต้องจับคู่ก่อน"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr "1. ตรวจสอบ​ว่า​เครื่องเล่น​แผ่นเสียง​เปิด​อยู่ (เครื่อง​จะ​เข้า​สู่​โหมด​สแตนด์​บาย​หลัง​จาก 15 นาที) และไม่ได้เชื่อมต่อกับแอปมือถือ\n2. หาก​ต้องการ​จับ​คู่​เครื่องเล่น​แผ่นเสียง​กับ​แอป​นี้ ให้กดปุ่มเล่น/หยุดชั่วคราว ({key}) บนเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
+msgid "Close"
+msgstr "ปิด"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Try again"
+msgstr "ลองอีกครั้ง"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Cannot connect"
+msgstr "เชื่อมต่อไม่ได้"
+
+#: src/philips_stevie/ui/connection.py
+msgid "Searching…"
+msgstr "กำลังค้นหา…"
+
+#: src/philips_stevie/ui/connection.py
+#, python-brace-format
+msgid "Bluetooth error: {error}"
+msgstr "ข้อผิดพลาดของ Bluetooth: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connection failed: {error}"
+msgstr "การเชื่อมต่อล้มเหลว: {error}"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Connected to {name}"
+msgstr "เชื่อมต่อกับ {name} แล้ว"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+msgid "Bluetooth connection lost."
+msgstr "การเชื่อมต่อ Bluetooth ขาดหาย"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Not connected"
+msgstr "ไม่ได้เชื่อมต่อ"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Could not send the command over Bluetooth: {error}"
+msgstr "ส่งคำสั่งผ่าน Bluetooth ไม่ได้: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Turntable information"
+msgstr "ข้อมูลเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Model"
+msgstr "รุ่น"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Bluetooth address"
+msgstr "ที่อยู่ Bluetooth"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Detailed versions"
+msgstr "เวอร์ชันโดยละเอียด"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware version"
+msgstr "เวอร์ชันเฟิร์มแวร์"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Pairing"
+msgstr "การจับคู่"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Press Play/Pause ({key}) on the turntable."
+msgstr "กดเล่น/หยุดชั่วคราว ({key}) บนเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "แอป"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
+msgstr "นี่คือโครงการอิสระ ไม่ได้จัดทำ รับรอง หรือสนับสนุนโดย Philips หรือ TP Vision"
+
+#: src/philips_stevie/ui/device.py
+msgid "About"
+msgstr "เกี่ยวกับ"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "ภาษา"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "มีผลหลังจากรีสตาร์ต"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "อัตโนมัติ (ระบบ)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "บันทึกภาษาไม่ได้"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "ภาษา​ใหม่​จะ​ใช้​เมื่อ​คุณ​เปิด​แอป​ครั้ง​ถัด​ไป"
+
+#: src/philips_stevie/ui/device.py
+msgid "Firmware updates"
+msgstr "อัปเดตเฟิร์มแวร์"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips server"
+msgstr "เซิร์ฟเวอร์ทางการของ Philips"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Click “Check” to look for updates."
+msgstr "คลิก “ตรวจสอบ” เพื่อค้นหาอัปเดต"
+
+#. TRANSLATORS: narrow button, checks for a firmware update
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check"
+msgstr "ตรวจสอบ"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "What’s new"
+msgstr "มีอะไรใหม่"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download and install"
+msgstr "ดาวน์โหลดและติดตั้ง"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Local firmware file"
+msgstr "ไฟล์เฟิร์มแวร์ในเครื่อง"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official .bin or .ufw file for TAV3000 (size, CRC32 and model are checked)."
+msgstr "ไฟล์ .bin หรือ .ufw ทางการสำหรับ TAV3000 (มีการตรวจสอบขนาด, CRC32 และรุ่น)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose…"
+msgstr "เลือก…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Cancel update"
+msgstr "ยกเลิกการอัปเดต"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable first to read its firmware version."
+msgstr "เชื่อม​ต่อ​เครื่องเล่น​แผ่นเสียง​ก่อน​เพื่อ​อ่าน​เวอร์ชัน​เฟิร์มแวร์"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Check for updates?"
+msgstr "ตรวจหาอัปเดตหรือไม่"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Contacting the official Philips server…"
+msgstr "กำลัง​ติดต่อ​เซิร์ฟเวอร์​ทางการ​ของ Philips…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Update available: {latest} (current: {current})"
+msgstr "มีอัปเดต: {latest} (ปัจจุบัน: {current})"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Official Philips update."
+msgstr "อัปเดตทางการจาก Philips"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Up to date ({version}): {message}"
+msgstr "เป็นเวอร์ชันล่าสุดแล้ว ({version}): {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Downloading the official firmware…"
+msgstr "กำลังดาวน์โหลดเฟิร์มแวร์ทางการ…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Download finished. An update is already in progress; start the installation again afterwards."
+msgstr "ดาวน์โหลดเสร็จแล้ว ขณะ​นี้​มี​การ​อัปเดต​อื่น​ดำเนิน​อยู่ โปรด​เริ่ม​ติดตั้ง​ใหม่​หลัง​จาก​การ​อัปเดต​นั้น​เสร็จสิ้น"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Download failed: {error}"
+msgstr "ดาวน์โหลดไม่สำเร็จ: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Connect the turntable before starting an update."
+msgstr "เชื่อม​ต่อ​เครื่องเล่น​แผ่นเสียง​ก่อน​เริ่ม​การ​อัปเดต"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Choose a Philips firmware file (.bin / .ufw)"
+msgstr "เลือกไฟล์เฟิร์มแวร์ Philips (.bin / .ufw)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#: src/philips_stevie/win/pages/device.py
+msgid "Turntable disconnected."
+msgstr "เครื่องเล่น​แผ่นเสียง​ถูก​ตัด​การ​เชื่อม​ต่อ​แล้ว"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "The file could not be read: {error}"
+msgstr "อ่านไฟล์ไม่ได้: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Unknown firmware version. Keep the original name of the official file, which contains it (for example “_V55_”)."
+msgstr "ไม่ทราบเวอร์ชันเฟิร์มแวร์ โปรด​ใช้​ชื่อ​เดิม​ของ​ไฟล์​ทางการ​ซึ่ง​มี​เวอร์ชัน​อยู่​ด้วย (เช่น “_V55_”)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (verified with the Philips server)"
+msgstr "MD5: {md5} (ตรวจสอบกับเซิร์ฟเวอร์ Philips แล้ว)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "MD5: {md5} (not verified by the Philips server)"
+msgstr "MD5: {md5} (ไม่​ได้​รับ​การ​ตรวจสอบ​จาก​เซิร์ฟเวอร์ Philips)"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "File: {name}"
+msgstr "ไฟล์: {name}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Size: {size} byte"
+msgid_plural "Size: {size} bytes"
+msgstr[0] "ขนาด: {size} ไบต์"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Target version: {version}"
+msgstr "เวอร์ชันเป้าหมาย: {version}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Warning: {message}"
+msgstr "คำเตือน: {message}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
+msgstr "เวอร์ชันนี้ติดตั้งอยู่แล้ว การ​เปรียบเทียบ​เวอร์ชัน​จึง​ไม่​สามารถ​พิสูจน์​ได้​ว่า​การ​อัปเดต​สำเร็จ"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+msgstr "ห้าม​ปิด​เครื่องเล่น​แผ่นเสียง​หรือ Bluetooth โดย​เด็ดขาด​จน​กว่า​การ​ถ่าย​โอน​จะ​เสร็จ​สมบูรณ์"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install this firmware update?"
+msgstr "ติดตั้ง​อัปเดต​เฟิร์มแวร์​นี้​หรือ​ไม่"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Install now"
+msgstr "ติดตั้งทันที"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Firmware rejected"
+msgstr "เฟิร์มแวร์ถูกปฏิเสธ"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "{reason}\n\nNothing was sent to the turntable."
+msgstr "{reason}\n\nไม่มีการส่งข้อมูลใดๆ ไปยังเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "The update could not be started: {error}"
+msgstr "เริ่มการอัปเดตไม่ได้: {error}"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Restarting…"
+msgstr "กำลังรีสตาร์ต…"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Could not reconnect to the turntable."
+msgstr "เชื่อม​ต่อ​กับ​เครื่องเล่น​แผ่นเสียง​อีก​ครั้ง​ไม่​ได้"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+#, python-brace-format
+msgid "Checking the result: reconnecting to the turntable (attempt {attempt} of {total})…"
+msgstr "กำลังตรวจสอบผล: เชื่อม​ต่อ​กับ​เครื่องเล่น​แผ่นเสียง​อีก​ครั้ง (ครั้งที่ {attempt} จาก {total})…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The turntable now accepts this computer."
+msgstr "เครื่องเล่น​แผ่นเสียง​ยอมรับ​คอมพิวเตอร์​เครื่อง​นี้​แล้ว"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/sonic.py
+#, python-brace-format
+msgid "Playing: {name}"
+msgstr "กำลังเล่น: {name}"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/sonic.py
+#: src/philips_stevie/win/pages/sonic.py
+msgid "Stopped"
+msgstr "หยุดแล้ว"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Search in progress…"
+msgstr "กำลังค้นหา…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Scanning for Auracast™…"
+msgstr "กำลังสแกนหา Auracast™…"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ broadcasts found."
+msgstr "พบการกระจายเสียง Auracast™"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No Auracast™ broadcasts found."
+msgstr "ไม่พบการกระจายเสียง Auracast™"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "No broadcasts found"
+msgstr "ไม่พบการกระจายเสียง"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "The Auracast™ scan failed."
+msgstr "การสแกน Auracast™ ล้มเหลว"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Connected to the Auracast™ broadcast."
+msgstr "เชื่อมต่อกับการกระจายเสียง Auracast™ แล้ว"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "This Auracast™ broadcast could not be joined."
+msgstr "เข้าร่วมการกระจายเสียง Auracast™ นี้ไม่ได้"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/pages/broadcast.py
+msgid "Auracast™ password saved."
+msgstr "บันทึกรหัสผ่าน Auracast™ แล้ว"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "The source cannot be changed right now."
+msgstr "เปลี่ยน​แหล่ง​เสียง​ไม่​ได้​ใน​ขณะ​นี้"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/widgets.py
+msgid "Mute (M)"
+msgstr "ปิดเสียง (M)"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/ui/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Unmute (M)"
+msgstr "เลิกปิดเสียง (M)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Audio source"
+msgstr "แหล่งเสียง"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down (↓)"
+msgstr "ลดระดับเสียง (↓)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up (↑)"
+msgstr "เพิ่มระดับเสียง (↑)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Previous"
+msgstr "ก่อนหน้า"
+
+#. TRANSLATORS: "Space" is the space bar
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Play / Pause (Space)"
+msgstr "เล่น / หยุดชั่วคราว (Spacebar)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/remote.py
+#: src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/pages/remote.py
+msgid "Next"
+msgstr "ถัดไป"
+
+#. TRANSLATORS: keyboard shortcuts; "Space" is the space bar, M is the M key
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Space: play/pause  •  M: mute  •  ↑/↓: volume  •  1–4: source"
+msgstr "Spacebar: เล่น/หยุดชั่วคราว  •  M: ปิดเสียง  •  ↑/↓: ระดับเสียง  •  1–4: แหล่งเสียง"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+msgid "Quick EQ preset (PC)"
+msgstr "พรีเซ็ต EQ ด่วน (PC)"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/pages/listen.py
+#: src/philips_stevie/win/widgets.py
+msgid "Saved preset"
+msgstr "พรีเซ็ตที่บันทึกไว้"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
+msgid "Apply"
+msgstr "ใช้"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Power / Standby"
+msgstr "เปิดเครื่อง / สแตนด์บาย"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth (long press: pairing mode)"
+msgstr "Bluetooth (กดค้าง: โหมดจับคู่)"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Bluetooth pairing command sent"
+msgstr "ส่งคำสั่งจับคู่ Bluetooth แล้ว"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume +"
+msgstr "ระดับเสียง +"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Play / Pause"
+msgstr "เล่น / หยุดชั่วคราว"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Volume −"
+msgstr "ระดับเสียง −"
+
+#: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
+msgid "Sound style (EQ)"
+msgstr "สไตล์เสียง (EQ)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "รีเฟรชสถานะ (Ctrl+R)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "โหมดมินิ (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#: src/philips_stevie/win/compact.py
+msgid "Standby / Power"
+msgstr "สแตนด์บาย / เปิดเครื่อง"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer."
+msgstr "ต้องจับคู่ก่อน: กดปุ่มเล่น/หยุดชั่วคราว ({key}) บน​เครื่องเล่น​แผ่นเสียง​เพื่อ​อนุญาต​คอมพิวเตอร์​เครื่อง​นี้"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "I pressed it"
+msgstr "กดแล้ว"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "Full view (Ctrl+M)"
+msgstr "มุมมองเต็ม (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Connect / Disconnect"
+msgstr "เชื่อมต่อ / ยกเลิกการเชื่อมต่อ"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
+msgid "EQ preset"
+msgstr "พรีเซ็ต EQ"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Built-in Sonic mode"
+msgstr "โหมด Sonic ในตัว"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscapes played by the turntable itself (no audio from the PC or phone)."
+msgstr "เสียง​บรรยากาศ​ที่​เล่น​จาก​เครื่องเล่น​แผ่นเสียง​เอง (ไม่ใช้เสียงจาก PC หรือโทรศัพท์)"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Soundscape"
+msgstr "เสียงบรรยากาศ"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Status"
+msgstr "สถานะ"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Start"
+msgstr "เริ่ม"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Stop"
+msgstr "หยุด"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Sleep timer"
+msgstr "ตั้งเวลาปิด"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Volume presets"
+msgstr "ระดับเสียงสำเร็จรูป"
+
+#: src/philips_stevie/ui/sonic.py src/philips_stevie/win/pages/sonic.py
+msgid "Fine adjustment"
+msgstr "ปรับละเอียด"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Built-in sound style"
+msgstr "สไตล์เสียงในตัว"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "PC presets"
+msgstr "พรีเซ็ตบน PC"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save current settings"
+msgstr "บันทึกการตั้งค่าปัจจุบัน"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "e.g. Vinyl, evening"
+msgstr "เช่น แผ่นเสียงยามเย็น"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Save a new PC preset"
+msgstr "บันทึกพรีเซ็ตใหม่บน PC"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Delete this preset"
+msgstr "ลบพรีเซ็ตนี้"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Bass & Treble"
+msgstr "เสียงทุ้มและเสียงแหลม"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset bass and treble"
+msgstr "รีเซ็ตเสียงทุ้มและเสียงแหลม"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "7-band equalizer (Custom)"
+msgstr "อีควอไลเซอร์ 7 ย่าน (กำหนดเอง)"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Reset the 7-band equalizer"
+msgstr "รีเซ็ตอีควอไลเซอร์ 7 ย่าน"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "{frequency} band"
+msgstr "ย่าน {frequency}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+msgid "Enter a name for the preset."
+msgstr "ป้อนชื่อพรีเซ็ต"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset saved: {name}"
+msgstr "บันทึกพรีเซ็ตแล้ว: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "Preset deleted: {name}"
+msgstr "ลบพรีเซ็ตแล้ว: {name}"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "Bass and treble reset."
+msgstr "รี​เซ็ต​เสียง​ทุ้ม​และ​เสียง​แหลม​แล้ว"
+
+#: src/philips_stevie/ui/sound.py src/philips_stevie/win/controller.py
+msgid "7-band equalizer reset."
+msgstr "รีเซ็ตอีควอไลเซอร์ 7 ย่านแล้ว"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Turn it on, disconnect the mobile app, then press its Play/Pause button ({key})."
+msgstr "เปิดเครื่อง ยกเลิกการเชื่อมต่อกับแอปมือถือ แล้วกดปุ่มเล่น/หยุดชั่วคราว ({key}) บนเครื่อง"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Pairing: press Play/Pause ({key}) on the turntable."
+msgstr "การจับคู่: กดเล่น/หยุดชั่วคราว ({key}) บนเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "{title} (Ctrl+{number})"
+msgstr "{title} (Ctrl+{number})"
+
+#: src/philips_stevie/win/app.py
+msgid "Mini mode"
+msgstr "โหมดมินิ"
+
+#: src/philips_stevie/win/app.py
+msgid "Standby"
+msgstr "สแตนด์บาย"
+
+#: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
+msgid "Turntable not found"
+msgstr "ไม่พบเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/win/app.py
+msgid "FOLDER"
+msgstr "โฟลเดอร์"
+
+#: src/philips_stevie/win/app.py
+msgid "Save a screenshot of each view, then quit"
+msgstr "บันทึก​ภาพ​หน้า​จอ​ของ​แต่ละ​มุมมอง​แล้ว​ออก"
+
+#: src/philips_stevie/win/ble.py
+msgid "No Bluetooth adapter was detected on this PC."
+msgstr "ไม่พบอะแดปเตอร์ Bluetooth บน PC เครื่องนี้"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth adapter of this PC does not support Bluetooth Low Energy (BLE)."
+msgstr "อะแดปเตอร์ Bluetooth ของ PC เครื่องนี้ไม่รองรับ Bluetooth พลังงานต่ำ (BLE)"
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth is turned off. Turn it on in Windows settings, then try again."
+msgstr "Bluetooth ปิดอยู่ เปิดในการตั้งค่า Windows แล้วลองอีกครั้ง"
+
+#. TRANSLATORS: “Privacy & security” is a section of the Windows settings; use its name in your language
+#: src/philips_stevie/win/ble.py
+msgid "Windows denies access to Bluetooth. Allow it in Privacy & security."
+msgstr "Windows ปฏิเสธการเข้าถึง Bluetooth โปรดอนุญาตใน “ความเป็นส่วนตัวและความปลอดภัย”"
+
+#: src/philips_stevie/win/ble.py
+msgid "Access to Bluetooth is blocked by the administrator of this PC."
+msgstr "ผู้ดูแลระบบของ PC เครื่องนี้บล็อกการเข้าถึง Bluetooth"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "The Bluetooth module “bleak” cannot be used: {error}"
+msgstr "ใช้โมดูล Bluetooth “bleak” ไม่ได้: {error}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth unavailable: {error}"
+msgstr "Bluetooth ใช้งานไม่ได้: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Bluetooth connection has been shut down."
+msgstr "การเชื่อมต่อ Bluetooth ถูกปิดแล้ว"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out."
+msgstr "หมดเวลา"
+
+#: src/philips_stevie/win/ble.py
+msgid "Connection canceled."
+msgstr "ยกเลิกการพยายามเชื่อมต่อแล้ว"
+
+#: src/philips_stevie/win/ble.py
+msgid "Could not connect to the turntable: timed out."
+msgstr "เชื่อม​ต่อ​กับ​เครื่องเล่น​แผ่นเสียง​ไม่​ได้: หมดเวลา"
+
+#: src/philips_stevie/win/ble.py
+msgid "Connecting to the saved turntable…"
+msgstr "กำลัง​เชื่อม​ต่อ​กับ​เครื่องเล่น​แผ่นเสียง​ที่​บันทึก​ไว้…"
+
+#. TRANSLATORS: name of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "saved address"
+msgstr "ที่อยู่ที่บันทึกไว้"
+
+#: src/philips_stevie/win/ble.py
+msgid "Searching for the turntable…"
+msgstr "กำลังค้นหาเครื่องเล่นแผ่นเสียง…"
+
+#: src/philips_stevie/win/ble.py
+msgid "The Philips turntable was not found over Bluetooth. Check that it is on and that no other device (mobile app, another PC) is connected to it."
+msgstr "ไม่พบเครื่องเล่นแผ่นเสียง Philips ผ่าน Bluetooth ตรวจสอบ​ว่า​เครื่อง​เปิด​อยู่​และ​ไม่​มี​อุปกรณ์​อื่น (แอปมือถือ, PC เครื่องอื่น) เชื่อมต่ออยู่"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Connecting to {name} (attempt {number}/{total})…"
+msgstr "กำลังเชื่อมต่อกับ {name} (ครั้งที่ {number}/{total})…"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "attempt {number}"
+msgstr "ครั้งที่ {number}"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Could not connect to {name} ({count} attempt): {error}"
+msgid_plural "Could not connect to {name} ({count} attempts): {error}"
+msgstr[0] "เชื่อมต่อกับ {name} ไม่ได้ (พยายาม {count} ครั้ง): {error}"
+
+#. TRANSLATORS: result of a connection attempt in the diagnostic report
+#: src/philips_stevie/win/ble.py
+msgid "canceled"
+msgstr "ยกเลิกแล้ว"
+
+#: src/philips_stevie/win/ble.py
+msgid "The connection timed out."
+msgstr "หมดเวลาการเชื่อมต่อ"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while turning on notifications."
+msgstr "หมดเวลาขณะเปิดการแจ้งเตือน"
+
+#: src/philips_stevie/win/ble.py
+msgid "Philips turntable"
+msgstr "เครื่องเล่นแผ่นเสียง Philips"
+
+#: src/philips_stevie/win/ble.py
+msgid "The control service cannot be reached: another program on this PC may already be using the turntable."
+msgstr "เข้าถึงบริการควบคุมไม่ได้: โปรแกรมอื่นบน PC เครื่อง​นี้​อาจ​กำลัง​ใช้​เครื่องเล่น​แผ่นเสียง​อยู่"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while starting the search."
+msgstr "หมดเวลาขณะเริ่มการค้นหา"
+
+#: src/philips_stevie/win/ble.py
+#, python-brace-format
+msgid "Bluetooth search failed: {error}"
+msgstr "การค้นหา Bluetooth ล้มเหลว: {error}"
+
+#: src/philips_stevie/win/ble.py
+msgid "Timed out while stopping the search."
+msgstr "หมดเวลาขณะหยุดการค้นหา"
+
+#: src/philips_stevie/win/ble.py
+msgid "The disconnection timed out."
+msgstr "หมดเวลาการยกเลิกการเชื่อมต่อ"
+
+#: src/philips_stevie/win/ble.py
+msgid "The turntable did not answer in time."
+msgstr "เครื่องเล่น​แผ่นเสียง​ไม่​ตอบ​กลับ​ภายใน​เวลา​ที่​กำหนด"
+
+#: src/philips_stevie/win/ble.py
+msgid "Another Bluetooth operation is still blocking the connection."
+msgstr "การทำงานอื่นของ Bluetooth ยังคงขัดขวางการเชื่อมต่อ"
+
+#: src/philips_stevie/win/ble.py
+msgid "Bluetooth link lost."
+msgstr "ลิงก์ Bluetooth ขาดหาย"
+
+#: src/philips_stevie/win/cli.py
+msgid "If Stevie Control is open on this PC, close it or disconnect it there, then try again."
+msgstr "หากเปิด Stevie Control อยู่บน PC เครื่องนี้ ให้​ปิด​แอป​หรือ​ยกเลิก​การ​เชื่อม​ต่อ​เครื่องเล่น​แผ่นเสียง​ใน​แอป แล้วลองอีกครั้ง"
+
+#: src/philips_stevie/win/cli.py
+msgid "Press the Play/Pause button (▶⏸) on the turntable to pair it."
+msgstr "กดปุ่มเล่น/หยุดชั่วคราว (▶⏸) บน​เครื่องเล่น​แผ่นเสียง​เพื่อ​จับ​คู่"
+
+#: src/philips_stevie/win/compact.py
+msgid "Full view"
+msgstr "มุมมองเต็ม"
+
+#: src/philips_stevie/win/compact.py
+msgid "Cancel connection"
+msgstr "ยกเลิกการพยายามเชื่อมต่อ"
+
+#: src/philips_stevie/win/compact.py
+msgid "Disconnecting"
+msgstr "กำลังยกเลิกการเชื่อมต่อ"
+
+#: src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "หยุดการกระจายเสียง Auracast™ ก่อน (ส่วน “กระจายเสียง”)"
+
+#: src/philips_stevie/win/diag.py
+msgid "connection lost"
+msgstr "การเชื่อมต่อขาดหาย"
+
+#: src/philips_stevie/win/diag.py
+msgid "no answer"
+msgstr "ไม่มีการตอบกลับ"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "FAILED, {error}"
+msgstr "ล้มเหลว, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{count} byte"
+msgid_plural "{count} bytes"
+msgstr[0] "{count} ไบต์"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{value} (write {write} s, answer {answer} s)"
+msgstr "{value} (เขียน {write} วิ, ตอบกลับ {answer} วิ)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Bluetooth diagnostics (read only): {date}, {system}"
+msgstr "การวินิจฉัย Bluetooth (อ่านอย่างเดียว): {date}, {system}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter or search: FAILED, {error}"
+msgstr "อะแดปเตอร์หรือการค้นหา: ล้มเหลว, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Adapter: present. {duration} s scan: {count} device seen."
+msgid_plural "Adapter: present. {duration} s scan: {count} devices seen."
+msgstr[0] "อะแดปเตอร์: มี สแกน {duration} วิ: พบอุปกรณ์ {count} เครื่อง"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "{name} [{address}], address type: {type}, {rssi} dBm"
+msgstr "{name} [{address}], ประเภทที่อยู่: {type}, {rssi} dBm"
+
+#: src/philips_stevie/win/diag.py
+msgid "No Philips turntable among them (off, in standby or already connected elsewhere?)"
+msgstr "ไม่มีเครื่องเล่นแผ่นเสียง Philips ในรายการ (ปิดอยู่ อยู่ในโหมดสแตนด์บาย หรือ​เชื่อม​ต่อ​กับ​อุปกรณ์​อื่น​อยู่​แล้ว?)"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Attempt “{name}”: {result} ({duration} s)"
+msgstr "ความพยายาม “{name}”: {result} ({duration} วิ)"
+
+#: src/philips_stevie/win/diag.py
+msgid "succeeded"
+msgstr "สำเร็จ"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: FAILED after {duration} s, {error}"
+msgstr "การเชื่อมต่อ: ล้มเหลวหลังจาก {duration} วิ, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection: {name} [{address}] in {duration} s, MTU {mtu}"
+msgstr "การเชื่อมต่อ: {name} [{address}] ใน {duration} วิ, MTU {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: succeeded in {duration} s, final MTU {mtu}"
+msgstr "การยกเลิกการเชื่อมต่อ: สำเร็จใน {duration} วิ, MTU สุดท้าย {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Disconnection: TIMED OUT after {duration} s, final MTU {mtu}"
+msgstr "การยกเลิกการเชื่อมต่อ: หมดเวลาหลังจาก {duration} วิ, MTU สุดท้าย {mtu}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: succeeded in {duration} s, {count} attempt"
+msgid_plural "Cycle {number}/{total}: succeeded in {duration} s, {count} attempts"
+msgstr[0] "รอบ {number}/{total}: สำเร็จใน {duration} วิ, พยายาม {count} ครั้ง"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Cycle {number}/{total}: FAILED after {duration} s, {count} attempt: {error}"
+msgid_plural "Cycle {number}/{total}: FAILED after {duration} s, {count} attempts: {error}"
+msgstr[0] "รอบ {number}/{total}: ล้มเหลวหลังจาก {duration} วิ, พยายาม {count} ครั้ง: {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Read: FAILED, {error}"
+msgstr "การอ่าน: ล้มเหลว, {error}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed cycles: {failed}/{total}"
+msgstr "รอบที่ล้มเหลว: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Failed attempts: {failed}/{total}"
+msgstr "ความพยายามที่ล้มเหลว: {failed}/{total}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Unexpected disconnections: {count}"
+msgstr "การเชื่อมต่อขาดหายโดยไม่คาดคิด: {count}"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "Connection time: {min} s min., {median} s median, {max} s max."
+msgstr "เวลาเชื่อมต่อ: ต่ำสุด {min} วิ, มัธยฐาน {median} วิ, สูงสุด {max} วิ"
+
+#: src/philips_stevie/win/diag.py
+msgid "Bluetooth diagnostics of the turntable, read only (no setting is changed)."
+msgstr "การวินิจฉัย Bluetooth ของเครื่องเล่นแผ่นเสียง อ่านอย่างเดียว (ไม่มีการเปลี่ยนการตั้งค่าใดๆ)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Connection/disconnection cycles (default: 20)"
+msgstr "จำนวนรอบการเชื่อมต่อ/ยกเลิกการเชื่อมต่อ (ค่าเริ่มต้น: 20)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Length of the first scan in seconds (default: 8)"
+msgstr "ระยะ​เวลา​ของ​การ​สแกน​ครั้ง​แรก​เป็น​วินาที (ค่าเริ่มต้น: 8)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Pause between two cycles in seconds (default: 1)"
+msgstr "เวลา​พัก​ระหว่าง​แต่ละ​รอบ​เป็น​วินาที (ค่าเริ่มต้น: 1)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Address to try first (otherwise the saved one)"
+msgstr "ที่อยู่ที่จะลองก่อน (หากไม่ระบุ จะใช้ที่อยู่ที่บันทึกไว้)"
+
+#: src/philips_stevie/win/diag.py
+msgid "Scan again at each cycle, without the saved address"
+msgstr "สแกน​ใหม่​ทุก​รอบ​โดย​ไม่​ใช้​ที่​อยู่​ที่​บันทึก​ไว้"
+
+#: src/philips_stevie/win/diag.py
+msgid "Also write the report in JSON format"
+msgstr "เขียนรายงานในรูปแบบ JSON ด้วย"
+
+#: src/philips_stevie/win/diag.py
+#, python-brace-format
+msgid "JSON report: {path}"
+msgstr "รายงาน JSON: {path}"
+
+#: src/philips_stevie/win/language.py
+msgid "Cut"
+msgstr "ตัด"
+
+#: src/philips_stevie/win/language.py
+msgid "Copy"
+msgstr "คัดลอก"
+
+#: src/philips_stevie/win/language.py
+msgid "Paste"
+msgstr "วาง"
+
+#: src/philips_stevie/win/language.py
+msgid "Undo"
+msgstr "เลิกทำ"
+
+#: src/philips_stevie/win/language.py
+msgid "Select all"
+msgstr "เลือกทั้งหมด"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast view"
+msgstr "มุมมองการกระจายเสียง"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "4 to 16 characters"
+msgstr "4 ถึง 16 อักขระ"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Password"
+msgstr "รหัสผ่าน"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Broadcast password, 4 to 16 characters"
+msgstr "รหัสผ่านการกระจายเสียง 4 ถึง 16 อักขระ"
+
+#: src/philips_stevie/win/pages/broadcast.py
+msgid "Unnamed broadcast"
+msgstr "การกระจายเสียงที่ไม่มีชื่อ"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "{action}: {name}"
+msgstr "{action}: {name}"
+
+#: src/philips_stevie/win/pages/broadcast.py
+#, python-brace-format
+msgid "Forget this device: {name}"
+msgstr "ลืมอุปกรณ์นี้: {name}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update successful"
+msgstr "อัปเดตสำเร็จ"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update failed"
+msgstr "อัปเดตไม่สำเร็จ"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Result not verified"
+msgstr "ยังไม่ได้ยืนยันผล"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Firmware update"
+msgstr "อัปเดตเฟิร์มแวร์"
+
+#: src/philips_stevie/win/pages/device.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "เวอร์ชัน {version}"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 หรือใหม่กว่า"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Download"
+msgstr "ดาวน์โหลด"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "เฟิร์มแวร์ Philips"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Update in progress"
+msgstr "กำลังอัปเดต"
+
+#: src/philips_stevie/win/pages/device.py
+msgid "Verification"
+msgstr "การยืนยันผล"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Pause"
+msgstr "หยุดชั่วคราว"
+
+#: src/philips_stevie/win/pages/listen.py
+msgid "Play"
+msgstr "เล่น"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "Active"
+msgstr "ใช้งานอยู่"
+
+#: src/philips_stevie/win/pages/remote.py
+msgid "PAIRING: long press on Bluetooth"
+msgstr "PAIRING: กดปุ่ม Bluetooth ค้างไว้"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Preset name"
+msgstr "ชื่อพรีเซ็ต"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "B: flat 0 dB"
+msgstr "B: แบบราบ 0 dB"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Return to my curve"
+msgstr "กลับไปที่เส้นโค้งของฉัน"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restore my curve"
+msgstr "คืนค่าเส้นโค้งของฉัน"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Restores the curve you had before comparing with flat"
+msgstr "คืน​ค่า​เส้น​โค้ง​ที่​คุณ​ใช้​ก่อน​เปรียบเทียบ​กับ​แบบ​ราบ"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "A: my curve"
+msgstr "A: เส้นโค้งของฉัน"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "Compare with flat (0 dB)"
+msgstr "เปรียบเทียบกับแบบราบ (0 dB)"
+
+#: src/philips_stevie/win/pages/sound.py
+#, python-brace-format
+msgid "A/B comparison, {state}"
+msgstr "การเปรียบเทียบ A/B, {state}"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be saved."
+msgstr "บันทึกพรีเซ็ตไม่ได้"
+
+#: src/philips_stevie/win/pages/sound.py
+msgid "The preset could not be deleted."
+msgstr "ลบพรีเซ็ตไม่ได้"
+
+#: src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "เปิด"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Off"
+msgstr "ปิด"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume down"
+msgstr "ลดระดับเสียง"
+
+#: src/philips_stevie/win/widgets.py
+msgid "Volume up"
+msgstr "เพิ่มระดับเสียง"
+
+#: src/philips_stevie/win/widgets.py
+#, python-brace-format
+msgid "Equalizer curve: {values}"
+msgstr "เส้นโค้งอีควอไลเซอร์: {values}"
