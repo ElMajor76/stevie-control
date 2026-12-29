@@ -9,6 +9,13 @@
 
 Stevie Control does from a computer what the mobile app does from a phone, over Bluetooth Low Energy. It does not play the computer's sound: it controls the turntable.
 
+| Windows 11 | Linux |
+|:---:|:---:|
+| ![Listen section on Windows: source, volume and playback](docs/screenshots/windows-listen-en.png) | ![Sound section on Linux: sound styles and 7-band equalizer](docs/screenshots/linux-sound-en.png) |
+| ![Remote control on Windows, dark theme](docs/screenshots/windows-remote-en.png) | ![Sonic section on Linux, dark theme](docs/screenshots/linux-sonic-en.png) |
+
+*Screenshots made with a simulated turntable.*
+
 ## Features
 
 - **Listen**: source (phono, Bluetooth, Audio In, Auracast™), volume, mute, play/pause, previous, next.

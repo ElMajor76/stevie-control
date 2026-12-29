@@ -35,7 +35,7 @@ REQUIRED = (
     "scripts/i18n.py", "scripts/make_release.py", "scripts/collect_licenses.py", "po/philips-stevie.pot",
 )
 PATTERNS = (
-    "docs/alternative-icons/*.svg", "docs/alternative-icons/*.png", ".github/ISSUE_TEMPLATE/*.md",
+    "docs/alternative-icons/*.svg", "docs/alternative-icons/*.png", "docs/screenshots/*.png", ".github/ISSUE_TEMPLATE/*.md",
     "src/philips_stevie/**/*.py", "src/philips_stevie/locale/*/LC_MESSAGES/philips-stevie.mo",
     "tests/test_*.py", "po/*.po",
     "packaging/*.py", "packaging/*.spec", "packaging/*.txt", "packaging/linux/*.desktop", "packaging/linux/*.xml",

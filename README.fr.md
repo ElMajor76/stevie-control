@@ -9,6 +9,13 @@
 
 Stevie Control fait depuis un ordinateur ce que l'application mobile fait depuis un téléphone, en Bluetooth Low Energy. Il ne diffuse pas le son de l'ordinateur : il commande la platine.
 
+| Windows 11 | Linux |
+|:---:|:---:|
+| ![Section Écoute sous Windows : source, volume et lecture](docs/screenshots/windows-listen-fr.png) | ![Section Son sous Linux : styles sonores et égaliseur 7 bandes](docs/screenshots/linux-sound-fr.png) |
+| ![Télécommande sous Windows, thème sombre](docs/screenshots/windows-remote-fr.png) | ![Section Sonic sous Linux, thème sombre](docs/screenshots/linux-sonic-fr.png) |
+
+*Captures faites avec une platine simulée.*
+
 ## Fonctions
 
 - **Écoute** : source (phono, Bluetooth, Audio In, Auracast™), volume, sourdine, lecture/pause, précédent, suivant.
