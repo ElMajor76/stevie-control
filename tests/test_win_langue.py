@@ -6,6 +6,7 @@ import gettext
 import math
 import os
 import re
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -301,6 +302,27 @@ class LanguageChoiceTest(_WindowCase):
         text = "\n".join(label.text() for label in self.win.pages["device"].about_labels)
         for part in ("non officielle", "TP Vision", "GPL 3.0"):
             self.assertIn(part, text)
+
+
+class ScalingTests(unittest.TestCase):
+    """Affichage agrandi par Windows (réglage courant sur les ordinateurs portables)."""
+
+    def test_buttons_are_not_cut(self) -> None:
+        code = (
+            "from PySide6.QtWidgets import QApplication; app = QApplication([])\n"
+            "from philips_stevie.win.widgets import MainButton, TextButton\n"
+            "for text in ('Start', 'Stop', 'Check', 'Lancer', 'Vérifier', 'Rechercher', 'Aktualisieren'):\n"
+            "    for kind in (MainButton, TextButton):\n"
+            "        button = kind(text); button.show(); button.adjustSize(); app.processEvents()\n"
+            "        assert not button.is_cut(), (text, button.width())\n"
+        )
+        for scale in ("1.25", "1.5", "2"):
+            with self.subTest(scale=scale):
+                env = {**os.environ, "QT_SCALE_FACTOR": scale, "PYTHONPATH": os.pathsep.join(sys.path), "PYTHONUTF8": "1"}
+                if sys.platform == "win32":
+                    env["QT_QPA_PLATFORM"] = "windows"  # l'affichage « offscreen » arrondit les largeurs
+                done = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, encoding="utf-8", errors="replace", timeout=60)
+                self.assertEqual(done.returncode, 0, done.stderr[-500:])
 
 
 if __name__ == "__main__":

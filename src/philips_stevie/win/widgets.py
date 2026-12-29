@@ -6,10 +6,11 @@ import logging
 import sys
 import time
 import unicodedata
+from math import ceil
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
@@ -353,22 +354,25 @@ class FitText:
     def _padding(self) -> int:
         return 52 if self.property("hasIcon") else 28  # marges de la feuille de style, bordure et icône
 
-    def _metrics(self, size: int) -> QFontMetrics:
+    def _metrics(self, size: int) -> QFontMetricsF:
         font = QFont(self.font())
         font.setPixelSize(size)
-        return QFontMetrics(font)
+        # Largeurs exactes : arrondies, elles coupent le texte quand Windows agrandit l'affichage.
+        return QFontMetricsF(font, self)
 
     def text_width(self, shrink: int = 0) -> int:
         """Largeur demandée par le texte entier, marges comprises."""
-        return self._metrics(self._size - shrink).horizontalAdvance(self._full) + self._padding()
+        return ceil(self._metrics(self._size - shrink).horizontalAdvance(self._full)) + self._padding()
 
     def _fit(self) -> None:
         room = max(0, self.width() - self._padding())
         for size in range(self._size, self._size - self.SHRINK - 1, -1):
             metrics = self._metrics(size)
             if metrics.horizontalAdvance(self._full) <= room:
+                shown = self._full
                 break
-        shown = metrics.elidedText(self._full, Qt.TextElideMode.ElideRight, room)
+        else:
+            shown = metrics.elidedText(self._full, Qt.TextElideMode.ElideRight, room)
         self._cut = shown != self._full
         if self.font().pixelSize() != size:
             font = QFont(self.font())
