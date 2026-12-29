@@ -51,6 +51,8 @@ PySide6-Fluent-Widgets is under GPL-3.0, so the code of `StevieControl.exe` as a
 2. Offer the complete corresponding source in the same place: the Stevie Control source archive of the same version (made by `scripts/make_release.py`), which includes the build scripts, and the source of the bundled GPL and LGPL components in the versions listed above. The GPL accepts a clear link to another server, but whoever publishes the `.exe` must make sure the source stays available there; keeping copies of the archives is safer.
 3. Add no restriction to the rights given by these licenses.
 
+For the programs published on the [releases page](https://github.com/ElMajor76/stevie-control/releases), the source of Qt (qtbase, qtsvg, qtimageformats), PySide6, PySide6-Fluent-Widgets and PySideSix-Frameless-Window is in `stevie-control-…-windows-third-party-sources.tar`, next to them.
+
 If you build with other versions, update the table.
 
 ### Points that are not settled

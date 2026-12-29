@@ -63,6 +63,10 @@ py -3.12 -m venv .venv
 
 To check Bluetooth without changing any setting: `python -m philips_stevie.win.diag`, with `PYTHONPATH=src`.
 
+## Building the Linux packages
+
+With Podman, `packaging/linux/build_packages.sh` creates the `.rpm` and the `.deb` in `dist/`. Each one is built in a container, so nothing is installed on your system.
+
 ## Making a source archive
 
 ```bash

@@ -39,8 +39,9 @@ PATTERNS = (
     "src/philips_stevie/**/*.py", "src/philips_stevie/locale/*/LC_MESSAGES/philips-stevie.mo",
     "tests/test_*.py", "po/*.po",
     "packaging/*.py", "packaging/*.spec", "packaging/*.txt", "packaging/linux/*.desktop", "packaging/linux/*.xml",
+    "packaging/linux/*.spec", "packaging/linux/*.sh",
 )
-EXECUTABLE = {"philips-stevie", "stevie-ctl"}
+EXECUTABLE = {"philips-stevie", "stevie-ctl", "packaging/linux/build_packages.sh"}
 FORBIDDEN_PARTS = {"reverse", "tools", "dist", "build", "__pycache__", "WINDOWS_HANDOFF.md"}
 BINARY = {".png", ".mo"}
 

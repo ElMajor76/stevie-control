@@ -35,6 +35,17 @@ Rien d'autre dans Stevie Control n'utilise Internet.
 
 ## Installation sous Linux
 
+Téléchargez le paquet de votre système depuis la [page des versions](https://github.com/ElMajor76/stevie-control/releases), puis lancez dans le dossier de téléchargement :
+
+```bash
+sudo dnf install ./stevie-control-*.noarch.rpm   # Fedora 40 ou plus récent
+sudo apt install ./stevie-control_*_all.deb      # Debian 13, Ubuntu 24.04 ou plus récent
+```
+
+Stevie Control apparaît alors dans le menu des applications, et `stevie-ctl` fonctionne dans un terminal. Essayé sur Fedora 45, Debian 13 et Ubuntu 24.04.
+
+### Sans paquet
+
 Il faut Python 3.11 ou plus récent, GTK 4, Libadwaita 1.4 ou plus récent, PyGObject, Pycairo et BlueZ. Par exemple :
 
 ```bash
@@ -60,7 +71,7 @@ sed "s|^Exec=.*|Exec=\"$PWD/philips-stevie\"|" packaging/linux/io.github.philips
 
 ## Installation sous Windows 11
 
-Téléchargez `StevieControl.exe` (l'application) et, pour la ligne de commande, `stevie-ctl.exe` depuis la page du projet. Il n'y a rien à installer. Les programmes ne sont pas signés : Windows peut afficher un avertissement au premier lancement.
+Téléchargez `stevie-control-…-windows.zip` depuis la [page des versions](https://github.com/ElMajor76/stevie-control/releases) et décompressez-le. Il contient `StevieControl.exe` (l'application) et `stevie-ctl.exe` (la ligne de commande). Il n'y a rien à installer. Les programmes ne sont pas signés : Windows peut afficher un avertissement au premier lancement.
 
 Pour les fabriquer vous-même, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
 

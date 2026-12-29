@@ -26,7 +26,7 @@ SIDEBAR_SECTIONS: list[tuple[str, str, str]] = [
     ("sonic", "Sonic", "weather-clear-night-symbolic"),
     ("broadcast", N_("Broadcast"), "bluetooth-active-symbolic"),
     ("remote", N_("Remote"), "input-gaming-symbolic"),
-    ("device", N_("Turntable"), "system-software-update-symbolic"),
+    ("device", N_("Turntable"), "media-optical-symbolic"),
 ]
 
 BROADCAST_TABS: list[tuple[str, str]] = [
@@ -46,18 +46,18 @@ APP_CSS = """
     background-color: #2ec27e;
 }
 .status-dot-off {
-    background-color: color-mix(in srgb, var(--window-fg-color) 32%, transparent);
+    background-color: alpha(@window_fg_color, 0.32);
 }
 .philips-remote-card {
     border-radius: 18px;
     padding: 12px 18px;
-    background-color: var(--card-bg-color);
+    background-color: @card_bg_color;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08),
-                inset 0 0 0 1px color-mix(in srgb, var(--window-fg-color) 10%, transparent);
+                inset 0 0 0 1px alpha(@window_fg_color, 0.10);
 }
 .remote-source-box {
     border-radius: 8px;
-    border: 1px solid color-mix(in srgb, var(--window-fg-color) 14%, transparent);
+    border: 1px solid alpha(@window_fg_color, 0.14);
     padding: 10px 24px;
 }
 button.remote-disc {
@@ -66,19 +66,19 @@ button.remote-disc {
     min-width: 0;
     min-height: 0;
     background-image: none;
-    background-color: color-mix(in srgb, var(--window-fg-color) 9%, transparent);
+    background-color: alpha(@window_fg_color, 0.09);
     border: none;
     box-shadow: none;
     transition: background-color 140ms ease;
 }
 button.remote-disc:hover {
-    background-color: color-mix(in srgb, var(--window-fg-color) 16%, transparent);
+    background-color: alpha(@window_fg_color, 0.16);
 }
 button.remote-disc:active {
-    background-color: color-mix(in srgb, var(--window-fg-color) 24%, transparent);
+    background-color: alpha(@window_fg_color, 0.24);
 }
 button.remote-disc:disabled {
-    background-color: color-mix(in srgb, var(--window-fg-color) 5%, transparent);
+    background-color: alpha(@window_fg_color, 0.05);
 }
 button.remote-power-btn {
     color: #c8102e;
@@ -94,7 +94,7 @@ button.remote-power-btn {
     letter-spacing: 0.5px;
 }
 .sidebar-footer {
-    border-top: 1px solid color-mix(in srgb, var(--window-fg-color) 8%, transparent);
+    border-top: 1px solid alpha(@window_fg_color, 0.08);
     padding: 6px 10px;
 }
 .transport-play {
@@ -107,9 +107,9 @@ button.remote-power-btn {
 }
 .compact-vol-card {
     border-radius: 12px;
-    background-color: var(--card-bg-color);
+    background-color: @card_bg_color;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06),
-                inset 0 0 0 1px color-mix(in srgb, var(--window-fg-color) 8%, transparent);
+                inset 0 0 0 1px alpha(@window_fg_color, 0.08);
     padding: 8px 12px;
 }
 """
