@@ -172,6 +172,10 @@ class PathTests(unittest.TestCase):
             (home / ".config" / "philips-stevie", home / ".local" / "share" / "philips-stevie"),
         )
         self.assertEqual(
+            user_dirs("linux", {"FLATPAK_ID": "x", "XDG_CONFIG_HOME": "c", "XDG_DATA_HOME": "d"}, home),
+            (Path("c/philips-stevie"), Path("d/philips-stevie")),
+        )
+        self.assertEqual(
             user_dirs("win32", {"APPDATA": "roaming", "LOCALAPPDATA": "local"}, home),
             (Path("roaming/philips-stevie"), Path("local/philips-stevie")),
         )

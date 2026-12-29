@@ -26,6 +26,10 @@ def user_dirs(
         roaming = Path(environ.get("APPDATA") or home / "AppData" / "Roaming")
         local = Path(environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
         return roaming / APP_DIR_NAME, local / APP_DIR_NAME
+    if environ.get("FLATPAK_ID"):  # seuls ces dossiers sont conservés entre deux lancements
+        config = Path(environ.get("XDG_CONFIG_HOME") or home / ".config")
+        data = Path(environ.get("XDG_DATA_HOME") or home / ".local" / "share")
+        return config / APP_DIR_NAME, data / APP_DIR_NAME
     return home / ".config" / APP_DIR_NAME, home / ".local" / "share" / APP_DIR_NAME
 
 

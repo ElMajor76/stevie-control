@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Fabrique les paquets Linux dans dist/ : .rpm (Fedora) et .deb (Debian, Ubuntu).
-# Podman est nécessaire : chaque paquet est construit dans un conteneur, sans rien installer ici.
+# Fabrique les paquets Linux dans dist/ : .rpm (Fedora), .deb (Debian, Ubuntu) et .flatpak.
+# Podman est nécessaire : le .rpm et le .deb sont construits dans des conteneurs, sans rien installer ici.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
 VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$ROOT/pyproject.toml")"
 ID=io.github.philips_stevie.Control
+GNOME=51
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 STAGE="$WORK/stage"
@@ -51,6 +52,21 @@ Description: Unofficial app for the Philips TAV3000 turntable
  Philips or TP Vision.
 EOF
 
+# Flatpak : l'application n'a que du Python, l'environnement GNOME suffit sans SDK.
+if command -v flatpak >/dev/null && flatpak info org.gnome.Platform//$GNOME >/dev/null 2>&1; then
+  FP="$WORK/flatpak"
+  flatpak build-init "$FP" "$ID" org.gnome.Platform org.gnome.Platform "$GNOME"
+  cp -r "$STAGE/usr/bin" "$STAGE/usr/share" "$FP/files/"
+  sed -i 's#/usr/share/philips-stevie#/app/share/philips-stevie#' "$FP"/files/bin/*
+  flatpak build-finish "$FP" --command=philips-stevie --share=ipc --share=network --socket=wayland \
+    --socket=fallback-x11 --device=dri --system-talk-name=org.bluez >/dev/null
+  flatpak build-export --no-update-summary "$WORK/repo" "$FP" stable >/dev/null
+  flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
+    "$WORK/repo" "$WORK/out/stevie-control-$VERSION.flatpak" "$ID" stable
+else
+  echo "Flatpak non fabriqué : il faut flatpak et org.gnome.Platform//$GNOME." >&2
+fi
+
 podman run --rm -v "$WORK:/work:z" registry.fedoraproject.org/fedora:45 bash -euc "
   dnf -q -y install rpm-build >/dev/null 2>&1
   rpmbuild -bb --define 'ver $VERSION' --define 'stage /work/stage' --define '_rpmdir /work/out' \
@@ -58,5 +74,5 @@ podman run --rm -v "$WORK:/work:z" registry.fedoraproject.org/fedora:45 bash -eu
 podman run --rm -v "$WORK:/work:z" docker.io/library/debian:13 bash -euc "
   cp -a /work/stage /tmp/pkg && cp -a /work/debian /tmp/pkg/DEBIAN && chmod 755 /tmp/pkg/DEBIAN
   dpkg-deb --root-owner-group --build /tmp/pkg /work/out/stevie-control_${VERSION}_all.deb >/dev/null"
-cp "$WORK"/out/*.rpm "$WORK"/out/*.deb "$ROOT/dist/"
-ls -sh "$ROOT"/dist/*.rpm "$ROOT"/dist/*.deb
+cp "$WORK"/out/* "$ROOT/dist/"
+ls -sh "$WORK/out"

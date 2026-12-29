@@ -65,7 +65,7 @@ To check Bluetooth without changing any setting: `python -m philips_stevie.win.d
 
 ## Building the Linux packages
 
-With Podman, `packaging/linux/build_packages.sh` creates the `.rpm` and the `.deb` in `dist/`. Each one is built in a container, so nothing is installed on your system.
+With Podman, `packaging/linux/build_packages.sh` creates the `.rpm` and the `.deb` in `dist/`. Each one is built in a container, so nothing is installed on your system. If Flatpak and `org.gnome.Platform//51` are installed, it also creates the `.flatpak`.
 
 ## Making a source archive
 

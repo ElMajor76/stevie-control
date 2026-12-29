@@ -44,6 +44,15 @@ sudo apt install ./stevie-control_*_all.deb      # Debian 13, Ubuntu 24.04 ou pl
 
 Stevie Control apparaît alors dans le menu des applications, et `stevie-ctl` fonctionne dans un terminal. Essayé sur Fedora 45, Debian 13 et Ubuntu 24.04.
 
+Pour les autres distributions avec Flatpak, il existe aussi un fichier `.flatpak` :
+
+```bash
+flatpak install --user ./stevie-control-*.flatpak
+flatpak run --command=stevie-ctl io.github.philips_stevie.Control status   # la ligne de commande
+```
+
+Il a besoin du dépôt Flathub pour télécharger l'environnement GNOME. Il ne se met pas à jour tout seul.
+
 ### Sans paquet
 
 Il faut Python 3.11 ou plus récent, GTK 4, Libadwaita 1.4 ou plus récent, PyGObject, Pycairo et BlueZ. Par exemple :
