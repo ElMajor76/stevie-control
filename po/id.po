@@ -552,6 +552,14 @@ msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
 msgstr "File tidak menyebutkan model TAV3000 (“The Stevie-LE”)."
 
 #: src/philips_stevie/fota.py
+msgid "The internal structure of the firmware file is invalid."
+msgstr "Struktur internal file firmware tidak valid."
+
+#: src/philips_stevie/fota.py
+msgid "This firmware is made for another chip, not for the TAV3000."
+msgstr "Firmware ini dibuat untuk cip lain, bukan untuk TAV3000."
+
+#: src/philips_stevie/fota.py
 msgid "The firmware file is not valid."
 msgstr "File firmware tidak valid."
 
@@ -1075,6 +1083,10 @@ msgstr "Tersambung"
 msgid "Join"
 msgstr "Gabung"
 
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/controller.py
+msgid "The LE Audio change was not confirmed by the turntable."
+msgstr "Perubahan LE Audio tidak dikonfirmasi oleh pemutar piringan hitam."
+
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Auracast™ scan started…"
 msgstr "Pemindaian Auracast™ dimulai…"
@@ -1525,6 +1537,10 @@ msgid "Auracast™ password saved."
 msgstr "Kata sandi Auracast™ disimpan."
 
 #: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Hentikan dahulu siaran Auracast™ (bagian “Siaran”)."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
 msgid "The source cannot be changed right now."
 msgstr "Sumber tidak dapat diubah saat ini."
 
@@ -1588,6 +1604,10 @@ msgstr "Preset tersimpan"
 #: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
 msgid "Apply"
 msgstr "Terapkan"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/controller.py
+msgid "The source change was not confirmed by the turntable."
+msgstr "Perubahan sumber tidak dikonfirmasi oleh pemutar piringan hitam."
 
 #: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
 msgid "Power / Standby"
@@ -1938,10 +1958,6 @@ msgstr "Batalkan koneksi"
 #: src/philips_stevie/win/compact.py
 msgid "Disconnecting"
 msgstr "Memutuskan koneksi"
-
-#: src/philips_stevie/win/controller.py
-msgid "Stop the Auracast™ broadcast first (Broadcast section)."
-msgstr "Hentikan dahulu siaran Auracast™ (bagian “Siaran”)."
 
 #: src/philips_stevie/win/diag.py
 msgid "connection lost"

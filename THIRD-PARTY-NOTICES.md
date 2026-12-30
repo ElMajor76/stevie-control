@@ -28,6 +28,7 @@ Versions and licenses were read from the package metadata of the build environme
 | darkdetect (UI) | 0.8.0 | BSD-3-Clause | https://github.com/albertosottile/darkdetect |
 | pywin32 (UI) | 312 | PSF, with other notices in the package | https://github.com/mhammond/pywin32 |
 | bleak | 3.1.0 | MIT | https://github.com/hbldh/bleak |
+| truststore | 0.10.5 | MIT | https://github.com/sethmlarson/truststore |
 | PyWinRT (`winrt-runtime` and `winrt-Windows.*`) | 4.2.1 / 10.0.28000.3231 | MIT | https://github.com/pywinrt/pywinrt |
 | typing_extensions (if included by the build) | 4.16.0 | PSF-2.0 | https://github.com/python/typing_extensions |
 | PyInstaller start-up program | 6.22.3 | GPL-2.0-or-later with an exception for the programs it builds | https://github.com/pyinstaller/pyinstaller |

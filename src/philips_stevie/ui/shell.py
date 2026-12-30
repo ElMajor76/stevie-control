@@ -416,6 +416,8 @@ class ShellMixin:
             Gdk.KEY_4: 3,
         }
         if keyval in src_map:
+            if self._source_switch.pending:
+                return True
             idx = src_map[keyval]
             if idx < len(self._available_sources):
                 src = self._available_sources[idx]
@@ -437,14 +439,21 @@ class ShellMixin:
             self._update_dynamic_sensitivity()
 
     def _update_dynamic_sensitivity(self) -> None:
+        allow = self.client.is_connected and not self.ota.is_active
+        switching = self._source_switch.pending
+        src_allow = allow and not switching
+        self._src_flow.set_sensitive(src_allow)
+        self._compact_src_flow.set_sensitive(src_allow)
+        for btn in self._remote_source_buttons:
+            btn.set_sensitive(src_allow)
         self.le_audio_row.set_sensitive(
-            self.client.is_connected and self._current_source == "BLUETOOTH" and not self._auracast_active
+            src_allow and self._current_source == "BLUETOOTH" and not self._auracast_active
         )
         bass_grey = bool(self._grey_bass_mask & self._eq_target_bit)
         treble_grey = bool(self._grey_treble_mask & self._eq_target_bit)
         self.bass_row.set_sensitive(not bass_grey)
         self.treble_row.set_sensitive(not treble_grey)
-        self.eq7_group.set_sensitive(self.client.is_connected and not self.ota.is_active)
+        self.eq7_group.set_sensitive(allow)
         self.aura_mode_row.set_sensitive(self.client.is_connected and not self._auracast_active)
         self.aura_pw_row.set_sensitive(self.client.is_connected and not self._auracast_active)
 

@@ -58,12 +58,14 @@ def tearDownModule() -> None:
 
 
 def make_image(size: int = 3000, model: bytes = b"The Stevie-LE", seed: int = 0) -> bytes:
-    """Image factice au format de l'officielle : CRC32 à l'offset 4, taille à l'offset 8, nom BLE."""
-    body = bytearray((i * 7 + seed) % 31 for i in range(size))  # aucun octet imprimable
-    struct.pack_into("<I", body, 8, size)
-    body[200 : 202 + len(model)] = b"\x01" + model + b"\x00"
-    struct.pack_into("<I", body, 4, zlib.crc32(body[8:]))
-    return bytes(body)
+    """Image factice au format officiel zklx : CRC32 à l'offset 4, taille à l'offset 8, nom BLE."""
+    base = bytearray(_make_zklx_image(model=model))
+    if size > len(base):
+        pad_len = size - len(base)
+        base.extend((i * 7 + seed) % 31 for i in range(pad_len))
+    struct.pack_into("<I", base, 8, len(base))
+    struct.pack_into("<I", base, 4, zlib.crc32(base[8:]))
+    return bytes(base)
 
 
 class FakeClock:
@@ -1111,6 +1113,210 @@ class OtaVerificationTest(OtaTestCase):
         self.advance_to("WAITING_REBOOT")
         self.mgr.handle_disconnect()
         self.assertEqual(self.mgr.last_outcome, "unverified")
+
+
+def _make_zklx_image(
+    *,
+    fot_chipid: bytes = b"QUEN\x01\x00\x00\x00",
+    boot_chipid: bytes = b"QUEN\x01\x00\x00\x00",
+    corrupt_fot2: bool = False,
+    corrupt_bh_crc: bool = False,
+    corrupt_bh_magic: bool = False,
+    corrupt_rt_crc: bool = False,
+    corrupt_down_sum: bool = False,
+    corrupt_down_magic: bool = False,
+    corrupt_info_sum: bool = False,
+    corrupt_info_magic: bool = False,
+    corrupt_bc_crc: bool = False,
+    bad_bootsz: bool = False,
+    corrupt_xcod_crc: bool = False,
+    corrupt_xcod_magic: bool = False,
+    corrupt_xres_crc: bool = False,
+    corrupt_xres_magic: bool = False,
+    model: bytes = b"The Stevie-LE",
+) -> bytes:
+    """Construit un conteneur zklx minimal valide (ou altéré sur un seul champ)."""
+    base = 0x16
+    xcod_rel = 0x200
+    xcod_hsize, xcod_dsize = 16, 16
+    xres_rel = xcod_rel + xcod_hsize + xcod_dsize
+    xres_hsize, xres_dsize = 16, 16
+    fot2_rel = xres_rel + xres_hsize + xres_dsize
+    boot_rel = fot2_rel + 0x200
+    bootoff = 0x400
+    bootsz = 512
+
+    fot = bytearray(0x200)
+    fot[:4] = b"FOT\x00"
+    fot[0x10:0x18] = fot_chipid
+    struct.pack_into("<IIII", fot, 0x60, xcod_rel, 0, fot2_rel, boot_rel)
+
+    fot2 = bytearray(fot)
+    if corrupt_fot2:
+        fot2[0x20] ^= 0xFF
+
+    xcod_hdr = bytearray(xcod_hsize)
+    xcod_hdr[:4] = b"\x00\x00\x00\x00" if corrupt_xcod_magic else b"\xd8\xc3\xcf\xc4"
+    struct.pack_into("<IIH", xcod_hdr, 4, xcod_hsize, xcod_dsize, 0x10)
+    xcod_crc = fota._bluetrum_crc16(xcod_hdr[:14]) ^ (1 if corrupt_xcod_crc else 0)
+    struct.pack_into("<H", xcod_hdr, 14, xcod_crc)
+
+    xres_hdr = bytearray(xres_hsize)
+    xres_hdr[:4] = b"\x00\x00\x00\x00" if corrupt_xres_magic else b"\xd8\xd2\xc5\xd3"
+    struct.pack_into("<IIH", xres_hdr, 4, xres_hsize, xres_dsize, 0x10)
+    xres_crc = fota._bluetrum_crc16(xres_hdr[:14]) ^ (1 if corrupt_xres_crc else 0)
+    struct.pack_into("<H", xres_hdr, 14, xres_crc)
+
+    boot_code_plain = bytearray(bootsz)
+    boot_code_plain[:4] = b"\x13\x00\x00\x00"
+    bc_crc = fota._bluetrum_crc16(boot_code_plain)
+    stored_bc_crc = bc_crc ^ (1 if corrupt_bc_crc else 0)
+    bc_seed = 0x474D564C ^ (stored_bc_crc * 0x00010001)
+    boot_code_enc = fota._bluetrum_lfsr(bytes(boot_code_plain), bc_seed ^ 1)
+
+    boot_hdr = bytearray(0x40)
+    boot_hdr[:4] = b"\x5a\x01\x00\xa4" if corrupt_bh_magic else b"\x5a\x01\x00\xa5"
+    boot_hdr[0x04:0x0C] = boot_chipid
+    struct.pack_into("<IIH", boot_hdr, 0x14, bootoff, 500 if bad_bootsz else bootsz, stored_bc_crc)
+    bh_crc = fota._bluetrum_crc16(boot_hdr[:62]) ^ (1 if corrupt_bh_crc else 0)
+    struct.pack_into("<H", boot_hdr, 62, bh_crc)
+    boot_hdr_enc = fota._bluetrum_lfsr(bytes(boot_hdr), 0x474D564C)
+
+    region_table = bytearray(0x40)
+    struct.pack_into("<II", region_table, 0, 0x2000, xcod_dsize)
+    rt_crc = fota._bluetrum_crc16(region_table)
+    rt_enc = fota._bluetrum_lfsr(bytes(region_table), 0x50504158 ^ (rt_crc * 0x00010001))
+    meta = bytearray(0x40)
+    struct.pack_into("<H", meta, 0, rt_crc ^ (1 if corrupt_rt_crc else 0))
+
+    down = bytearray(0x40)
+    down[:4] = b"\x00\x00\x00\x00" if corrupt_down_magic else b"\xc4\xcf\xd7\xce"
+    down[0x3F] = (-sum(down[:0x3F]) + (1 if corrupt_down_sum else 0)) & 0xFF
+
+    info = bytearray(0x300)
+    info[:4] = b"BAD!" if corrupt_info_magic else b"INFO"
+    info[0x10 : 0x12 + len(model)] = b"\x00" + model + b"\x00"
+    info[0x2FF] = (-sum(info[:0x2FF]) + (1 if corrupt_info_sum else 0)) & 0xFF
+
+    payload = bytearray(b"zklx" + b"\x00" * (base - 4))
+    payload += fot
+    payload += xcod_hdr + bytes(xcod_dsize)
+    payload += xres_hdr + bytes(xres_dsize)
+    payload += fot2
+    payload += boot_hdr_enc + rt_enc + meta + down + info + boot_code_enc
+
+    total_size = len(payload)
+    struct.pack_into("<I", payload, 8, total_size)
+    struct.pack_into("<I", payload, 4, zlib.crc32(payload[8:]))
+    return bytes(payload)
+
+
+class BluetrumContainerTest(unittest.TestCase):
+    def test_accepts_valid_zklx_container(self) -> None:
+        data = _make_zklx_image()
+        check = validate_firmware_image(data)
+        self.assertEqual(check.warnings, ())
+        self.assertFalse(check.md5_verified)
+        self.assertEqual(check.size, len(data))
+
+    def test_rejects_corrupted_zklx_sections(self) -> None:
+        cases = (
+            ("fot2", {"corrupt_fot2": True}),
+            ("fot_chipid", {"fot_chipid": b"JLX\x00\x01\x00\x00\x00"}),
+            ("boot_chipid", {"boot_chipid": b"JLX\x00\x01\x00\x00\x00"}),
+            ("bh_crc", {"corrupt_bh_crc": True}),
+            ("bh_magic", {"corrupt_bh_magic": True}),
+            ("rt_crc", {"corrupt_rt_crc": True}),
+            ("down_sum", {"corrupt_down_sum": True}),
+            ("down_magic", {"corrupt_down_magic": True}),
+            ("info_sum", {"corrupt_info_sum": True}),
+            ("info_magic", {"corrupt_info_magic": True}),
+            ("bc_crc", {"corrupt_bc_crc": True}),
+            ("bad_bootsz", {"bad_bootsz": True}),
+            ("xcod_crc", {"corrupt_xcod_crc": True}),
+            ("xcod_magic", {"corrupt_xcod_magic": True}),
+            ("xres_crc", {"corrupt_xres_crc": True}),
+            ("xres_magic", {"corrupt_xres_magic": True}),
+        )
+        for label, kwargs in cases:
+            with self.subTest(label), self.assertRaises(ValueError):
+                validate_firmware_image(_make_zklx_image(**kwargs))
+
+    def test_rejects_truncated_zklx_container_cleanly(self) -> None:
+        # En-tête externe cohérent mais contenu interne tronqué.
+        body = bytearray(_make_zklx_image()[:1200])
+        struct.pack_into("<I", body, 8, len(body))
+        struct.pack_into("<I", body, 4, zlib.crc32(body[8:]))
+        with self.assertRaises(ValueError):
+            validate_firmware_image(bytes(body))
+
+    def test_official_md5_downgrades_zklx_fault_to_warning(self) -> None:
+        data = _make_zklx_image(corrupt_xcod_crc=True)
+        with self.assertLogs("philips_stevie", level="WARNING") as logs, self.assertRaises(ValueError):
+            validate_firmware_image(data)
+        self.assertTrue(any("XCOD" in line for line in logs.output))
+        md5 = hashlib.md5(data).hexdigest()
+        with self.assertLogs("philips_stevie", level="WARNING") as logs:
+            check = validate_firmware_image(data, md5)
+        self.assertTrue(check.md5_verified)
+        self.assertEqual(len(check.warnings), 1)
+        self.assertTrue(any("XCOD" in line for line in logs.output))
+
+    def test_corrupted_zklx_magic_cannot_bypass_validation(self) -> None:
+        raw = bytearray(_make_zklx_image())
+        raw[0] = ord("X")
+        tampered = bytes(raw)
+        with self.assertLogs("philips_stevie", level="WARNING") as logs, self.assertRaises(ValueError):
+            validate_firmware_image(tampered)
+        self.assertTrue(any("magic" in line for line in logs.output))
+        md5 = hashlib.md5(tampered).hexdigest()
+        with self.assertLogs("philips_stevie", level="WARNING") as logs:
+            check = validate_firmware_image(tampered, md5)
+        self.assertTrue(check.md5_verified)
+        self.assertEqual(len(check.warnings), 1)
+        self.assertTrue(any("magic" in line for line in logs.output))
+
+    def test_wrong_fot_chip_prefix_rejected_even_when_official(self) -> None:
+        data = _make_zklx_image(fot_chipid=b"JLX\x00\x01\x00\x00\x00")
+        md5 = hashlib.md5(data).hexdigest()
+        with self.assertRaises(ValueError):
+            validate_firmware_image(data, md5)
+
+    def test_fot_chip_revision_change_is_ordinary_fault(self) -> None:
+        data = _make_zklx_image(fot_chipid=b"QUEN\x02\x00\x00\x00")
+        with self.assertRaises(ValueError):
+            validate_firmware_image(data)
+        md5 = hashlib.md5(data).hexdigest()
+        with self.assertLogs("philips_stevie", level="WARNING") as logs:
+            check = validate_firmware_image(data, md5)
+        self.assertTrue(check.md5_verified)
+        self.assertEqual(len(check.warnings), 1)
+        self.assertTrue(any("chip ID" in line for line in logs.output))
+
+    def test_open_https_uses_truststore_on_windows_only(self) -> None:
+        import types
+
+        created: list[int] = []
+        sentinel_ctx = object()
+
+        fake_truststore = types.SimpleNamespace(
+            SSLContext=lambda proto: (created.append(proto), sentinel_ctx)[1]
+        )
+        fake_opener = mock.MagicMock()
+        fake_opener.open.return_value = "ok"
+        req = urllib.request.Request("https://example.com/test")
+
+        with mock.patch.object(sys, "platform", "win32"), \
+                mock.patch.dict(sys.modules, {"truststore": fake_truststore}), \
+                mock.patch.object(urllib.request, "build_opener", return_value=fake_opener) as build:
+            res = fota._open_https(req, timeout=5.0)
+        self.assertEqual(res, "ok")
+        self.assertEqual(len(created), 1)
+        handlers = build.call_args.args
+        self.assertTrue(any(isinstance(h, fota._HttpsOnlyRedirectHandler) for h in handlers))
+        https_handlers = [h for h in handlers if isinstance(h, urllib.request.HTTPSHandler)]
+        self.assertEqual(len(https_handlers), 1)
+        self.assertIs(https_handlers[0]._context, sentinel_ctx)
 
 
 if __name__ == "__main__":

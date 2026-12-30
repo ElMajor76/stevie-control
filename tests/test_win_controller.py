@@ -391,7 +391,50 @@ class StateTest(ControllerCase):
         self.client.frames.clear()
         self.client.receive(packet(7, 1, 66, 1))
         self.assertEqual(self.client.frames, [p.cmd_get_system_value2()])
+        self.assertFalse(self.ctl.source_switching)
         self.assertEqual(self.toasts[0][1], "warning")
+
+    def test_source_switch_locks_until_confirmed_and_ignores_ack_and_stale_sys2(self) -> None:
+        self.ctl.state.source = "PHONO"
+        self.ctl._source_switch.confirmed = "PHONO"
+        self.ctl.set_source("AURA")
+        self.assertTrue(self.ctl.source_switching)
+        self.assertEqual(self.ctl.state.source, "AURA")
+        # Another source request or remote source key is blocked while pending.
+        self.ctl.set_source("BLUETOOTH")
+        self.ctl.remote_key("PHONO")
+        # POWER stays available while switching sources.
+        self.ctl.remote_key("POWER")
+        self.assertEqual(
+            self.client.frames,
+            [p.cmd_set_source(p.SOURCE_IDS["AURA"]), p.cmd_remote_key(p.REMOTE_KEYS["POWER"])],
+        )
+        # ACK (7, 1, 98) does not unlock.
+        self.client.receive(packet(7, 1, 98, *p.SOURCE_IDS["AURA"].to_bytes(4, "little")))
+        self.assertTrue(self.ctl.source_switching)
+        # Stale sys2 with PHONO does not revert UI state.
+        raw = bytearray(256)
+        raw[102:104] = p.SOURCE_IDS["PHONO"].to_bytes(4, "little")[:2]
+        raw[116:118] = p.SOURCE_IDS["PHONO"].to_bytes(4, "little")[2:]
+        self.client.receive(packet(7, 1, 82, *p.SOURCE_IDS["PHONO"].to_bytes(4, "little")))
+        self.assertTrue(self.ctl.source_switching)
+        self.assertEqual(self.ctl.state.source, "AURA")
+        # Real confirmation unlocks.
+        self.client.receive(packet(7, 1, 34, *p.SOURCE_IDS["AURA"].to_bytes(4, "little")))
+        self.assertFalse(self.ctl.source_switching)
+        self.assertEqual(self.ctl.state.source, "AURA")
+
+    def test_le_audio_ignores_ack_and_rereads_without_resending(self) -> None:
+        self.ctl.set_le_audio(True)
+        self.assertEqual(self.client.frames, [p.cmd_set_le_audio(True)])
+        # ACK (7, 3, 97) does not confirm.
+        self.client.receive(packet(7, 3, 97, 2))
+        self.assertTrue(self.ctl._le_audio_switch.pending)
+        # Real state (7, 3, 81) confirms and stops timers.
+        self.client.receive(packet(7, 3, 81, 2))
+        self.assertFalse(self.ctl._le_audio_switch.pending)
+        self.assertTrue(self.ctl.state.le_audio_enabled)
+        self.assertTrue(all(not t.isActive() for t in self.ctl._le_audio_poll_timers))
 
     def test_bands_switch_to_custom_once(self) -> None:
         self.ctl.state.eq_target = 4
@@ -428,7 +471,7 @@ class StateTest(ControllerCase):
         self.client.frames.clear()
         self.ctl.reset_tone()
         self.ctl.reset_eq()
-        self.assertEqual(self.client.frames, [p.cmd_reset_bass_treble(), p.cmd_reset_eq()])
+        self.assertEqual(self.client.frames, [*p.cmd_reset_bass_treble(), p.cmd_reset_eq()])
         self.assertEqual((self.ctl.state.bass_db, self.ctl.state.bands), (0, [6] * 7))
         self.assertEqual(len(self.toasts), 3)
 
@@ -550,6 +593,35 @@ class OtaTest(ControllerCase):
         self.assertEqual(self.client.pauses, [True, False])
         self.assertTrue(self.ctl.controls_allowed)
         self.assert_awake_released()
+
+    def test_start_ota_cancels_pending_switches_on_failure_and_success(self) -> None:
+        # Failure path: pending source switch and LE Audio switch are cleared, confirmed state restored, sys2 reread.
+        self.ctl.state.source = "PHONO"
+        self.ctl._source_switch.confirmed = "PHONO"
+        self.ctl.state.le_audio_enabled = False
+        self.ctl._le_audio_switch.confirmed = False
+        self.ctl.set_source("AURA")
+        self.ctl._le_audio_switch.request(True)
+        self.assertTrue(self.ctl.source_switching)
+        self.client.frames.clear()
+        bad = self.tmp / "TAV3000_V56_.bin"
+        bad.write_bytes(b"\0" * 2000)
+        self.assertFalse(self.ctl.start_ota(bad, "0.0.56"))
+        self.assertFalse(self.ctl.source_switching)
+        self.assertFalse(self.ctl._le_audio_switch.pending)
+        self.assertEqual(self.ctl.state.source, "PHONO")
+        self.assertFalse(self.ctl.state.le_audio_enabled)
+        self.assertEqual(self.client.frames, [p.cmd_get_system_value2()])
+        # Success path: starting OTA clears pending switch so finishing/cancelling never leaves sources locked.
+        self.ctl.set_source("AURA")
+        self.assertTrue(self.ctl.source_switching)
+        self.start_ota()
+        self.assertFalse(self.ctl.source_switching)
+        self.assertFalse(self.ctl._le_audio_switch.pending)
+        self.ctl.cancel_ota()
+        pump()
+        self.assertTrue(self.ctl.controls_allowed)
+        self.assertFalse(self.ctl.source_switching)
 
     def test_real_worker_thread(self) -> None:
         """Avec le vrai thread d'envoi : les signaux arrivent bien dans le thread Qt."""

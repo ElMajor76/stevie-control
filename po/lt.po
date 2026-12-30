@@ -552,6 +552,14 @@ msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
 msgstr "Faile nepaminėtas TAV3000 modelis („The Stevie-LE“)."
 
 #: src/philips_stevie/fota.py
+msgid "The internal structure of the firmware file is invalid."
+msgstr "Vidinė programinės aparatinės įrangos failo struktūra yra netinkama."
+
+#: src/philips_stevie/fota.py
+msgid "This firmware is made for another chip, not for the TAV3000."
+msgstr "Ši programinė įranga skirta kitam lustui, o ne TAV3000."
+
+#: src/philips_stevie/fota.py
 msgid "The firmware file is not valid."
 msgstr "Programinės aparatinės įrangos failas netinkamas."
 
@@ -1075,6 +1083,10 @@ msgstr "Prijungta"
 msgid "Join"
 msgstr "Prisijungti"
 
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/controller.py
+msgid "The LE Audio change was not confirmed by the turntable."
+msgstr "Patefonas nepatvirtino LE Audio pakeitimo."
+
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Auracast™ scan started…"
 msgstr "Pradėta „Auracast™“ paieška…"
@@ -1527,6 +1539,10 @@ msgid "Auracast™ password saved."
 msgstr "„Auracast™“ slaptažodis įrašytas."
 
 #: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Pirmiausia sustabdykite „Auracast™“ transliaciją (skyrius „Transliacija“)."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
 msgid "The source cannot be changed right now."
 msgstr "Šiuo metu šaltinio pakeisti negalima."
 
@@ -1590,6 +1606,10 @@ msgstr "Įrašytas profilis"
 #: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
 msgid "Apply"
 msgstr "Taikyti"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/controller.py
+msgid "The source change was not confirmed by the turntable."
+msgstr "Patefonas nepatvirtino šaltinio pakeitimo."
 
 #: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
 msgid "Power / Standby"
@@ -1942,10 +1962,6 @@ msgstr "Atšaukti prisijungimą"
 #: src/philips_stevie/win/compact.py
 msgid "Disconnecting"
 msgstr "Atjungiama"
-
-#: src/philips_stevie/win/controller.py
-msgid "Stop the Auracast™ broadcast first (Broadcast section)."
-msgstr "Pirmiausia sustabdykite „Auracast™“ transliaciją (skyrius „Transliacija“)."
 
 #: src/philips_stevie/win/diag.py
 msgid "connection lost"

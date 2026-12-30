@@ -19,7 +19,8 @@ from ..fota import (
     parse_strict_version,
     validate_firmware_image,
 )
-from ..protocol import cmd_get_fw_version
+from ..protocol import cmd_get_fw_version, cmd_get_system_value2
+from ..source_switch import LE_AUDIO_REREAD_MS
 from .. import __version__, fota
 from ..i18n import AUTO, LANGUAGES, N_, _, ngettext
 from .common import APP_NAME, PLAY_PAUSE_GLYPH, _button, _format_percent, _group, _tip_if_cut, _wrap_scroll
@@ -415,6 +416,11 @@ class DevicePageMixin:
         if self._busy or not self.client.is_connected:
             self._toast(_("Turntable disconnected."))
             return
+        self._cancel_timers(
+            "source_poll", *(f"le_audio_poll_{d}" for d in LE_AUDIO_REREAD_MS), "le_audio_final"
+        )
+        self._source_switch.cancel()
+        self._le_audio_switch.cancel()
         self.client.set_queue_paused(True)
         self.ota_box.set_visible(True)
         self.ota_cancel_btn.set_visible(True)
@@ -432,6 +438,14 @@ class DevicePageMixin:
         except Exception as exc:
             self.client.set_queue_paused(False)
             self.ota_box.set_visible(False)
+            self._apply_source(self._source_switch.confirmed)
+            self._updating_ui = True
+            try:
+                self.le_audio_row.set_active(self._le_audio_switch.confirmed)
+            finally:
+                self._updating_ui = False
+            self._sys_raw.clear()
+            self._send(cmd_get_system_value2())
             self._toast(_("The update could not be started: {error}").format(error=exc), timeout=5)
             return
         app = self.get_application()

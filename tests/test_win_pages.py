@@ -760,6 +760,20 @@ class RemoteTests(PagesCase):
         for name, btn in self.page.keys.items():
             self.click(btn)
             self.assertEqual(self.sent(), [self.key(name)], name)
+            if name in self.page.SOURCE_KEYS:
+                self.ev({"type": "source", "name": self.page.SOURCE_KEYS[name]})
+
+    def test_source_keys_locked_while_switching_and_power_stays_enabled(self) -> None:
+        self.click(self.page.keys["AURACAST"])
+        self.assertTrue(self.ctl.source_switching)
+        for key in self.page.SOURCE_KEYS:
+            self.assertFalse(self.page.keys[key].isEnabled(), key)
+        self.assertTrue(self.page.keys["POWER"].isEnabled())
+        self.ev({"type": "source_ack", "name": "AURA"})
+        self.assertFalse(self.page.keys["PHONO"].isEnabled())
+        self.ev({"type": "source", "name": "AURA"})
+        for key in self.page.SOURCE_KEYS:
+            self.assertTrue(self.page.keys[key].isEnabled(), key)
 
     def test_long_press_on_bluetooth(self) -> None:
         btn = self.page.keys["BT"]

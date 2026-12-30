@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -15,11 +17,13 @@ from ..protocol import (
     SOURCE_IDS,
     SOURCE_LABELS,
     cmd_get_playback_ctrl,
+    cmd_get_system_value2,
     cmd_playback_ctrl,
     cmd_set_mute,
     cmd_set_source,
     cmd_set_volume,
 )
+from ..source_switch import SOURCE_SWITCH_POLL_MS
 from ..i18n import _, keep_ltr
 from .common import _button, _group, _ltr, _name, _tip, _tip_if_cut, _toggle, _wrap_scroll
 
@@ -214,14 +218,35 @@ class ListenPageMixin:
         self._update_connection_indicators()
         self._update_dynamic_sensitivity()
 
+    def _begin_source_switch(self, src_name: str, frame: bytes) -> bool:
+        if not self.client.is_connected or self.ota.is_active:
+            return False
+        if not self._source_switch.request(src_name, time.monotonic()):
+            return False
+        self._apply_source(src_name)
+        self._send(frame)
+        self._later("source_poll", SOURCE_SWITCH_POLL_MS, self._poll_source_switch)
+        return True
+
+    def _poll_source_switch(self) -> None:
+        if not self._source_switch.pending or not self.client.is_connected or self.ota.is_active:
+            return
+        if self._source_switch.finish_timeout(time.monotonic()):
+            self._apply_source(self._source_switch.confirmed)
+            self._toast(_("The source change was not confirmed by the turntable."))
+            return
+        self._sys_raw.clear()
+        self._send(cmd_get_system_value2())
+        self._later("source_poll", SOURCE_SWITCH_POLL_MS, self._poll_source_switch)
+
     def _on_source_toggled(self, btn: Gtk.ToggleButton, src_name: str) -> None:
         if self._updating_ui or not btn.get_active():
             return
         src_id = SOURCE_IDS.get(src_name)
         if src_id is None:
             return
-        self._apply_source(src_name)
-        self._send(cmd_set_source(src_id))
+        if not self._begin_source_switch(src_name, cmd_set_source(src_id)):
+            self._apply_source(self._source_switch.displayed)
 
     def _nudge_volume(self, delta: int) -> None:
         new_val = max(0, min(self._volume_max, self._current_volume + delta))

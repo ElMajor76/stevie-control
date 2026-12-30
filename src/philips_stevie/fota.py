@@ -8,12 +8,14 @@ from dataclasses import dataclass, field
 import errno
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import queue
 import re
 import stat
 import struct
+import sys
 import tempfile
 import threading
 import time
@@ -36,6 +38,7 @@ from .protocol import (
 )
 
 FOTA_BASE_URL = "https://prod.tpvdevices.com/"
+log = logging.getLogger("philips_stevie")
 FIRMWARE_CACHE_DIR = DATA_DIR / "firmware"
 RESUME_STATE_PATH = DATA_DIR / "ota_resume.json"
 # STEVIE_FIRMWARE_UPDATE=0 retire la mise à jour de l'interface et bloque requêtes et transfert.
@@ -177,6 +180,142 @@ def _md5_error(expected: str, received: str) -> str:
     )
 
 
+# Bluetrum (zklx / QUEN) container constants and validation helpers.
+_BLUETRUM_ENVELOPE_SIZE = 0x16
+_BLUETRUM_FOT_SIZE = 0x200
+_BLUETRUM_FOT_MAGIC = b"FOT\x00"
+_BLUETRUM_CHIP_PREFIX = b"QUEN"
+_BLUETRUM_CHIPID = b"QUEN\x01\x00\x00\x00"
+_BLUETRUM_BOOT_SEED = 0x474D564C
+_BLUETRUM_XAPP_SEED = 0x50504158
+_BLUETRUM_DOWN_MAGIC = b"\xc4\xcf\xd7\xce"
+_BLUETRUM_INFO_MAGIC = b"INFO"
+_BLUETRUM_XCOD_MAGIC = b"\xd8\xc3\xcf\xc4"
+_BLUETRUM_XRES_MAGIC = b"\xd8\xd2\xc5\xd3"
+_BLUETRUM_B3_DELTA = (0x00, 0x01, 0x03, 0x06, 0x0C, 0x18, 0x31, 0x62)
+_BLUETRUM_B3_XOR = tuple(int(f"{val:08b}"[::-1], 2) for val in reversed(_BLUETRUM_B3_DELTA))
+
+
+def _bluetrum_crc16(buf: bytes, init: int = 0xFFFF) -> int:
+    """Compute CRC-16/CCITT-FALSE (poly 0x1021, no reflection, no xorout)."""
+    crc = init & 0xFFFF
+    for byte in buf:
+        crc ^= byte << 8
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x1021 if crc & 0x8000 else crc << 1) & 0xFFFF
+    return crc
+
+
+def _bluetrum_lfsr(buf: bytes, seed: int) -> bytes:
+    """XOR buffer with the Bluetrum 32-bit Fibonacci LFSR keystream (mask 0xc5)."""
+    state = seed & 0xFFFFFFFF
+    b0 = state & 0xFF
+    b3 = (state >> 24) & 0xFF
+    for i, delta in enumerate(_BLUETRUM_B3_XOR):
+        if (b0 >> i) & 1:
+            b3 ^= delta
+    state = (state & 0x00FFFFFF) | (b3 << 24)
+    out = bytearray(len(buf))
+    for idx, byte in enumerate(buf):
+        out[idx] = byte ^ (state & 0xFF)
+        for _ in range(8):
+            fb = (state ^ (state >> 2) ^ (state >> 6) ^ (state >> 7)) & 1
+            state = (state >> 1) | (fb << 31)
+    return bytes(out)
+
+
+def _validate_bluetrum_container(data: bytes) -> list[str]:
+    """Validate internal integrity of a Bluetrum 'zklx' firmware container.
+
+    Returns a list of English technical fault strings (empty when valid).
+    """
+    faults: list[str] = []
+    size = len(data)
+    base = _BLUETRUM_ENVELOPE_SIZE
+    if size < base + _BLUETRUM_FOT_SIZE:
+        return ["Container is too short for the primary FOT header."]
+
+    fot = data[base : base + _BLUETRUM_FOT_SIZE]
+    if fot[:4] != _BLUETRUM_FOT_MAGIC:
+        faults.append("Primary FOT header magic mismatch.")
+        return faults
+
+    xcod_rel, _unused, fot2_rel, boot_rel = struct.unpack_from("<IIII", fot, 0x60)
+    fot2_pos = base + fot2_rel
+    if fot2_pos < base or fot2_pos + _BLUETRUM_FOT_SIZE > size:
+        faults.append("Secondary FOT header is out of bounds.")
+    elif data[fot2_pos : fot2_pos + _BLUETRUM_FOT_SIZE] != fot:
+        faults.append("Primary and secondary FOT headers do not match.")
+
+    if fot[0x10:0x18] != _BLUETRUM_CHIPID:
+        faults.append("Unexpected chip ID in FOT header.")
+
+    boot_pos = base + boot_rel
+    if boot_pos < base or boot_pos + 0x400 > size:
+        faults.append("Boot metadata region is out of bounds.")
+    else:
+        boot_hdr = _bluetrum_lfsr(data[boot_pos : boot_pos + 0x40], _BLUETRUM_BOOT_SEED)
+        hmagic = boot_hdr[:4]
+        if hmagic[0] != 0x5A or (sum(hmagic) & 0xFF) != 0:
+            faults.append("Invalid boot header magic or byte sum.")
+        if boot_hdr[0x04:0x0C] != _BLUETRUM_CHIPID:
+            faults.append("Unexpected chip ID in boot header.")
+        stored_bh_crc = struct.unpack_from("<H", boot_hdr, 62)[0]
+        if _bluetrum_crc16(boot_hdr[:62]) != stored_bh_crc:
+            faults.append("Invalid boot header CRC-16.")
+
+        rt_crc = struct.unpack_from("<H", data, boot_pos + 0x80)[0]
+        rt_seed = _BLUETRUM_XAPP_SEED ^ (rt_crc * 0x00010001)
+        region_table = _bluetrum_lfsr(data[boot_pos + 0x40 : boot_pos + 0x80], rt_seed)
+        if _bluetrum_crc16(region_table) != rt_crc:
+            faults.append("Invalid region table CRC-16.")
+
+        down_sec = data[boot_pos + 0xC0 : boot_pos + 0x100]
+        if down_sec[:4] != _BLUETRUM_DOWN_MAGIC or (sum(down_sec) & 0xFF) != 0:
+            faults.append("Invalid DOWN section magic or byte sum.")
+
+        info_sec = data[boot_pos + 0x100 : boot_pos + 0x400]
+        if info_sec[:4] != _BLUETRUM_INFO_MAGIC or (sum(info_sec) & 0xFF) != 0:
+            faults.append("Invalid INFO section magic or byte sum.")
+
+        bootoff, bootsz, bootcrc = struct.unpack_from("<IIH", boot_hdr, 0x14)
+        bc_pos = boot_pos + bootoff
+        if bootsz == 0 or (bootsz % 512) != 0 or bc_pos < base or bc_pos + bootsz > size:
+            faults.append("Boot code offset or size is invalid.")
+        else:
+            bc_plain = bytearray()
+            base_bc_seed = _BLUETRUM_BOOT_SEED ^ (bootcrc * 0x00010001)
+            for idx in range(bootsz // 512):
+                blk = data[bc_pos + idx * 512 : bc_pos + (idx + 1) * 512]
+                bc_plain.extend(_bluetrum_lfsr(blk, base_bc_seed ^ (idx + 1)))
+            if _bluetrum_crc16(bc_plain) != bootcrc:
+                faults.append("Invalid boot code CRC-16.")
+
+    xcod_pos = base + xcod_rel
+    if xcod_pos < base or xcod_pos + 16 > size:
+        faults.append("XCOD header is out of bounds.")
+    else:
+        xcod_hdr = data[xcod_pos : xcod_pos + 16]
+        xcod_hsize, xcod_dsize, _xcod_wtw, xcod_crc = struct.unpack_from("<IIHH", xcod_hdr, 4)
+        if xcod_hdr[:4] != _BLUETRUM_XCOD_MAGIC or xcod_hsize < 16 or _bluetrum_crc16(xcod_hdr[:14]) != xcod_crc:
+            faults.append("Invalid XCOD header.")
+        elif xcod_pos + xcod_hsize + xcod_dsize + 16 > size:
+            faults.append("XRES header is out of bounds.")
+        else:
+            xres_pos = xcod_pos + xcod_hsize + xcod_dsize
+            xres_hdr = data[xres_pos : xres_pos + 16]
+            xres_hsize, xres_dsize, _xres_wtw, xres_crc = struct.unpack_from("<IIHH", xres_hdr, 4)
+            if (
+                xres_hdr[:4] != _BLUETRUM_XRES_MAGIC
+                or xres_hsize < 16
+                or _bluetrum_crc16(xres_hdr[:14]) != xres_crc
+                or xres_pos + xres_hsize + xres_dsize > size
+            ):
+                faults.append("Invalid XRES header.")
+
+    return faults
+
+
 def validate_firmware_image(data: bytes, official_md5: str | None = None) -> FirmwareCheck:
     """Contrôle une image avant tout envoi ; lève ValueError si elle doit être refusée.
 
@@ -217,6 +356,19 @@ def validate_firmware_image(data: bytes, official_md5: str | None = None) -> Fir
         problems.append(_("The CRC32 checksum in the file header is wrong."))
     if MODEL_MARKER not in names:
         problems.append(_("The file does not mention the TAV3000 model (“The Stevie-LE”)."))
+    if data[:4] != b"zklx":
+        log.warning("Conteneur firmware : en-tête magic inattendu (%r)", data[:4])
+        problems.append(_("The internal structure of the firmware file is invalid."))
+    else:
+        base = _BLUETRUM_ENVELOPE_SIZE
+        if size >= base + _BLUETRUM_FOT_SIZE:
+            fot = data[base : base + _BLUETRUM_FOT_SIZE]
+            if fot[:4] == _BLUETRUM_FOT_MAGIC and fot[0x10:0x14] != _BLUETRUM_CHIP_PREFIX:
+                raise ValueError(_("This firmware is made for another chip, not for the TAV3000."))
+        faults = _validate_bluetrum_container(data)
+        if faults:
+            log.warning("Structure interne du firmware invalide : %s", "; ".join(faults))
+            problems.append(_("The internal structure of the firmware file is invalid."))
     if problems and not official:
         raise ValueError(" ".join((_("The firmware file is not valid."), *problems)))
     return FirmwareCheck(size, md5, bool(official), tuple(problems))
@@ -396,7 +548,13 @@ def _require_https(url: str) -> None:
 
 def _open_https(req: urllib.request.Request, timeout: float):
     _require_https(req.full_url)
-    return urllib.request.build_opener(_HttpsOnlyRedirectHandler).open(req, timeout=timeout)
+    handlers: list[urllib.request.BaseHandler] = [_HttpsOnlyRedirectHandler()]
+    if sys.platform == "win32":
+        import ssl
+        import truststore
+
+        handlers.append(urllib.request.HTTPSHandler(context=truststore.SSLContext(ssl.PROTOCOL_TLS_CLIENT)))
+    return urllib.request.build_opener(*handlers).open(req, timeout=timeout)
 
 
 def download_firmware(

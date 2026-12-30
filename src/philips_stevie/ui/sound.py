@@ -355,7 +355,8 @@ class SoundPageMixin:
             self.treble_label.set_label(_format_db(0))
         finally:
             self._updating_ui = False
-        self._send(cmd_reset_bass_treble())
+        for frame in cmd_reset_bass_treble():
+            self._send(frame)
         self._toast(_("Bass and treble reset."))
 
     def _on_eq7_band_changed(self, scale: Gtk.Scale, idx: int) -> None:

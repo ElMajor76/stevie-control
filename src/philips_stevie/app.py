@@ -19,6 +19,7 @@ from .i18n import _
 from . import i18n
 from .fota import BleOtaManager, FotaCheckResult
 from .protocol import AuracastBroadcastEntry
+from .source_switch import LeAudioSwitch, SourceSwitch
 from .ui.broadcast import BroadcastPageMixin
 from .ui.common import APP_NAME, DEFAULT_SOURCES, SIDEBAR_SECTIONS, _ensure_css
 from .ui.connection import ConnectionMixin
@@ -87,6 +88,8 @@ class StevieWindow(
         self._current_volume = 0
         self._muted = False
         self._current_source = "PHONO"
+        self._source_switch = SourceSwitch(initial="PHONO")
+        self._le_audio_switch = LeAudioSwitch(initial=False)
         self._available_sources = list(DEFAULT_SOURCES)
         self._eq_type = 1
         self._eq_target_bit = 0x80
@@ -131,6 +134,7 @@ class StevieWindow(
         self._sonic_mode_buttons: dict[int, Gtk.ToggleButton] = {}
         self._sonic_timer_buttons: list[tuple[int, Gtk.ToggleButton]] = []
         self._broadcast_tab_btns: dict[str, Gtk.ToggleButton] = {}
+        self._remote_source_buttons: list[Gtk.Button] = []
         self._sensitive_groups: list[Gtk.Widget] = []
         self._bt_long_pressed = False
 

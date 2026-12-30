@@ -9,6 +9,7 @@ gi.require_version("Adw", "1")
 from gi.repository import Gtk  # noqa: E402
 
 from ..protocol import REMOTE_KEYS, cmd_remote_key
+from ..source_switch import REMOTE_SOURCE_MAP
 from ..i18n import _, keep_ltr
 from .common import _ltr, _tip, _wrap_scroll
 from .widgets import RemoteDiamondRing
@@ -175,6 +176,7 @@ class RemotePageMixin:
             pixel_size=24,
         )
         src_grid.attach(aura_btn, 1, 2, 1, 1)
+        self._remote_source_buttons = [phono_btn, bt_btn, audio_in_btn, aura_btn]
 
         src_box.append(src_grid)
         card.append(src_box)
@@ -222,5 +224,9 @@ class RemotePageMixin:
 
     def _send_remote_key(self, key_name: str, long_press: bool = False) -> None:
         code = REMOTE_KEYS.get(key_name)
-        if code is not None:
-            self._send(cmd_remote_key(code, long_press=long_press))
+        if code is None:
+            return
+        if not long_press and key_name in REMOTE_SOURCE_MAP:
+            self._begin_source_switch(REMOTE_SOURCE_MAP[key_name], cmd_remote_key(code))
+            return
+        self._send(cmd_remote_key(code, long_press=long_press))

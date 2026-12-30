@@ -552,6 +552,14 @@ msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
 msgstr "A fájl nem említi a TAV3000 modellt („The Stevie-LE”)."
 
 #: src/philips_stevie/fota.py
+msgid "The internal structure of the firmware file is invalid."
+msgstr "A firmware-fájl belső szerkezete érvénytelen."
+
+#: src/philips_stevie/fota.py
+msgid "This firmware is made for another chip, not for the TAV3000."
+msgstr "Ez a firmware egy másik chiphez készült, nem a TAV3000-hez."
+
+#: src/philips_stevie/fota.py
 msgid "The firmware file is not valid."
 msgstr "A firmware-fájl érvénytelen."
 
@@ -1075,6 +1083,10 @@ msgstr "Csatlakoztatva"
 msgid "Join"
 msgstr "Belépés"
 
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/controller.py
+msgid "The LE Audio change was not confirmed by the turntable."
+msgstr "A lemezjátszó nem erősítette meg a LE Audio módosítását."
+
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Auracast™ scan started…"
 msgstr "Az Auracast™-keresés elindult…"
@@ -1526,6 +1538,10 @@ msgid "Auracast™ password saved."
 msgstr "Auracast™-jelszó mentve."
 
 #: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Először állítsa le az Auracast™-közvetítést (Közvetítés szakasz)."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
 msgid "The source cannot be changed right now."
 msgstr "A forrás jelenleg nem váltható."
 
@@ -1589,6 +1605,10 @@ msgstr "Mentett előbeállítás"
 #: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
 msgid "Apply"
 msgstr "Alkalmaz"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/controller.py
+msgid "The source change was not confirmed by the turntable."
+msgstr "A lemezjátszó nem erősítette meg a forrásváltást."
 
 #: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
 msgid "Power / Standby"
@@ -1940,10 +1960,6 @@ msgstr "Csatlakozás megszakítása"
 #: src/philips_stevie/win/compact.py
 msgid "Disconnecting"
 msgstr "Leválasztás folyamatban"
-
-#: src/philips_stevie/win/controller.py
-msgid "Stop the Auracast™ broadcast first (Broadcast section)."
-msgstr "Először állítsa le az Auracast™-közvetítést (Közvetítés szakasz)."
 
 #: src/philips_stevie/win/diag.py
 msgid "connection lost"

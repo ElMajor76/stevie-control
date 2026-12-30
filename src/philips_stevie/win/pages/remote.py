@@ -282,7 +282,9 @@ class RemotePage(PageBase):
 
     def sync(self) -> None:
         st = self.controller.state
+        allow_src = self.controller.controls_allowed and not self.controller.source_switching
         for key, source in self.SOURCE_KEYS.items():
             self.keys[key].set_highlight(st.source == source)
+            self.keys[key].setEnabled(allow_src)
         self.keys["MUTE"].set_highlight(st.muted)
         self.keys["PLAY_PAUSE"].set_icon(FluentIcon.PAUSE_BOLD if st.playing else FluentIcon.PLAY_SOLID)

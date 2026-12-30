@@ -41,6 +41,7 @@ from philips_stevie.ui.connection import ConnectionMixin  # noqa: E402
 from test_fota import make_image  # noqa: E402
 from philips_stevie.protocol import (  # noqa: E402
     cmd_get_auracast_tx_mode,
+    cmd_get_system_value2,
     cmd_reset_bass_treble,
     cmd_reset_eq,
     cmd_set_auracast_tx_mode,
@@ -879,6 +880,7 @@ class StevieGtkUiTest(StevieWindowCase):
         ):
             self.assertTrue(self.win._on_key_pressed(None, kv, 0, Gdk.ModifierType(0)))
             self.assertEqual(self.win._current_source, expected_src)
+            self._feed(_make_source_frame(SOURCE_IDS[expected_src]))
 
         # Space -> playback play/pause
         self.sent_frames.clear()
@@ -987,6 +989,8 @@ class StevieGtkUiTest(StevieWindowCase):
             self.assertFalse(btn.is_sensitive(), f"Remote button {key_name} should be insensitive when disconnected")
 
         # Connected -> all 13 buttons are sensitive and emit exact cmd_remote_key frames
+        from philips_stevie.source_switch import REMOTE_SOURCE_MAP
+
         self._set_connected(True)
         for key_name, btn in btn_map.items():
             self.assertTrue(btn.is_sensitive(), f"Remote button {key_name} should be sensitive when connected")
@@ -999,6 +1003,8 @@ class StevieGtkUiTest(StevieWindowCase):
                 [expected_frame],
                 f"Button {key_name} emitted {self.sent_frames!r}, expected {[expected_frame]!r}",
             )
+            if key_name in REMOTE_SOURCE_MAP:
+                self._feed(_make_source_frame(SOURCE_IDS[REMOTE_SOURCE_MAP[key_name]]))
             pkt = parse_frame(expected_frame)
             self.assertEqual((pkt.main, pkt.sub, pkt.cmd), (9, 2, 17))
             self.assertEqual(pkt.code_h, REMOTE_KEYS[key_name])
@@ -1214,11 +1220,89 @@ class StevieGtkUiTest(StevieWindowCase):
         self.assertFalse(self.win.do_close_request())
         self.assertIsNone(self.win._ota_verify_timer)
 
+    def test_new_ack_events_ignored_cleanly(self) -> None:
+        self._set_connected(True)
+        for frame in (
+            build_frame(1, 1, 100, 3),
+            build_frame(2, 1, 99, 2),
+            build_frame(1, 2, 99, 1),
+            build_frame(17, 3, 85, 4, 0, 1),
+        ):
+            self._feed(frame)
+
+    def test_source_switch_locks_and_error_rereads_sys2(self) -> None:
+        self._set_connected(True)
+        self._feed(_make_source_frame(SOURCE_IDS["PHONO"]))
+        self.sent_frames.clear()
+        aura_btn = self.win._source_buttons["AURA"]
+        aura_btn.set_active(True)
+        self.assertTrue(self.win._source_switch.pending)
+        self.assertFalse(self.win._src_flow.get_sensitive())
+        self.assertFalse(self.win._compact_src_flow.get_sensitive())
+        self.assertTrue(all(not b.get_sensitive() for b in self.win._remote_source_buttons))
+        self.assertFalse(self.win.le_audio_row.get_sensitive())
+        self.assertTrue(self.win.power_btn.get_sensitive())
+        # ACK (7, 1, 98) does not unlock.
+        self._feed(build_frame(7, 1, 98, *SOURCE_IDS["AURA"].to_bytes(4, "little")))
+        self.assertTrue(self.win._source_switch.pending)
+        self.assertFalse(self.win._src_flow.get_sensitive())
+        # Source error unlocks, reverts to confirmed source, and rereads sys2.
+        self.sent_frames.clear()
+        self._feed(build_frame(7, 1, 66, 8))
+        self.assertFalse(self.win._source_switch.pending)
+        self.assertEqual(self.win._current_source, "PHONO")
+        self.assertTrue(self.win._src_flow.get_sensitive())
+        self.assertEqual(self.sent_frames, [cmd_get_system_value2()])
+
+    def test_le_audio_ignores_ack_and_confirms_on_real_state(self) -> None:
+        self._set_connected(True)
+        self._feed(_make_source_frame(SOURCE_IDS["BLUETOOTH"]))
+        self.sent_frames.clear()
+        self.win.le_audio_row.set_active(True)
+        self.assertTrue(self.win._le_audio_switch.pending)
+        # ACK (7, 3, 97) does not clear pending.
+        self._feed(build_frame(7, 3, 97, 2))
+        self.assertTrue(self.win._le_audio_switch.pending)
+        # Real state (7, 3, 81) clears pending.
+        self._feed(build_frame(7, 3, 81, 2))
+        self.assertFalse(self.win._le_audio_switch.pending)
+        self.assertTrue(self.win.le_audio_row.get_active())
+
+    def test_start_ota_cancels_pending_switches_on_failure_and_success(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            self._set_connected(True)
+            self._feed(_make_source_frame(SOURCE_IDS["PHONO"]))
+            self.win._source_buttons["AURA"].set_active(True)
+            self.win._le_audio_switch.request(True)
+            self.assertTrue(self.win._source_switch.pending)
+            self.assertFalse(self.win._src_flow.get_sensitive())
+            # Failure path
+            bad = Path(td) / "TAV3000_V56_.bin"
+            bad.write_bytes(b"\0" * 2000)
+            self.sent_frames.clear()
+            self.win._start_ota_transfer(bad, "0.0.56")
+            self.assertFalse(self.win._source_switch.pending)
+            self.assertFalse(self.win._le_audio_switch.pending)
+            self.assertEqual(self.win._current_source, "PHONO")
+            self.assertTrue(self.win._src_flow.get_sensitive())
+            self.assertEqual(self.sent_frames, [cmd_get_system_value2()])
+            # Success + cancel path
+            good = Path(td) / "Philips_TAV3000_V56.bin"
+            good.write_bytes(make_image())
+            self.win._source_buttons["AURA"].set_active(True)
+            self.assertTrue(self.win._source_switch.pending)
+            self.win._start_ota_transfer(good, "0.0.56")
+            self.assertFalse(self.win._source_switch.pending)
+            self.assertFalse(self.win._le_audio_switch.pending)
+            self.win.ota.cancel()
+            _pump_events(30)
+            self.assertTrue(self.win._src_flow.get_sensitive())
+
     def test_reset_preset_and_style_replace_pending_sound_changes(self) -> None:
         self._set_connected(True)
         self._feed(build_frame(1, 1, 83, 0x04, 0x10))
         cases = (
-            (lambda: self.win._on_reset_tone_clicked(None), {"eq7"}, [cmd_reset_bass_treble()]),
+            (lambda: self.win._on_reset_tone_clicked(None), {"eq7"}, list(cmd_reset_bass_treble())),
             (lambda: self.win._on_reset_eq_clicked(None), {"bass", "treble"}, [cmd_reset_eq()]),
             (lambda: self.win._eq_buttons[0x02].emit("clicked"), set(),
              [cmd_set_eq_simple(0x02, eq_type=self.win._eq_type)]),

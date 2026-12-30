@@ -118,6 +118,8 @@ def _strip_accents_lower(s: str) -> str:
     return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
 
 
+from .source_switch import SOURCE_SWITCH_TIMEOUT_S
+
 # Codes retour (2 est réservé aux erreurs de syntaxe d'argparse)
 EXIT_ERROR = 1
 EXIT_POWER_UNCONFIRMED = 3
@@ -125,7 +127,7 @@ EXIT_POWER_UNCONFIRMED = 3
 VOLUME_MAX = 32
 WRITE_GAP_S = 0.08  # la platine exige au moins 70 ms entre deux commandes
 CONFIRM_TIMEOUT_S = 3.0
-SOURCE_CONFIRM_TIMEOUT_S = 12.0  # AURA : environ 3,7 s après l'ACK, plus de 8 s déjà observées
+SOURCE_CONFIRM_TIMEOUT_S = SOURCE_SWITCH_TIMEOUT_S  # AURA : environ 3,7 s après l'ACK, plus de 8 s déjà observées
 READBACK_INTERVAL_S = 1.0
 
 
@@ -346,7 +348,7 @@ def _source_command(src: str) -> Command:
             raise RuntimeError(
                 _("Source: the turntable refused the change (code {code}).").format(code=ev["code"])
             )
-        if ev["type"] == "source" and msg.pkt.cmd != 98:
+        if ev["type"] == "source":
             return ev["name"]
         # L'ACK (7, 1, 98) signifie « commande reçue », pas « source changée ».
         return _from_sys2(msg, "src_current")

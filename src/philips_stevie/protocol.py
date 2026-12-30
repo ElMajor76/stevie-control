@@ -433,6 +433,7 @@ def cmd_get_fw_rbv() -> bytes:
 
 
 def cmd_set_fw_rbv(offset: int) -> bytes:
+    """Set firmware resume offset (V55 ignores offset bytes and resets resume position to 0)."""
     return build_frame(16, 1, 22, 1, 0, 0, 0, b"\x00\x00\x00\x00" + struct.pack(">I", offset & 0xFFFFFFFF))
 
 
@@ -462,14 +463,14 @@ def cmd_fw_update_packet(chunk: bytes, sub_index: int) -> bytes:
     return build_frame(16, 2, 18, 0, 0, plen & 0xFF, (plen >> 8) & 0xFF, ext)
 
 
-def cmd_fw_update_complete() -> bytes:
-    return build_frame(16, 2, 19, 0, 0, 0, 0, b"\x00\x00")
-
-
 # --- Control & Query Commands ---
 
 def cmd_set_volume(level: int) -> bytes:
     return build_frame(1, 2, 18, 0, 0, level & 0xFF, 0)
+
+
+def cmd_volume_step(up: bool) -> bytes:
+    return build_frame(1, 2, 19, 1 if up else 2)
 
 
 def cmd_set_mute(muted: bool) -> bytes:
@@ -531,12 +532,24 @@ def cmd_set_treble(value: int) -> bytes:
     return build_frame(2, 1, 18, 0, 0, value & 0xFF, 0)
 
 
-def cmd_reset_bass_treble() -> bytes:
-    return build_frame(2, 1, 19, 3)
+def cmd_reset_bass() -> bytes:
+    return build_frame(2, 1, 19, 1)
+
+
+def cmd_reset_treble() -> bytes:
+    return build_frame(2, 1, 19, 2)
+
+
+def cmd_reset_bass_treble() -> list[bytes]:
+    return [cmd_reset_bass(), cmd_reset_treble()]
 
 
 def cmd_set_source(source_id: int) -> bytes:
     return build_frame(7, 1, 18, *struct.pack("<I", source_id & 0xFFFFFFFF))
+
+
+def cmd_get_le_audio() -> bytes:
+    return build_frame(7, 3, 1)
 
 
 def cmd_set_le_audio(enabled: bool) -> bytes:
@@ -653,6 +666,10 @@ def cmd_set_auracast_tx_passwd(password: str) -> bytes:
 
 def cmd_auracast_rx_cur_name() -> bytes:
     return build_frame(17, 3, 1)
+
+
+def cmd_auracast_rx_program_info() -> bytes:
+    return build_frame(17, 3, 5)
 
 
 def cmd_auracast_rx_scan() -> bytes:
@@ -1054,6 +1071,8 @@ def parse_event(pkt: Packet) -> dict | None:
     # Volume & mute
     if key in ((1, 2, 50), (1, 2, 34), (1, 2, 98)):
         return {"type": "volume", "volume": pkt.data_l}
+    if key == (1, 2, 99):
+        return {"type": "volume_step_ack", "code": pkt.code_l}
     if key in ((1, 2, 84), (1, 2, 36)):
         return {"type": "mute", "muted": pkt.code_l == 1}
     if key == (1, 2, 100):
@@ -1066,6 +1085,8 @@ def parse_event(pkt: Packet) -> dict | None:
         return {"type": "eq_target", "eq_bit": eq_bit, "eq_type": eq_type}
     if key == (1, 1, 99):
         return {"type": "eq_target_ack", "code": pkt.code_l}
+    if key in ((1, 1, 100), (1, 1, 52)):
+        return {"type": "eq_reset_ack", "code": pkt.code_l}
     if key in ((1, 1, 82), (1, 1, 34)):
         if pkt.code_l == 1:
             return {
@@ -1115,16 +1136,25 @@ def parse_event(pkt: Packet) -> dict | None:
         return {"type": "bass", "wire": pkt.data_l, "db": wire_to_db(pkt.data_l)}
     if key in ((2, 1, 82), (2, 1, 34), (2, 1, 98)):
         return {"type": "treble", "wire": pkt.data_l, "db": wire_to_db(pkt.data_l)}
+    if key in ((2, 1, 99), (2, 1, 51)):
+        return {"type": "tone_reset_ack", "code": pkt.code_l}
     if key == (2, 1, 84):
         return {"type": "grey_bass", "mask": pkt.code_l | (pkt.code_h << 8)}
     if key == (2, 1, 85):
         return {"type": "grey_treble", "mask": pkt.code_l | (pkt.code_h << 8)}
 
     # Source
-    if key in ((7, 1, 82), (7, 1, 34), (7, 1, 98)):
+    if key in ((7, 1, 82), (7, 1, 34)):
         src_id = pkt.code_l | (pkt.code_h << 8) | (pkt.data_l << 16) | (pkt.data_h << 24)
         return {
             "type": "source",
+            "source_id": src_id,
+            "name": SOURCE_NAMES_BY_ID.get(src_id, f"0x{src_id:08x}"),
+        }
+    if key == (7, 1, 98):
+        src_id = pkt.code_l | (pkt.code_h << 8) | (pkt.data_l << 16) | (pkt.data_h << 24)
+        return {
+            "type": "source_ack",
             "source_id": src_id,
             "name": SOURCE_NAMES_BY_ID.get(src_id, f"0x{src_id:08x}"),
         }
@@ -1132,8 +1162,10 @@ def parse_event(pkt: Packet) -> dict | None:
         return {"type": "source_error", "code": pkt.code_l}
 
     # LE Audio switch
-    if key in ((7, 3, 97), (7, 3, 33), (7, 3, 81)):
+    if key in ((7, 3, 33), (7, 3, 81)):
         return {"type": "le_audio", "enabled": pkt.code_l == 2}
+    if key == (7, 3, 97):
+        return {"type": "le_audio_ack", "enabled": pkt.code_l == 2}
 
     # BT Out
     if key in ((1, 12, 81), (1, 12, 33), (1, 12, 97)):
@@ -1178,6 +1210,8 @@ def parse_event(pkt: Packet) -> dict | None:
         return {"type": "auracast_rx_current", **parse_auracast_rx_current(raw)}
     if key in ((17, 3, 82), (17, 3, 34)):
         return {"type": "auracast_rx_list", **parse_auracast_rx_list(raw)}
+    if key in ((17, 3, 85), (17, 3, 37)):
+        return {"type": "auracast_rx_program", "code": pkt.code_l, "raw": pkt.raw}
     if key in ((17, 3, 99), (17, 3, 35)):
         return {"type": "auracast_rx_select", "status": pkt.code_l}
     if key in ((17, 3, 100), (17, 3, 36)):

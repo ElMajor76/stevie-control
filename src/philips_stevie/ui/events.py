@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import gi
 
 gi.require_version("Gtk", "4.0")
@@ -15,10 +17,12 @@ from ..protocol import (
     cmd_auracast_rx_list,
     cmd_connect_permit,
     cmd_get_bt_out_paired,
+    cmd_get_system_value2,
     decode_system_state,
     parse_event,
     wire_to_db,
 )
+from ..source_switch import LE_AUDIO_REREAD_MS
 from ..i18n import _
 from .common import DEFAULT_SOURCES, _format_db, _format_percent, _tip
 
@@ -61,13 +65,23 @@ class EventsMixin:
         elif etype == "mute":
             self._set_muted_ui(bool(ev["muted"]))
         elif etype == "source":
-            self._apply_source(ev["name"])
+            res = self._source_switch.on_event(ev, time.monotonic())
+            if res == "confirmed":
+                self._cancel_timers("source_poll")
+            self._apply_source(self._source_switch.displayed)
+        elif etype == "source_ack":
+            self._source_switch.on_event(ev, time.monotonic())
         elif etype == "le_audio":
+            res = self._le_audio_switch.on_state(bool(ev["enabled"]))
+            if res == "confirmed":
+                self._cancel_timers(*(f"le_audio_poll_{d}" for d in LE_AUDIO_REREAD_MS), "le_audio_final")
             self._updating_ui = True
             try:
-                self.le_audio_row.set_active(bool(ev["enabled"]))
+                self.le_audio_row.set_active(self._le_audio_switch.displayed)
             finally:
                 self._updating_ui = False
+        elif etype == "le_audio_ack":
+            pass
         elif etype == "playback_state":
             self._playback_playing = bool(ev["playing"])
             icon = "media-playback-pause-symbolic" if self._playback_playing else "media-playback-start-symbolic"
@@ -210,7 +224,17 @@ class EventsMixin:
         elif etype == "auracast_tx_passwd_ack":
             self._toast(_("Auracast™ password saved."))
         elif etype == "source_error":
-            self._toast(_("The source cannot be changed right now."))
+            was_aura = (self._source_switch.target or self._current_source) == "AURA"
+            self._cancel_timers("source_poll")
+            self._source_switch.on_event(ev, time.monotonic())
+            self._apply_source(self._source_switch.confirmed)
+            self._toast(
+                _("Stop the Auracast™ broadcast first (Broadcast section).")
+                if was_aura and self._auracast_active
+                else _("The source cannot be changed right now.")
+            )
+            self._sys_raw.clear()
+            self._send(cmd_get_system_value2())
 
     def _apply_system_state(self) -> None:
         st = decode_system_state(
@@ -253,7 +277,10 @@ class EventsMixin:
                     self._available_sources = ordered
                     self._rebuild_source_buttons(ordered)
             if "src_current" in st:
-                self._current_source = st["src_current"]
+                res = self._source_switch.on_reported_source(st["src_current"], time.monotonic())
+                if res == "confirmed":
+                    self._cancel_timers("source_poll")
+                self._current_source = self._source_switch.displayed
                 for bmap in (self._source_buttons, self._compact_source_buttons):
                     btn = bmap.get(self._current_source)
                     if btn is not None:
@@ -282,7 +309,10 @@ class EventsMixin:
                 self._bt_out_enabled = bool(st["bt_out_enabled"])
                 self.bt_out_switch.set_active(self._bt_out_enabled)
             if "le_audio_enabled" in st:
-                self.le_audio_row.set_active(bool(st["le_audio_enabled"]))
+                res = self._le_audio_switch.on_state(bool(st["le_audio_enabled"]))
+                if res == "confirmed":
+                    self._cancel_timers(*(f"le_audio_poll_{d}" for d in LE_AUDIO_REREAD_MS), "le_audio_final")
+                self.le_audio_row.set_active(self._le_audio_switch.displayed)
             if "auracast_tx_active" in st:
                 self._auracast_active = bool(st["auracast_tx_active"])
                 self.aura_switch.set_active(self._auracast_active)

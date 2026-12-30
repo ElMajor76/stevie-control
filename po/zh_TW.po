@@ -552,6 +552,14 @@ msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
 msgstr "檔案中未提及 TAV3000 型號（「The Stevie-LE」）。"
 
 #: src/philips_stevie/fota.py
+msgid "The internal structure of the firmware file is invalid."
+msgstr "韌體檔案的內部結構無效。"
+
+#: src/philips_stevie/fota.py
+msgid "This firmware is made for another chip, not for the TAV3000."
+msgstr "此韌體適用於其他晶片，不適用於 TAV3000。"
+
+#: src/philips_stevie/fota.py
 msgid "The firmware file is not valid."
 msgstr "韌體檔案無效。"
 
@@ -1075,6 +1083,10 @@ msgstr "已連線"
 msgid "Join"
 msgstr "加入"
 
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/controller.py
+msgid "The LE Audio change was not confirmed by the turntable."
+msgstr "唱盤未確認 LE Audio 變更。"
+
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Auracast™ scan started…"
 msgstr "已開始掃描 Auracast™…"
@@ -1525,6 +1537,10 @@ msgid "Auracast™ password saved."
 msgstr "已儲存 Auracast™ 密碼。"
 
 #: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "請先停止 Auracast™ 廣播（「廣播」區段）。"
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
 msgid "The source cannot be changed right now."
 msgstr "目前無法變更音源。"
 
@@ -1588,6 +1604,10 @@ msgstr "已儲存的預設集"
 #: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
 msgid "Apply"
 msgstr "套用"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/controller.py
+msgid "The source change was not confirmed by the turntable."
+msgstr "唱盤未確認訊源切換。"
 
 #: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
 msgid "Power / Standby"
@@ -1938,10 +1958,6 @@ msgstr "取消連線"
 #: src/philips_stevie/win/compact.py
 msgid "Disconnecting"
 msgstr "正在中斷連線"
-
-#: src/philips_stevie/win/controller.py
-msgid "Stop the Auracast™ broadcast first (Broadcast section)."
-msgstr "請先停止 Auracast™ 廣播（「廣播」區段）。"
 
 #: src/philips_stevie/win/diag.py
 msgid "connection lost"

@@ -7,6 +7,7 @@ Philips_TAV*.bin
 # Outils et notes locales
 tools/
 WINDOWS_HANDOFF.md
+Rapports/
 scripts/release_private_words.txt
 src/probe.py
 src/verify_live.py

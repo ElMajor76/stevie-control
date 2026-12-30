@@ -27,7 +27,6 @@ from ...protocol import (
     cmd_set_auracast_tx_passwd,
     cmd_set_auracast_tx_start_stop,
     cmd_set_bt_out_ctrl,
-    cmd_set_le_audio,
 )
 from ..language import isolate, ltr
 from ..widgets import (
@@ -334,7 +333,9 @@ class BroadcastPage(PageBase):
         self.bt_found.sync(st.bt_discovered)
 
         self.le_switch.sync(st.le_audio_enabled)
-        self.le_row.setEnabled(st.source == "BLUETOOTH" and not st.auracast_tx_active)
+        self.le_row.setEnabled(
+            st.source == "BLUETOOTH" and not st.auracast_tx_active and not self.controller.source_switching
+        )
 
     # -- Dialogues --
     def _open(self, dialog: AskDialog, on_accept, on_reject=None) -> None:
@@ -452,9 +453,7 @@ class BroadcastPage(PageBase):
         self.controller.toast.emit(_("Searching for Bluetooth Out devices…"), "info")
 
     def _on_le_toggled(self, enabled: bool) -> None:
-        self.controller.state.le_audio_enabled = enabled
-        self.controller.send(cmd_set_le_audio(enabled))
-        self.controller.state_changed.emit()
+        self.controller.set_le_audio(enabled)
 
     # -- Suites des événements --
     def _on_event(self, ev: dict) -> None:

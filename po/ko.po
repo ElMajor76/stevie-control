@@ -552,6 +552,14 @@ msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
 msgstr "파일에 TAV3000 모델(“The Stevie-LE”)이 언급되어 있지 않습니다."
 
 #: src/philips_stevie/fota.py
+msgid "The internal structure of the firmware file is invalid."
+msgstr "펌웨어 파일의 내부 구조가 올바르지 않습니다."
+
+#: src/philips_stevie/fota.py
+msgid "This firmware is made for another chip, not for the TAV3000."
+msgstr "이 펌웨어는 TAV3000이 아닌 다른 칩용으로 제작되었습니다."
+
+#: src/philips_stevie/fota.py
 msgid "The firmware file is not valid."
 msgstr "펌웨어 파일이 올바르지 않습니다."
 
@@ -1075,6 +1083,10 @@ msgstr "연결됨"
 msgid "Join"
 msgstr "참여"
 
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/controller.py
+msgid "The LE Audio change was not confirmed by the turntable."
+msgstr "턴테이블에서 LE Audio 변경을 확인하지 못했습니다."
+
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Auracast™ scan started…"
 msgstr "Auracast™ 검색을 시작했습니다…"
@@ -1525,6 +1537,10 @@ msgid "Auracast™ password saved."
 msgstr "Auracast™ 암호가 저장되었습니다."
 
 #: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "먼저 Auracast™ 브로드캐스트를 중지하세요(‘브로드캐스트’ 섹션)."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
 msgid "The source cannot be changed right now."
 msgstr "지금은 소스를 변경할 수 없습니다."
 
@@ -1588,6 +1604,10 @@ msgstr "저장된 프리셋"
 #: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
 msgid "Apply"
 msgstr "적용"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/controller.py
+msgid "The source change was not confirmed by the turntable."
+msgstr "턴테이블에서 소스 변경을 확인하지 못했습니다."
 
 #: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
 msgid "Power / Standby"
@@ -1938,10 +1958,6 @@ msgstr "연결 취소"
 #: src/philips_stevie/win/compact.py
 msgid "Disconnecting"
 msgstr "연결 끊는 중"
-
-#: src/philips_stevie/win/controller.py
-msgid "Stop the Auracast™ broadcast first (Broadcast section)."
-msgstr "먼저 Auracast™ 브로드캐스트를 중지하세요(‘브로드캐스트’ 섹션)."
 
 #: src/philips_stevie/win/diag.py
 msgid "connection lost"

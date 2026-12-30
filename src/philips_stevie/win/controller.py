@@ -39,6 +39,7 @@ from ..protocol import (
     cmd_get_fw_version,
     cmd_get_grey_eq_bass,
     cmd_get_grey_eq_treble,
+    cmd_get_le_audio,
     cmd_get_playback_ctrl,
     cmd_get_sonic_play,
     cmd_get_sonic_timer,
@@ -53,6 +54,7 @@ from ..protocol import (
     cmd_set_bass,
     cmd_set_eq_7band,
     cmd_set_eq_simple,
+    cmd_set_le_audio,
     cmd_set_mute,
     cmd_set_source,
     cmd_set_treble,
@@ -60,6 +62,14 @@ from ..protocol import (
     db_to_wire,
     decode_system_state,
     parse_event,
+)
+from ..source_switch import (
+    LE_AUDIO_FINAL_CHECK_MS,
+    LE_AUDIO_REREAD_MS,
+    REMOTE_SOURCE_MAP,
+    SOURCE_SWITCH_POLL_MS,
+    LeAudioSwitch,
+    SourceSwitch,
 )
 from .language import isolate
 
@@ -74,8 +84,6 @@ OTA_VERIFY_MAX_ATTEMPTS = 6
 # Contrôles sans perte de liaison avant de lire quand même la version (environ 1 min).
 OTA_VERIFY_STILL_LINKED_TICKS = 12
 
-# Un changement de source peut prendre plus de 8 s, et son ACK ne le prouve pas.
-SOURCE_RECHECK_MS = 12000
 DISCONNECT_GUARD_MS = 15000  # au-delà du délai propre au transport (12 s)
 
 _ES_CONTINUOUS = 0x80000000
@@ -197,6 +205,8 @@ class Controller(QObject):
         self._reread_after_permit = False
         self._last_write_error = float("-inf")
         self._force_custom_eq = False
+        self._source_switch = SourceSwitch(initial=self.state.source)
+        self._le_audio_switch = LeAudioSwitch(initial=self.state.le_audio_enabled)
 
         if client is None:
             from .ble import StevieBleakClient
@@ -219,10 +229,17 @@ class Controller(QObject):
         self._bass_timer = _Debounce(self, 80, self._commit_bass)
         self._treble_timer = _Debounce(self, 80, self._commit_treble)
         self._bands_timer = _Debounce(self, 100, self._commit_bands)
-        self._source_check = _Debounce(self, SOURCE_RECHECK_MS, self._reread_sys2)
+        self._source_poll_timer = QTimer(self)
+        self._source_poll_timer.setInterval(SOURCE_SWITCH_POLL_MS)
+        self._source_poll_timer.timeout.connect(self._on_source_poll)
+        self._le_audio_poll_timers = [
+            _Debounce(self, delay, self._reread_le_audio) for delay in LE_AUDIO_REREAD_MS
+        ]
+        self._le_audio_final_timer = _Debounce(self, LE_AUDIO_FINAL_CHECK_MS, self._on_le_audio_final)
         self._disconnect_guard = _Debounce(self, DISCONNECT_GUARD_MS, self._on_disconnect_timeout)
         self._timers = [
-            self._volume_timer, self._bass_timer, self._treble_timer, self._bands_timer, self._source_check,
+            self._volume_timer, self._bass_timer, self._treble_timer, self._bands_timer,
+            self._source_poll_timer, *self._le_audio_poll_timers, self._le_audio_final_timer,
         ]
 
         self._verify_timer = QTimer(self)
@@ -246,6 +263,10 @@ class Controller(QObject):
     def controls_allowed(self) -> bool:
         """Vrai si la platine accepte des réglages : connectée et sans transfert de firmware."""
         return self.connected and not self.ota.is_active
+
+    @property
+    def source_switching(self) -> bool:
+        return self._source_switch.pending
 
     def start_connection(self) -> None:
         if self._closed or self.connection != "disconnected" or self.ota.is_active:
@@ -275,6 +296,8 @@ class Controller(QObject):
         if value != "connected":
             for timer in self._timers:
                 timer.stop()
+            self._source_switch.cancel()
+            self._le_audio_switch.cancel()
             self._set_pairing(False)
         self.connection_changed.emit(value)
         self.status_text.emit(text)
@@ -375,6 +398,8 @@ class Controller(QObject):
         self._attempt += 1
         for timer in (*self._timers, self._verify_timer, self._disconnect_guard):
             timer.stop()
+        self._source_switch.cancel()
+        self._le_audio_switch.cancel()
         set_keep_awake(False)
         self.connection = "disconnected"
         self.client.close()
@@ -459,14 +484,62 @@ class Controller(QObject):
     def toggle_mute(self) -> None:
         self.set_muted(not self.state.muted)
 
+    def _begin_source_switch(self, name: str, frame: bytes) -> bool:
+        if not self.controls_allowed or not self._source_switch.request(name, time.monotonic()):
+            return False
+        self.state.source = name
+        self.send(frame)
+        self._source_poll_timer.start()
+        self.state_changed.emit()
+        return True
+
+    def _on_source_poll(self) -> None:
+        if not self._source_switch.pending or not self.controls_allowed:
+            self._source_poll_timer.stop()
+            return
+        if self._source_switch.finish_timeout(time.monotonic()):
+            self._source_poll_timer.stop()
+            self.state.source = self._source_switch.confirmed
+            self.toast.emit(_("The source change was not confirmed by the turntable."), "warning")
+            self.state_changed.emit()
+            return
+        self._reread_sys2()
+
+    def _stop_le_audio_timers(self) -> None:
+        for timer in (*self._le_audio_poll_timers, self._le_audio_final_timer):
+            timer.stop()
+
+    def _reread_le_audio(self) -> None:
+        if self._le_audio_switch.pending and self.controls_allowed:
+            self.send(cmd_get_le_audio())
+
+    def _on_le_audio_final(self) -> None:
+        self._stop_le_audio_timers()
+        if not self._le_audio_switch.finish_timeout():
+            return
+        self.state.le_audio_enabled = self._le_audio_switch.confirmed
+        self.toast.emit(_("The LE Audio change was not confirmed by the turntable."), "warning")
+        self.state_changed.emit()
+
+    def set_le_audio(self, enabled: bool) -> None:
+        if not self.controls_allowed or self._source_switch.pending:
+            self.state_changed.emit()
+            return
+        enabled = bool(enabled)
+        self._le_audio_switch.request(enabled)
+        self.state.le_audio_enabled = enabled
+        self.send(cmd_set_le_audio(enabled))
+        self._stop_le_audio_timers()
+        for timer in self._le_audio_poll_timers:
+            timer.start()
+        self._le_audio_final_timer.start()
+        self.state_changed.emit()
+
     def set_source(self, name: str) -> None:
         source_id = SOURCE_IDS.get(name)
         if source_id is None or not self.controls_allowed:
             return
-        self.state.source = name
-        self.send(cmd_set_source(source_id))
-        self._source_check.start()
-        self.state_changed.emit()
+        self._begin_source_switch(name, cmd_set_source(source_id))
 
     def playback(self, code: int) -> None:
         self.send(cmd_playback_ctrl(code))
@@ -475,8 +548,12 @@ class Controller(QObject):
 
     def remote_key(self, name: str, long_press: bool = False) -> None:
         code = REMOTE_KEYS.get(name)
-        if code is not None:
-            self.send(cmd_remote_key(code, long_press=long_press))
+        if code is None:
+            return
+        if not long_press and name in REMOTE_SOURCE_MAP:
+            self._begin_source_switch(REMOTE_SOURCE_MAP[name], cmd_remote_key(code))
+            return
+        self.send(cmd_remote_key(code, long_press=long_press))
 
     def apply_preset(self, name: str) -> None:
         preset = self.config.get_eq_presets().get(name)
@@ -559,7 +636,8 @@ class Controller(QObject):
         self._bass_timer.stop()
         self._treble_timer.stop()
         self.state.bass_db = self.state.treble_db = 0
-        self.send(cmd_reset_bass_treble())
+        for frame in cmd_reset_bass_treble():
+            self.send(frame)
         self.state_changed.emit()
         self.toast.emit(_("Bass and treble reset."), "success")
 
@@ -631,7 +709,9 @@ class Controller(QObject):
             st.sources = [s for s in DEFAULT_SOURCES if s in names]
             st.sources += [s for s in names if s not in st.sources]
         if "src_current" in new:
-            st.source = new["src_current"]
+            if self._source_switch.on_reported_source(new["src_current"], time.monotonic()) == "confirmed":
+                self._source_poll_timer.stop()
+            st.source = self._source_switch.displayed
         if "eq_type" in new:
             st.eq_type = new["eq_type"]
         if not self._bands_timer.isActive():
@@ -643,7 +723,11 @@ class Controller(QObject):
             st.bass_db = new["bass_db"]
         if "treble_db" in new and not self._treble_timer.isActive():
             st.treble_db = new["treble_db"]
-        for key in ("bt_out_enabled", "le_audio_enabled", "auracast_tx_active", "auracast_tx_private"):
+        if "le_audio_enabled" in new:
+            if self._le_audio_switch.on_state(bool(new["le_audio_enabled"])) == "confirmed":
+                self._stop_le_audio_timers()
+            st.le_audio_enabled = self._le_audio_switch.displayed
+        for key in ("bt_out_enabled", "auracast_tx_active", "auracast_tx_private"):
             if key in new:
                 setattr(st, key, bool(new[key]))
 
@@ -663,22 +747,34 @@ class Controller(QObject):
         self.state.muted = bool(ev["muted"])
 
     def _ev_source(self, ev: dict) -> None:
-        self.state.source = ev["name"]
+        if self._source_switch.on_event(ev, time.monotonic()) == "confirmed":
+            self._source_poll_timer.stop()
+        self.state.source = self._source_switch.displayed
 
-    def _ev_source_error(self, _ev: dict) -> None:
+    def _ev_source_ack(self, ev: dict) -> None:
+        self._source_switch.on_event(ev, time.monotonic())
+
+    def _ev_source_error(self, ev: dict) -> None:
         # state.source est encore la source demandée ; la platine refuse AURA pendant sa diffusion.
-        blocked = self.state.source == "AURA" and self.state.auracast_tx_active
+        blocked = (self._source_switch.target or self.state.source) == "AURA" and self.state.auracast_tx_active
+        self._source_poll_timer.stop()
+        self._source_switch.on_event(ev, time.monotonic())
+        self.state.source = self._source_switch.confirmed
         self.toast.emit(
             _("Stop the Auracast™ broadcast first (Broadcast section).")
             if blocked
             else _("The source cannot be changed right now."),
             "warning",
         )
-        self._source_check.stop()
         self._reread_sys2()
 
     def _ev_le_audio(self, ev: dict) -> None:
-        self.state.le_audio_enabled = bool(ev["enabled"])
+        if self._le_audio_switch.on_state(bool(ev["enabled"])) == "confirmed":
+            self._stop_le_audio_timers()
+        self.state.le_audio_enabled = self._le_audio_switch.displayed
+
+    def _ev_le_audio_ack(self, _ev: dict) -> None:
+        pass
 
     def _ev_playback_state(self, ev: dict) -> None:
         self.state.playing = bool(ev["playing"])
@@ -769,6 +865,8 @@ class Controller(QObject):
             return False
         for timer in self._timers:
             timer.stop()
+        self._source_switch.cancel()
+        self._le_audio_switch.cancel()
         self.client.set_queue_paused(True)
         set_keep_awake(True)
         try:
@@ -783,8 +881,13 @@ class Controller(QObject):
         except Exception as exc:
             set_keep_awake(False)
             self.client.set_queue_paused(False)
+            self.state.source = self._source_switch.confirmed
+            self.state.le_audio_enabled = self._le_audio_switch.confirmed
+            self._reread_sys2()
+            self.state_changed.emit()
             self.toast.emit(_("The update could not be started: {error}").format(error=exc), "error")
             return False
+        self.state_changed.emit()
         self._sync_controls()
         return True
 

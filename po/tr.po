@@ -552,6 +552,14 @@ msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
 msgstr "Dosyada TAV3000 modeli (“The Stevie-LE”) belirtilmiyor."
 
 #: src/philips_stevie/fota.py
+msgid "The internal structure of the firmware file is invalid."
+msgstr "Ürün yazılımı dosyasının iç yapısı geçerli değil."
+
+#: src/philips_stevie/fota.py
+msgid "This firmware is made for another chip, not for the TAV3000."
+msgstr "Bu donanım yazılımı TAV3000 için değil, başka bir çip için yapılmıştır."
+
+#: src/philips_stevie/fota.py
 msgid "The firmware file is not valid."
 msgstr "Ürün yazılımı dosyası geçerli değil."
 
@@ -1075,6 +1083,10 @@ msgstr "Bağlı"
 msgid "Join"
 msgstr "Katıl"
 
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/controller.py
+msgid "The LE Audio change was not confirmed by the turntable."
+msgstr "LE Audio değişikliği pikap tarafından onaylanmadı."
+
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Auracast™ scan started…"
 msgstr "Auracast™ taraması başlatıldı…"
@@ -1526,6 +1538,10 @@ msgid "Auracast™ password saved."
 msgstr "Auracast™ parolası kaydedildi."
 
 #: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Önce Auracast™ yayınını durdurun (Yayın bölümü)."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
 msgid "The source cannot be changed right now."
 msgstr "Kaynak şu anda değiştirilemiyor."
 
@@ -1589,6 +1605,10 @@ msgstr "Kayıtlı ön ayar"
 #: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
 msgid "Apply"
 msgstr "Uygula"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/controller.py
+msgid "The source change was not confirmed by the turntable."
+msgstr "Kaynak değişikliği pikap tarafından onaylanmadı."
 
 #: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
 msgid "Power / Standby"
@@ -1940,10 +1960,6 @@ msgstr "Bağlantıyı iptal et"
 #: src/philips_stevie/win/compact.py
 msgid "Disconnecting"
 msgstr "Bağlantı kesiliyor"
-
-#: src/philips_stevie/win/controller.py
-msgid "Stop the Auracast™ broadcast first (Broadcast section)."
-msgstr "Önce Auracast™ yayınını durdurun (Yayın bölümü)."
 
 #: src/philips_stevie/win/diag.py
 msgid "connection lost"

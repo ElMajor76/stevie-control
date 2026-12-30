@@ -208,6 +208,8 @@ class ConnectionMixin:
 
     def _handle_disconnected(self, msg: str) -> None:
         self._cancel_timers()
+        self._source_switch.cancel()
+        self._le_audio_switch.cancel()
         if self.ota.handle_disconnect():
             return
         self._set_controls_sensitive(False)

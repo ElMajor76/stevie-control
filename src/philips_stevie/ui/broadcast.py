@@ -24,12 +24,14 @@ from ..protocol import (
     cmd_get_auracast_tx_mode,
     cmd_get_bt_out_discover,
     cmd_get_bt_out_paired,
+    cmd_get_le_audio,
     cmd_set_auracast_tx_mode,
     cmd_set_auracast_tx_passwd,
     cmd_set_auracast_tx_start_stop,
     cmd_set_bt_out_ctrl,
     cmd_set_le_audio,
 )
+from ..source_switch import LE_AUDIO_FINAL_CHECK_MS, LE_AUDIO_REREAD_MS
 from ..i18n import _
 from .common import BROADCAST_TABS, _button, _choice_row, _group, _name, _tip, _tip_if_cut, _toggle, _wrap_scroll
 
@@ -280,7 +282,33 @@ class BroadcastPageMixin:
     def _on_le_audio_toggled(self, row: Adw.SwitchRow, _pspec) -> None:
         if self._updating_ui:
             return
-        self._send(cmd_set_le_audio(row.get_active()))
+        if self._source_switch.pending or not self.client.is_connected or self.ota.is_active:
+            self._updating_ui = True
+            try:
+                row.set_active(self._le_audio_switch.displayed)
+            finally:
+                self._updating_ui = False
+            return
+        enabled = row.get_active()
+        self._le_audio_switch.request(enabled)
+        self._send(cmd_set_le_audio(enabled))
+        for delay in LE_AUDIO_REREAD_MS:
+            self._later(f"le_audio_poll_{delay}", delay, self._reread_le_audio)
+        self._later("le_audio_final", LE_AUDIO_FINAL_CHECK_MS, self._finish_le_audio_check)
+
+    def _reread_le_audio(self) -> None:
+        if self._le_audio_switch.pending and self.client.is_connected and not self.ota.is_active:
+            self._send(cmd_get_le_audio())
+
+    def _finish_le_audio_check(self) -> None:
+        if not self._le_audio_switch.finish_timeout():
+            return
+        self._updating_ui = True
+        try:
+            self.le_audio_row.set_active(self._le_audio_switch.confirmed)
+        finally:
+            self._updating_ui = False
+        self._toast(_("The LE Audio change was not confirmed by the turntable."))
 
     def _on_aura_rx_scan_clicked(self, _btn: Gtk.Button) -> None:
         self._send(cmd_auracast_rx_scan())

@@ -552,6 +552,14 @@ msgid "The file does not mention the TAV3000 model (“The Stevie-LE”)."
 msgstr "Failis pole mainitud mudelit TAV3000 („The Stevie-LE“)."
 
 #: src/philips_stevie/fota.py
+msgid "The internal structure of the firmware file is invalid."
+msgstr "Püsivarafaili sisemine struktuur on sobimatu."
+
+#: src/philips_stevie/fota.py
+msgid "This firmware is made for another chip, not for the TAV3000."
+msgstr "See püsivara on mõeldud teisele kiibile, mitte TAV3000 jaoks."
+
+#: src/philips_stevie/fota.py
 msgid "The firmware file is not valid."
 msgstr "Püsivarafail ei sobi."
 
@@ -1075,6 +1083,10 @@ msgstr "Ühendatud"
 msgid "Join"
 msgstr "Liitu"
 
+#: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/controller.py
+msgid "The LE Audio change was not confirmed by the turntable."
+msgstr "Plaadimängija ei kinnitanud LE Audio muudatust."
+
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Auracast™ scan started…"
 msgstr "Auracast™-i otsing algas…"
@@ -1526,6 +1538,10 @@ msgid "Auracast™ password saved."
 msgstr "Auracast™-i parool on salvestatud."
 
 #: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
+msgid "Stop the Auracast™ broadcast first (Broadcast section)."
+msgstr "Peatage esmalt Auracast™-i edastus (jaotis Edastus)."
+
+#: src/philips_stevie/ui/events.py src/philips_stevie/win/controller.py
 msgid "The source cannot be changed right now."
 msgstr "Allikat ei saa praegu vahetada."
 
@@ -1589,6 +1605,10 @@ msgstr "Salvestatud eelseade"
 #: src/philips_stevie/ui/sound.py src/philips_stevie/win/widgets.py
 msgid "Apply"
 msgstr "Rakenda"
+
+#: src/philips_stevie/ui/listen.py src/philips_stevie/win/controller.py
+msgid "The source change was not confirmed by the turntable."
+msgstr "Plaadimängija ei kinnitanud allika vahetust."
 
 #: src/philips_stevie/ui/remote.py src/philips_stevie/win/pages/remote.py
 msgid "Power / Standby"
@@ -1940,10 +1960,6 @@ msgstr "Tühista ühendamine"
 #: src/philips_stevie/win/compact.py
 msgid "Disconnecting"
 msgstr "Ühenduse katkestamine"
-
-#: src/philips_stevie/win/controller.py
-msgid "Stop the Auracast™ broadcast first (Broadcast section)."
-msgstr "Peatage esmalt Auracast™-i edastus (jaotis Edastus)."
 
 #: src/philips_stevie/win/diag.py
 msgid "connection lost"

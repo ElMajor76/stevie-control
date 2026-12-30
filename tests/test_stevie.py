@@ -31,6 +31,7 @@ from philips_stevie.fota import (  # noqa: E402
     normalize_version_str,
 )
 from test_fota import make_image  # noqa: E402
+from philips_stevie import protocol  # noqa: E402
 from philips_stevie.protocol import (  # noqa: E402
     PLAYBACK_NEXT,
     PLAYBACK_PLAY_PAUSE,
@@ -40,26 +41,31 @@ from philips_stevie.protocol import (  # noqa: E402
     build_frame,
     cmd_auracast_rx_cur_name,
     cmd_auracast_rx_list,
+    cmd_auracast_rx_program_info,
     cmd_auracast_rx_select,
-    cmd_fw_update_complete,
     cmd_fw_update_packet,
     cmd_fw_update_start,
     cmd_get_fw_cur_ver,
     cmd_get_fw_rbv,
     cmd_get_fw_update_size,
     cmd_get_fw_version,
+    cmd_get_le_audio,
     cmd_get_playback_ctrl,
     cmd_get_sonic_play,
     cmd_get_sonic_timer,
     cmd_get_sonic_volume,
     cmd_playback_ctrl,
     cmd_remote_key,
+    cmd_reset_bass,
+    cmd_reset_bass_treble,
+    cmd_reset_treble,
     cmd_set_auracast_tx_start_stop,
     cmd_set_fw_cur_ver,
     cmd_set_fw_rbv,
     cmd_set_sonic_play,
     cmd_set_sonic_timer,
     cmd_set_sonic_volume,
+    cmd_volume_step,
     decode_feature_bits,
     decode_source_mask,
     decode_system_state,
@@ -227,7 +233,7 @@ class ProtocolExtensionsTest(unittest.TestCase):
         self.assertEqual(p_ver.ext, b"\x00\x00000055")
 
         self.assertTrue(parse_frame(cmd_fw_update_start()).checksum_ok)
-        self.assertTrue(parse_frame(cmd_fw_update_complete()).checksum_ok)
+        self.assertFalse(hasattr(protocol, "cmd_fw_update_complete"))
 
         chunk = b"PhilipsOTA!" * 5
         p_pkt = parse_frame(cmd_fw_update_packet(chunk, 3))
@@ -243,6 +249,76 @@ class ProtocolExtensionsTest(unittest.TestCase):
             parse_event(parse_frame(raw_short)),
             {"type": "fw_short_version", "version": "00.00.55"},
         )
+
+    def test_tone_reset_and_new_commands_and_events(self) -> None:
+        p_bass = parse_frame(cmd_reset_bass())
+        p_treble = parse_frame(cmd_reset_treble())
+        self.assertTrue(p_bass.checksum_ok)
+        self.assertTrue(p_treble.checksum_ok)
+        self.assertEqual((p_bass.main, p_bass.sub, p_bass.cmd, p_bass.code_l), (2, 1, 19, 1))
+        self.assertEqual((p_treble.main, p_treble.sub, p_treble.cmd, p_treble.code_l), (2, 1, 19, 2))
+        self.assertEqual(cmd_reset_bass_treble(), [cmd_reset_bass(), cmd_reset_treble()])
+
+        p_vol_up = parse_frame(cmd_volume_step(True))
+        p_vol_dn = parse_frame(cmd_volume_step(False))
+        self.assertTrue(p_vol_up.checksum_ok)
+        self.assertTrue(p_vol_dn.checksum_ok)
+        self.assertEqual((p_vol_up.main, p_vol_up.sub, p_vol_up.cmd, p_vol_up.code_l), (1, 2, 19, 1))
+        self.assertEqual((p_vol_dn.main, p_vol_dn.sub, p_vol_dn.cmd, p_vol_dn.code_l), (1, 2, 19, 2))
+
+        p_le = parse_frame(cmd_get_le_audio())
+        self.assertTrue(p_le.checksum_ok)
+        self.assertEqual((p_le.main, p_le.sub, p_le.cmd), (7, 3, 1))
+
+        p_prog = parse_frame(cmd_auracast_rx_program_info())
+        self.assertTrue(p_prog.checksum_ok)
+        self.assertEqual((p_prog.main, p_prog.sub, p_prog.cmd), (17, 3, 5))
+
+        for cmd_code in (100, 52):
+            self.assertEqual(
+                parse_event(parse_frame(build_frame(1, 1, cmd_code, 3))),
+                {"type": "eq_reset_ack", "code": 3},
+            )
+        # Ensure (1, 1, 51) still decodes as eq_target
+        self.assertEqual(
+            parse_event(parse_frame(build_frame(1, 1, 51, 0x04, 0x10))),
+            {"type": "eq_target", "eq_bit": 0x04, "eq_type": 1},
+        )
+        for cmd_code in (99, 51):
+            self.assertEqual(
+                parse_event(parse_frame(build_frame(2, 1, cmd_code, 2))),
+                {"type": "tone_reset_ack", "code": 2},
+            )
+        self.assertEqual(
+            parse_event(parse_frame(build_frame(1, 2, 99, 1))),
+            {"type": "volume_step_ack", "code": 1},
+        )
+        self.assertEqual(
+            parse_event(parse_frame(build_frame(7, 3, 81, 2))),
+            {"type": "le_audio", "enabled": True},
+        )
+        self.assertEqual(
+            parse_event(parse_frame(build_frame(7, 3, 81, 1))),
+            {"type": "le_audio", "enabled": False},
+        )
+        self.assertEqual(
+            parse_event(parse_frame(build_frame(7, 3, 97, 2))),
+            {"type": "le_audio_ack", "enabled": True},
+        )
+        self.assertEqual(
+            parse_event(parse_frame(build_frame(7, 1, 98, 8, 0, 0, 0))),
+            {"type": "source_ack", "source_id": 8, "name": "BLUETOOTH"},
+        )
+        self.assertEqual(
+            parse_event(parse_frame(build_frame(7, 1, 34, 8, 0, 0, 0))),
+            {"type": "source", "source_id": 8, "name": "BLUETOOTH"},
+        )
+        for cmd_code in (85, 37):
+            raw_prog = build_frame(17, 3, cmd_code, 4, 0, 2, 0, b"\x00\x00hi")
+            self.assertEqual(
+                parse_event(parse_frame(raw_prog)),
+                {"type": "auracast_rx_program", "code": 4, "raw": raw_prog},
+            )
 
 
 # Réponses enregistrées sur une platine (firmware 0.0.55).
@@ -590,7 +666,7 @@ class FotaAndMockOtaTest(unittest.TestCase):
                 self.assertFalse((Path(td) / "bad.bin").exists())
 
     def test_ble_ota_manager_two_windows_and_reboot(self) -> None:
-        fw_data = make_image(1500)
+        fw_data = make_image(3000)
         sent: list[bytes] = []
         progress: list[int] = []
         completed: list[tuple[bool, str]] = []
@@ -624,19 +700,19 @@ class FotaAndMockOtaTest(unittest.TestCase):
             mgr.handle_event({"type": "fw_cur_ver_ack"})
             self.assertEqual((parse_frame(sent[-1]).sub, parse_frame(sent[-1]).cmd), (2, 17))
 
-            # Window 1: 0..800
+            # Window 1: 0..1600
             sent.clear()
-            mgr.handle_event({"type": "fw_ota_start_resp", "packet_size": 800, "offset": 0})
-            self.assertEqual(len(sent), 2)
-            # Window 2: 800..1500
-            mgr.handle_event({"type": "fw_ota_packet_resp", "packet_size": 700, "offset": 800})
+            mgr.handle_event({"type": "fw_ota_start_resp", "packet_size": 1600, "offset": 0})
             self.assertEqual(len(sent), 4)
+            # Window 2: 1600..3000
+            mgr.handle_event({"type": "fw_ota_packet_resp", "packet_size": 1400, "offset": 1600})
+            self.assertEqual(len(sent), 8)
             # Verify reconstructed payload matches exact firmware bytes
             reconstructed = b"".join(parse_frame(f).ext[7:] for f in sent)
             self.assertEqual(reconstructed, fw_data)
 
             # End window (size=0) -> WAITING_REBOOT -> disconnect must be verified
-            mgr.handle_event({"type": "fw_ota_packet_resp", "packet_size": 0, "offset": 1500})
+            mgr.handle_event({"type": "fw_ota_packet_resp", "packet_size": 0, "offset": 3000})
             self.assertEqual(mgr.state, BleOtaManager.WAITING_REBOOT)
             reconnects: list[bool] = []
             mgr.set_verify_handler(reconnects.append)
