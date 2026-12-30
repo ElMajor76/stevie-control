@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import subprocess
 import sys
 import time
 import unittest
@@ -13,6 +14,7 @@ from unittest import mock
 os.environ["STEVIE_LANG"] = "fr"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from test_win_reseau import setUpModule, tearDownModule  # noqa: E402, F401
 from test_win_controller import MAC, ControllerCase, make_image, packet, pump  # noqa: E402
 
 try:
@@ -20,17 +22,18 @@ try:
 except ImportError:
     raise unittest.SkipTest("qfluentwidgets n'est pas installé") from None
 
-from PySide6.QtCore import QEvent, Qt  # noqa: E402
+from PySide6.QtCore import QEvent, Qt, QTimer  # noqa: E402
 from PySide6.QtGui import QKeyEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
-from PySide6.QtWidgets import QApplication, QLineEdit, QPushButton  # noqa: E402
+from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit, QPushButton  # noqa: E402
 
-from philips_stevie import fota, protocol as p  # noqa: E402
+from philips_stevie import config, fota, i18n, protocol as p  # noqa: E402
 from philips_stevie.fota import FotaCheckResult  # noqa: E402
 from philips_stevie.i18n import _  # noqa: E402
 from philips_stevie.win import app as win_app  # noqa: E402
 from philips_stevie.win.ble import DeviceNotFoundError  # noqa: E402
 from philips_stevie.win.pages import device as device_mod  # noqa: E402
+from philips_stevie.win.pages.remote import LONG_PRESS_MS  # noqa: E402
 
 CTRL = Qt.KeyboardModifier.ControlModifier
 
@@ -171,17 +174,66 @@ class ShortcutTest(WindowCase):
         QApplication.sendEvent(QApplication.focusWidget() or self.win, event)
         self.assertEqual(self.client.frames, [p.cmd_set_source(8)])
 
-    def test_space_does_not_click_focused_button(self) -> None:
+    def focus_with_tab(self, widget) -> None:
+        for _step in range(80):
+            self.key(Qt.Key.Key_Tab)
+            if QApplication.focusWidget() is widget:
+                return
+        self.fail("contrôle inaccessible avec Tab")
+
+    def test_space_after_a_mouse_click_is_play_pause(self) -> None:
         clicks: list[int] = []
         button = QPushButton("essai", self.win)
         button.clicked.connect(lambda: clicks.append(1))
         button.show()
-        button.setFocus()
+        self.key(Qt.Key.Key_Tab)
+        QTest.mouseClick(button, Qt.MouseButton.LeftButton)
         pump()
         self.assertIs(QApplication.focusWidget(), button)
         self.key(Qt.Key.Key_Space)
-        self.assertEqual(clicks, [])
-        self.assertEqual(self.client.frames[0], p.cmd_playback_ctrl(16))
+        self.assertEqual(clicks, [1])
+        self.assertEqual(self.client.frames, [p.cmd_playback_ctrl(16)])
+
+    def test_space_uses_the_control_chosen_with_tab(self) -> None:
+        for control in (QPushButton("essai", self.win), QCheckBox("essai", self.win)):
+            with self.subTest(type(control).__name__):
+                clicks: list[int] = []
+                control.clicked.connect(lambda *_a: clicks.append(1))
+                control.show()
+                self.focus_with_tab(control)
+                self.key(Qt.Key.Key_Space)
+                self.assertEqual((clicks, self.client.frames), ([1], []))
+                self.key(Qt.Key.Key_M)  # les autres raccourcis restent actifs
+                self.assertEqual(len(self.client.frames), 1)
+                self.client.frames.clear()
+                control.hide()
+
+    def test_space_never_reaches_a_neighbour_of_a_hidden_button(self) -> None:
+        self.client.lose_link()
+        self.client.frames.clear()
+        QTest.mouseClick(self.win.connect_btn, Qt.MouseButton.LeftButton)
+        self.client.accept()
+        self.client.frames.clear()
+        self.assertFalse(self.win.connect_btn.isVisible())
+        self.key(Qt.Key.Key_Space)
+        self.assertEqual(self.client.frames, [p.cmd_playback_ctrl(16)])
+        self.assertEqual((self.ctl.connection, self.client.disconnects), ("connected", []))
+        for button in (self.win.disconnect_btn, self.win.power_btn, self.win.refresh_btn):
+            button.setFocus()
+            self.client.frames.clear()
+            self.key(Qt.Key.Key_Space)
+            self.assertEqual(self.client.frames, [p.cmd_playback_ctrl(16)])
+        self.assertEqual(self.client.disconnects, [])
+
+    def test_long_press_with_the_keyboard(self) -> None:
+        self.win.select_section("remote")
+        button = self.win.pages["remote"].keys["BT"]
+        self.focus_with_tab(button)
+        QTest.keyPress(button, Qt.Key.Key_Space)
+        pump((LONG_PRESS_MS + 200) / 1000)
+        QTest.keyRelease(button, Qt.Key.Key_Space)
+        pump()
+        self.assertEqual(self.client.frames, [p.cmd_remote_key(p.REMOTE_KEYS["BT"], long_press=True)])
 
     def test_ignored_in_text_field_and_dialog(self) -> None:
         field = QLineEdit(self.win)
@@ -255,6 +307,8 @@ class DevicePageTest(WindowCase):
             QTest.keyClick(dialog.consent.box, Qt.Key.Key_Return)
             pump(0.3)
             start.assert_not_called()
+            dialog.reject()
+            self.wait(lambda: self.page._dialog is None)  # sinon il désignerait un objet Qt détruit
             self.page.confirm_and_start(path, None)
             self.accept_risk()
             start.assert_called_once()
@@ -416,6 +470,14 @@ class CloseTest(WindowCase):
         self.assertEqual(self.client.closed, 1)
         leave.assert_called_once()
 
+    def test_closing_is_announced_before_the_link_is_cut(self) -> None:
+        self.connect()
+        seen: list[int] = []
+        self.win.closing.connect(lambda: seen.append(self.client.closed))
+        with mock.patch.object(QApplication, "quit"):
+            self.win.close()
+        self.assertEqual((seen, self.client.closed), ([0], 1))
+
     def test_close_during_connection(self) -> None:
         self.ctl.start_connection()
         with mock.patch.object(QApplication, "quit"):
@@ -441,6 +503,96 @@ class StartupTest(ControllerCase):
         third = win_app.SingleInstance(self.tmp, name)
         self.assertTrue(third.acquire())
         third.release()
+
+    def test_launch_waits_while_the_first_instance_closes(self) -> None:
+        name = f"stevie-essai-{time.monotonic_ns()}"
+        first = win_app.SingleInstance(self.tmp, name)
+        self.addCleanup(first.release)
+        self.assertTrue(first.acquire())
+        first.attach(window := mock.Mock())
+        first.stop_answering()  # fenêtre cachée, liaison pas encore coupée
+        ticks: list[int] = []
+        QTimer.singleShot(50, lambda: ticks.append(1))
+        QTimer.singleShot(400, first.release)
+        second = win_app.SingleInstance(self.tmp, name)
+        self.addCleanup(second.release)
+        start = time.monotonic()
+        self.assertTrue(second.acquire())
+        self.assertGreater(time.monotonic() - start, 0.3)
+        self.assertEqual(ticks, [1])  # les événements sont traités pendant l'attente
+        window.show.assert_not_called()
+
+    def test_silent_first_instance_is_reported(self) -> None:
+        name = f"stevie-essai-{time.monotonic_ns()}"
+        first = win_app.SingleInstance(self.tmp, name)
+        self.addCleanup(first.release)
+        self.assertTrue(first.acquire())
+        first.stop_answering()
+        second = win_app.SingleInstance(self.tmp, name)
+        with mock.patch.object(win_app.SingleInstance, "CLOSING_WAIT_S", 0.3):
+            self.assertFalse(second.acquire())
+        self.assertTrue(second.blocked)
+
+        blocked = mock.Mock(blocked=True)
+        blocked.acquire.return_value = False
+        with (
+            mock.patch.object(win_app, "SingleInstance", return_value=blocked),
+            mock.patch.object(win_app.QMessageBox, "warning") as warning,
+        ):
+            self.assertEqual(self.run_main()[0], 1)
+        self.assertIn("Stevie Control est ouvert", warning.call_args.args[2])
+
+    def test_first_instance_killed_without_releasing(self) -> None:
+        name = f"stevie-essai-{time.monotonic_ns()}"
+        code = (
+            "import os, sys; from pathlib import Path; from PySide6.QtWidgets import QApplication;"
+            "from philips_stevie.win.app import SingleInstance; app = QApplication([]);"
+            "one = SingleInstance(Path(sys.argv[1]), sys.argv[2]); print(one.acquire(), flush=True); os._exit(9)"
+        )
+        env = {**os.environ, "PYTHONPATH": str(Path(win_app.__file__).parents[2])}
+        res = subprocess.run([sys.executable, "-c", code, str(self.tmp), name], env=env, capture_output=True, timeout=60)
+        self.assertIn(b"True", res.stdout, res.stderr)
+        self.assertTrue((self.tmp / f"{name}.lock").exists())
+        second = win_app.SingleInstance(self.tmp, name)
+        self.addCleanup(second.release)
+        self.assertTrue(second.acquire())
+
+    def run_main(self, *argv: str) -> tuple[int, str]:
+        """Lance main() comme dans le .exe, sans console ; renvoie le code de sortie et app.log."""
+        logging.disable(logging.NOTSET)
+        logger = logging.getLogger("philips_stevie")
+        handlers, hooks = list(logger.handlers), (sys.excepthook, win_app.threading.excepthook)
+        folder = self.tmp / "donnees"
+        try:
+            with (
+                mock.patch.object(win_app, "DATA_DIR", folder),
+                mock.patch.object(config, "CONFIG_PATH", self.tmp / "config.json"),
+                mock.patch.object(sys, "stdout", None), mock.patch.object(sys, "stderr", None),
+            ):
+                try:
+                    code = win_app.main(list(argv))
+                except SystemExit as exc:
+                    code = exc.code
+        finally:
+            sys.excepthook, win_app.threading.excepthook = hooks
+            for handler in set(logger.handlers) - set(handlers):
+                handler.close()
+                logger.removeHandler(handler)
+        log = folder / "app.log"
+        return code, log.read_text(encoding="utf-8") if log.exists() else ""
+
+    def test_command_line_without_console(self) -> None:
+        self.config.language = "de"
+        self.addCleanup(i18n.setup)
+        with mock.patch.dict(os.environ):
+            del os.environ["STEVIE_LANG"]
+            code, text = self.run_main("--help")
+        self.assertEqual((code or 0, i18n.current_language()), (0, "de"))
+        self.assertIn("--no-autoconnect", text)
+        self.assertIn(_("Do not connect automatically at startup").split()[0], text)
+        code, text = self.run_main("--inconnue")
+        self.assertEqual(code, 2)
+        self.assertIn("unrecognized arguments: --inconnue", text)
 
     def test_unhandled_exception_is_logged(self) -> None:
         logging.disable(logging.NOTSET)

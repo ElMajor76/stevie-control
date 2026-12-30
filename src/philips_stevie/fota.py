@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
+from collections import deque
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+import errno
 import hashlib
 import json
 import os
 from pathlib import Path
 import queue
 import re
+import stat
 import struct
 import tempfile
 import threading
 import time
-from typing import Callable
+from typing import Callable, Iterator
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,6 +53,7 @@ FIRMWARE_CHECK_NOTICE = N_(
 FIRMWARE_CONFIRM = N_("I understand that my turntable could be permanently damaged and I accept this risk.")
 MIN_FW_SIZE = 1024
 MAX_FW_SIZE = 16 * 1024 * 1024
+MAX_RESPONSE_SIZE = 1024 * 1024  # réponse JSON du serveur
 
 
 def _require_enabled() -> None:
@@ -142,6 +147,30 @@ class FirmwareCheck:
     warnings: tuple[str, ...]
 
 
+def _size_error(size: int) -> str:
+    return _("Invalid firmware size ({size} bytes; expected between {minimum} and {maximum}).").format(
+        size=size, minimum=MIN_FW_SIZE, maximum=MAX_FW_SIZE
+    )
+
+
+def read_firmware_file(path: Path) -> bytes:
+    """Lit une image sans jamais charger plus que la taille maximale d'un firmware.
+
+    Lève OSError si ce n'est pas un fichier ordinaire lisible, ValueError s'il est trop gros.
+    """
+    info = path.stat()
+    if not stat.S_ISREG(info.st_mode):  # un tube ou un périphérique pourrait bloquer la lecture
+        code = errno.EISDIR if stat.S_ISDIR(info.st_mode) else errno.EINVAL
+        raise OSError(code, os.strerror(code), str(path))
+    if info.st_size > MAX_FW_SIZE:
+        raise ValueError(_size_error(info.st_size))
+    with path.open("rb") as fh:
+        data = fh.read(MAX_FW_SIZE + 1)
+    if len(data) > MAX_FW_SIZE:  # le fichier a grossi entre-temps
+        raise ValueError(_size_error(len(data)))
+    return data
+
+
 def _md5_error(expected: str, received: str) -> str:
     return _("Invalid MD5 checksum (expected: {expected}, received: {received}).").format(
         expected=expected, received=received
@@ -161,11 +190,7 @@ def validate_firmware_image(data: bytes, official_md5: str | None = None) -> Fir
     """
     size = len(data)
     if not (MIN_FW_SIZE <= size <= MAX_FW_SIZE):
-        raise ValueError(
-            _("Invalid firmware size ({size} bytes; expected between {minimum} and {maximum}).").format(
-                size=size, minimum=MIN_FW_SIZE, maximum=MAX_FW_SIZE
-            )
-        )
+        raise ValueError(_size_error(size))
     md5 = hashlib.md5(data).hexdigest()
     official = (official_md5 or "").strip().lower()
     if official and official != md5:
@@ -198,19 +223,33 @@ def validate_firmware_image(data: bytes, official_md5: str | None = None) -> Fir
 
 
 def _parse_fota_response(raw_text: str) -> tuple[int, dict]:
+    """Lève ValueError si la réponse n'est pas un objet JSON."""
     top = json.loads(raw_text) if raw_text.strip() else {}
-    status_code = int(top.get("statusCode", 0))
+    if not isinstance(top, dict):
+        raise ValueError("objet JSON attendu")
+    try:
+        status_code = int(top.get("statusCode") or 0)
+    except (TypeError, ValueError, OverflowError):
+        status_code = 0
     body_raw = top.get("body", {})
     if isinstance(body_raw, str):
         try:
             body = json.loads(body_raw)
         except json.JSONDecodeError:
             body = {"message": body_raw}
-    elif isinstance(body_raw, dict):
-        body = body_raw
     else:
-        body = {}
-    return status_code, body
+        body = body_raw
+    return status_code, body if isinstance(body, dict) else {}
+
+
+def _text(body: dict, key: str) -> str:
+    """Champ texte ; un null JSON vaut une chaîne vide, pas « None »."""
+    return str(body.get(key) or "").strip()
+
+
+def _flag(value: object) -> bool:
+    """Booléen JSON, ou son équivalent en texte ou en nombre ; « false » en texte reste faux."""
+    return str(value).strip().lower() in ("true", "1", "yes")
 
 
 def _post_json(
@@ -229,14 +268,20 @@ def _post_json(
         headers["Authorization"] = f"Bearer {bearer_token}"
     req = urllib.request.Request(url, data=data, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            text = resp.read().decode("utf-8", errors="replace")
-            return _parse_fota_response(text)
-    except urllib.error.HTTPError as err:
-        text = err.read().decode("utf-8", errors="replace")
+        with _open_https(req, timeout) as resp:
+            text = resp.read(MAX_RESPONSE_SIZE).decode("utf-8", errors="replace")
         try:
             return _parse_fota_response(text)
-        except json.JSONDecodeError:
+        except ValueError as err:
+            raise RuntimeError(
+                _("The firmware check failed (code {code}): {error}").format(code=resp.status, error=text[:200])
+            ) from err
+    except urllib.error.HTTPError as err:
+        with err:
+            text = err.read(MAX_RESPONSE_SIZE).decode("utf-8", errors="replace")
+        try:
+            return _parse_fota_response(text)
+        except ValueError:
             raise RuntimeError(_("HTTP error {code} from the firmware server: {error}").format(code=err.code, error=text[:200])) from err
 
 
@@ -266,7 +311,7 @@ def check_latest_firmware(
         timeout=timeout,
     )
     if reg_status not in (200, 450):
-        msg = reg_body.get("message", f"HTTP {reg_status}")
+        msg = reg_body.get("message") or f"HTTP {reg_status}"
         raise RuntimeError(
             _("Registration with the firmware server failed (code {code}): {error}").format(code=reg_status, error=msg)
         )
@@ -278,7 +323,7 @@ def check_latest_firmware(
         timeout=timeout,
     )
     if sign_status != 200 or not sign_body.get("token"):
-        msg = sign_body.get("message", f"HTTP {sign_status}")
+        msg = sign_body.get("message") or f"HTTP {sign_status}"
         raise RuntimeError(
             _("Sign-in to the firmware server failed (code {code}): {error}").format(code=sign_status, error=msg)
         )
@@ -307,11 +352,12 @@ def check_latest_firmware(
             message=str(fw_body.get("message") or _("The firmware is already up to date.")),
         )
     if fw_status == 200:
-        latest = str(fw_body.get("fwversion", "")).strip() or None
-        url = str(fw_body.get("downloadurl", "")).strip() or None
-        md5_hash = str(fw_body.get("firmwarehash", "")).strip() or None
-        whats_new = str(fw_body.get("whatsnew", "")).strip()
-        force = bool(fw_body.get("forceupgrade", False))
+        latest = _text(fw_body, "fwversion") or None
+        url = _text(fw_body, "downloadurl") or None
+        md5_hash = _text(fw_body, "firmwarehash") or None
+        whats_new = _text(fw_body, "whatsnew")
+        force = _flag(fw_body.get("forceupgrade"))
+        default_message = _("An update is available.") if url else _("The firmware is already up to date.")
         return FotaCheckResult(
             update_available=bool(url),
             current_version=norm_ver,
@@ -320,18 +366,26 @@ def check_latest_firmware(
             md5_hash=md5_hash,
             whats_new=whats_new,
             force_upgrade=force,
-            message=str(fw_body.get("message") or _("An update is available.")),
+            message=str(fw_body.get("message") or default_message),
         )
-    msg = fw_body.get("message", f"HTTP {fw_status}")
+    msg = fw_body.get("message") or f"HTTP {fw_status}"
     raise RuntimeError(_("The firmware check failed (code {code}): {error}").format(code=fw_status, error=msg))
 
 
 class _HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Refuse toute redirection qui quitterait HTTPS."""
+    """Refuse toute redirection qui quitterait HTTPS ; le jeton ne suit jamais vers un autre serveur."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         _require_https(newurl)
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        new_req = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new_req is not None and _origin(newurl) != _origin(req.full_url):
+            new_req.remove_header("Authorization")
+        return new_req
+
+
+def _origin(url: str) -> tuple[str | None, int]:
+    parsed = urllib.parse.urlparse(url)
+    return parsed.hostname, parsed.port or 443
 
 
 def _require_https(url: str) -> None:
@@ -358,29 +412,40 @@ def download_firmware(
     dest_dir.mkdir(parents=True, exist_ok=True)
     parsed = urllib.parse.urlparse(url)
     raw_name = Path(urllib.parse.unquote(parsed.path)).name
-    safe_name = re.sub(r"[^A-Za-z0-9._\-]", "_", raw_name) or "philips_firmware.bin"
+    safe_name = re.sub(r"[^A-Za-z0-9._\-]", "_", raw_name)
+    if not safe_name or safe_name.startswith("."):  # vide, « . », « .. » ou fichier caché
+        safe_name = "philips_firmware.bin"
     final_path = dest_dir / safe_name
-    tmp_path = dest_dir / f".{safe_name}.part"
+    if final_path.resolve().parent != dest_dir.resolve():  # lien symbolique vers un autre dossier
+        raise OSError(errno.EINVAL, os.strerror(errno.EINVAL), str(final_path))
 
     md5 = hashlib.md5()
     downloaded = 0
+    tmp_path: Path | None = None
     try:
         req = urllib.request.Request(url, headers={"Accept-Encoding": "identity"})
         with _open_https(req, timeout) as resp:
-            total = int(resp.headers.get("Content-Length") or 0)
-            with tmp_path.open("wb") as out:
+            length = str(resp.headers.get("Content-Length") or "").strip()
+            total = int(length) if re.fullmatch(r"[0-9]{1,18}", length) else 0
+            if total > MAX_FW_SIZE:
+                raise ValueError(_("Download refused: the file is too large to be a firmware."))
+            fd, tmp_name = tempfile.mkstemp(prefix=".firmware.", suffix=".part", dir=dest_dir)
+            tmp_path = Path(tmp_name)
+            with os.fdopen(fd, "wb") as out:
                 while True:
                     chunk = resp.read(32768)
                     if not chunk:
                         break
-                    out.write(chunk)
-                    md5.update(chunk)
                     downloaded += len(chunk)
                     if downloaded > MAX_FW_SIZE:
                         raise ValueError(_("Download refused: the file is too large to be a firmware."))
+                    out.write(chunk)
+                    md5.update(chunk)
                     if on_progress:
                         pct = int(downloaded * 100 / total) if total > 0 else 0
                         on_progress(downloaded, total, pct)
+                out.flush()
+                os.fsync(out.fileno())
         if total > 0 and downloaded != total:
             raise ValueError(
                 _("Incomplete download ({received} of {total} bytes).").format(received=downloaded, total=total)
@@ -390,10 +455,10 @@ def download_firmware(
             raise ValueError(_md5_error(expected_md5, actual_md5))
         tmp_path.replace(final_path)
         return final_path
-    except Exception:
-        if tmp_path.exists():
+    except BaseException:
+        if tmp_path is not None:
             try:
-                tmp_path.unlink()
+                tmp_path.unlink(missing_ok=True)
             except OSError:
                 pass
         raise
@@ -412,7 +477,7 @@ class ResumeStore:
             return False
 
     def save(self, record: dict) -> None:
-        """Écrit atomiquement ; en cas d'échec, l'ancien enregistrement ne doit pas survivre."""
+        """Écrit atomiquement ; en cas d'échec, efface l'ancien enregistrement et relance OSError."""
         tmp_name: str | None = None
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -423,9 +488,13 @@ class ResumeStore:
                 os.fsync(fh.fileno())
             os.replace(tmp_name, self.path)
         except OSError:
-            if tmp_name is not None:
-                Path(tmp_name).unlink(missing_ok=True)
-            self.clear()
+            for leftover in (tmp_name, self.path):
+                try:
+                    if leftover is not None:
+                        Path(leftover).unlink(missing_ok=True)
+                except OSError:
+                    pass  # l'erreur d'origine, relancée ci-dessous, arrête déjà le transfert
+            raise
 
     def clear(self) -> None:
         self.path.unlink(missing_ok=True)
@@ -443,7 +512,9 @@ class _OtaSession:
     rbv: int = 0
     resuming: bool = False
     requested_end: int = 0  # fin de la dernière fenêtre demandée
-    issued_end: int = 0  # fin du dernier paquet remis à la pile BLE
+    issued_end: int = 0  # fin du dernier paquet écrit avec succès
+    # Fin du paquet en cours d'écriture, 0 sinon : la platine peut y répondre avant le retour de l'écriture.
+    inflight_end: int = 0
     stalled_windows: int = 0
     device_confirmed: bool = False
     link_lost: bool = False
@@ -470,8 +541,9 @@ class BleOtaManager:
     VERIFYING, où l'interface se reconnecte et fait lire la version installée.
 
     on_progress et on_complete peuvent être appelés depuis un autre thread et ne doivent pas
-    bloquer. on_complete(True, …) n'est émis que pour un succès établi ; last_outcome distingue
-    un échec d'un résultat impossible à vérifier.
+    bloquer. Tous les rappels sont émis hors du verrou, un par un et dans l'ordre : ils peuvent
+    donc rappeler le gestionnaire, même depuis un autre thread. on_complete(True, …) n'est émis
+    que pour un succès établi ; last_outcome distingue un échec d'un résultat impossible à vérifier.
     """
 
     IDLE = "IDLE"
@@ -501,6 +573,7 @@ class BleOtaManager:
         VERIFYING: 300.0,
     }
     MIN_CHUNK_SIZE = 20
+    MAX_CHUNK_SIZE = 492  # une valeur GATT ne dépasse pas 512 octets, enveloppe de la trame comprise
     MAX_WINDOW_SIZE = 0x7FFF  # l'application officielle lit la fenêtre comme un entier signé
     MAX_STALLED_WINDOWS = 10
 
@@ -534,7 +607,10 @@ class BleOtaManager:
         self.last_outcome: str | None = None
         self._session: _OtaSession | None = None
         self._job_running = False
-        self._lock = threading.RLock()
+        self._lock = threading.RLock()  # à prendre par _transaction() dès qu'un rappel peut partir
+        self._depth = 0
+        self._outbox: deque[tuple[_OtaSession | None, Callable[[], None]]] = deque()
+        self._delivering = False
 
     # ---------------- État public ----------------
 
@@ -584,7 +660,7 @@ class BleOtaManager:
         l'utilisateur a confirmé (refus si le fichier a changé depuis).
         """
         _require_enabled()
-        data = fw_path.read_bytes()
+        data = read_firmware_file(fw_path)
         check = validate_firmware_image(data, official_md5)
         if expected_md5 and expected_md5.strip().lower() != check.md5:
             raise ValueError(_("The firmware file has changed since it was confirmed."))
@@ -604,7 +680,7 @@ class BleOtaManager:
             previous_ver=parse_strict_version(current_version),
             record={"md5": check.md5, "size": check.size, "version": target, "device": device_id or ""},
         )
-        with self._lock:
+        with self._transaction():
             if self.is_verifying:
                 raise RuntimeError(_("The previous update is still being verified."))
             if self._session is not None:
@@ -613,18 +689,60 @@ class BleOtaManager:
                 raise RuntimeError(_("The previous transfer is finishing. Try again in a few seconds."))
             self._session = session
             self.last_outcome = None
-        if self._use_threads:
-            threading.Thread(target=self._worker_loop, args=(session,), daemon=True).start()
-        self._progress(session, 0, _("Preparing the transfer…"))
-        self._step(session, self.GET_SIZE, cmd_get_fw_update_size())
+            if self._use_threads:
+                threading.Thread(target=self._worker_loop, args=(session,), daemon=True).start()
+            self._progress(session, 0, _("Preparing the transfer…"))
+            self._step(session, self.GET_SIZE, cmd_get_fw_update_size())
 
     def cancel(self) -> bool:
         """Annule si c'est encore possible ; renvoie False sinon."""
-        with self._lock:
+        with self._transaction():
             session = self._session
             if session is None or not self.can_cancel:
                 return False
-        return self._finish(session, self.FAILURE, _("Update canceled."))
+            return self._finish(session, self.FAILURE, _("Update canceled."))
+
+    # ---------------- Verrou et rappels ----------------
+
+    @contextmanager
+    def _transaction(self) -> Iterator[None]:
+        """Modifie l'état sous verrou ; les rappels demandés partent après sa libération complète."""
+        deliver = False
+        try:
+            with self._lock:
+                self._depth += 1
+                try:
+                    yield
+                finally:
+                    self._depth -= 1
+                    deliver = self._depth == 0 and bool(self._outbox) and not self._delivering
+                    if deliver:
+                        self._delivering = True
+        finally:  # même après une erreur, sinon plus aucun rappel ne partirait
+            if deliver:
+                self._deliver()
+
+    def _deliver(self) -> None:
+        """Émet les rappels en attente. Un seul thread à la fois : la fin ne double jamais la progression."""
+        error: Exception | None = None
+        try:
+            while True:
+                with self._lock:
+                    if not self._outbox:
+                        self._delivering = False
+                        break
+                    session, action = self._outbox.popleft()
+                    if session is not None and not self._is_current(session):
+                        continue  # session terminée ou remplacée entre-temps
+                try:
+                    action()
+                except Exception as exc:  # les rappels suivants, dont la fin, doivent partir
+                    error = error or exc
+        except BaseException:
+            self._delivering = False
+            raise
+        if error is not None:
+            raise error
 
     # ---------------- Travaux, écritures et délais ----------------
 
@@ -635,7 +753,7 @@ class BleOtaManager:
         if self._use_threads:
             session.jobs.put(job)
         else:
-            self._run_job(session, job)
+            self._outbox.append((session, lambda: self._run_job(session, job)))
 
     def _run_job(self, session: _OtaSession, job: Callable[[], None]) -> None:
         # start() refuse une nouvelle session tant qu'un travail tourne : une écriture d'une
@@ -643,14 +761,14 @@ class BleOtaManager:
         with self._lock:
             if not self._is_current(session):
                 return
-            nested = self._job_running  # possible seulement sans thread
             self._job_running = True
         try:
             job()
         except Exception as exc:
             self._finish(session, self.FAILURE, _("Internal error during the update: {error}").format(error=exc))
         finally:
-            self._job_running = nested
+            with self._lock:
+                self._job_running = False
 
     def _worker_loop(self, session: _OtaSession) -> None:
         while True:
@@ -661,13 +779,13 @@ class BleOtaManager:
 
     def _step(self, session: _OtaSession, state: str, frame: bytes | None = None) -> None:
         """Change d'étape, relance son délai maximal et confie la trame au thread d'envoi."""
-        with self._lock:
+        with self._transaction():
             if not self._is_current(session):
                 return
             self.state = state
             self._arm_watchdog(session, self._timeouts[state])
-        if frame is not None:
-            self._submit(session, lambda: self._safe_write(session, frame))
+            if frame is not None:
+                self._submit(session, lambda: self._safe_write(session, frame))
 
     def _arm_watchdog(self, session: _OtaSession, delay_s: float) -> None:
         with self._lock:
@@ -679,7 +797,7 @@ class BleOtaManager:
             session.cancel_timer = self._schedule(delay_s, lambda: self._on_watchdog(session, gen))
 
     def _on_watchdog(self, session: _OtaSession, gen: int) -> None:
-        with self._lock:
+        with self._transaction():
             if not self._is_current(session) or gen != session.timer_gen:
                 return
             remaining = session.deadline - self._clock()
@@ -707,30 +825,39 @@ class BleOtaManager:
                     _("Timed out: the turntable no longer responds (step {step}).").format(step=state),
                 )
 
-    def _safe_write(self, session: _OtaSession, frame: bytes, retries: int = 5) -> bool:
+    def _safe_write(
+        self, session: _OtaSession, frame: bytes, retries: int = 5, packet_end: int = 0
+    ) -> bool:
+        """Écrit une trame, avec de nouveaux essais ; packet_end est la fin des données d'un paquet d'image."""
         last_exc: Exception | None = None
         for attempt in range(retries):
             if attempt and session.closed.wait(self._retry_delay_s):
                 return False
-            if not self._is_current(session):
-                return False
+            with self._lock:
+                if not self._is_current(session):
+                    return False
+                session.inflight_end = packet_end
             try:
                 self._write_fn(frame)
                 return True
             except Exception as exc:
                 last_exc = exc
+                with self._lock:
+                    session.inflight_end = 0
         self._finish(session, self.FAILURE, _("Bluetooth LE write error: {error}").format(error=last_exc))
         return False
 
     def _progress(self, session: _OtaSession, done: int, text: str) -> None:
-        with self._lock:
+        with self._transaction():
             if self._is_current(session):
                 total = len(session.data)
-                self._on_progress(done, total, int(done * 100 / total), text)
+                self._outbox.append(
+                    (session, lambda: self._on_progress(done, total, int(done * 100 / total), text))
+                )
 
     def _finish(self, session: _OtaSession, outcome: str, message: str) -> bool:
         """Clôt la session ; seul le premier appel compte."""
-        with self._lock:
+        with self._transaction():
             if not self._is_current(session):
                 return False
             session.closed.set()
@@ -740,10 +867,13 @@ class BleOtaManager:
             self._session = None
             self.state = self.IDLE
             self.last_outcome = outcome
-        self._on_complete(outcome == self.SUCCESS, message)
-        return True
+            self._outbox.append((None, lambda: self._on_complete(outcome == self.SUCCESS, message)))
+            return True
 
     # ---------------- Transfert ----------------
+
+    # _begin_transfer, _handle_*, _enter_verification, _notify_verify et _check_installed_version
+    # sont toujours appelées dans une transaction, avec la session courante.
 
     def _begin_transfer(self, session: _OtaSession) -> None:
         self._step(session, self.START)
@@ -781,6 +911,8 @@ class BleOtaManager:
                 return
             session.requested_end = session.issued_end = offset
 
+        if window == 0 or offset == total:
+            self._count_inflight(session)
         if window == 0 or (offset == total and session.issued_end >= total):
             if session.issued_end < total:
                 self._finish(
@@ -818,6 +950,11 @@ class BleOtaManager:
         self._step(session, self.TRANSFERRING)
         self._submit(session, lambda: self._send_window(session, offset, end))
 
+    @staticmethod
+    def _count_inflight(session: _OtaSession) -> None:
+        """La platine annonce la fin : elle a pu recevoir le dernier paquet avant le retour de l'écriture."""
+        session.issued_end = max(session.issued_end, session.inflight_end)
+
     def _send_window(self, session: _OtaSession, offset: int, end: int) -> None:
         total = len(session.data)
         for idx, pos in enumerate(range(offset, end, session.chunk_size)):
@@ -825,13 +962,15 @@ class BleOtaManager:
             with self._lock:
                 if not self._is_current(session) or self.state != self.TRANSFERRING:
                     return
-                session.issued_end = max(session.issued_end, chunk_end)
-            if not self._safe_write(session, cmd_fw_update_packet(session.data[pos:chunk_end], idx & 0xFF)):
+            frame = cmd_fw_update_packet(session.data[pos:chunk_end], idx & 0xFF)
+            if not self._safe_write(session, frame, packet_end=chunk_end):
                 return
             with self._lock:
+                session.issued_end = max(session.issued_end, chunk_end)
+                session.inflight_end = 0
                 if self._is_current(session) and self.state == self.TRANSFERRING:
                     session.deadline = self._clock() + self._timeouts[self.TRANSFERRING]
-        with self._lock:
+        with self._transaction():
             if self.state == self.TRANSFERRING:
                 self._progress(
                     session,
@@ -843,13 +982,20 @@ class BleOtaManager:
 
     def handle_event(self, ev: dict) -> bool:
         """Traite un événement de la platine ; renvoie True s'il ne concerne que l'OTA."""
-        with self._lock:
-            session = self._session
-            state = self.state
-        if session is None:
-            return False
         etype = ev.get("type")
+        # Fonctions de l'interface : jamais appelées sous le verrou.
+        mtu = self._get_mtu_fn() if etype == "fw_update_size" and self._session else None
+        device = self._get_device_id_fn() if etype == "fw_short_version" and self._session else None
+        with self._transaction():
+            session = self._session
+            if session is None:
+                return False
+            return self._dispatch_event(session, self.state, ev, mtu, device)
 
+    def _dispatch_event(
+        self, session: _OtaSession, state: str, ev: dict, mtu: int | None, device: str | None
+    ) -> bool:
+        etype = ev.get("type")
         if etype == "fw_update_size" and state == self.GET_SIZE:
             dev_size = int(ev.get("packet_size") or 0)
             if dev_size < self.MIN_CHUNK_SIZE:
@@ -859,8 +1005,8 @@ class BleOtaManager:
                     _("The turntable reported an invalid packet size ({size}).").format(size=dev_size),
                 )
                 return True
-            mtu = self._get_mtu_fn() or 517
-            session.chunk_size = min(dev_size, max(self.MIN_CHUNK_SIZE, mtu - 23))
+            # Une trame ajoute 20 octets aux données, et l'écriture ATT 3 de plus.
+            session.chunk_size = min(dev_size, self.MAX_CHUNK_SIZE, max(self.MIN_CHUNK_SIZE, (mtu or 517) - 23))
             self._progress(session, 0, _("Checking whether a transfer can be resumed…"))
             self._step(session, self.GET_RBV, cmd_get_fw_rbv())
             return True
@@ -905,7 +1051,7 @@ class BleOtaManager:
             return True
 
         if etype == "fw_short_version" and state == self.VERIFYING:
-            self._check_installed_version(session, str(ev.get("version") or ""))
+            self._check_installed_version(session, str(ev.get("version") or ""), device)
             return False  # l'interface affiche aussi cette version
 
         # Les réponses OTA tardives ou en double ne sont pas pour le reste de l'interface.
@@ -923,13 +1069,15 @@ class BleOtaManager:
             )
         elif state == self.VERIFYING:
             session.device_confirmed = True
-        elif session.issued_end < len(session.data):
-            self._finish(
-                session,
-                self.FAILURE,
-                _("The turntable reported the end of the update before receiving the whole firmware."),
-            )
         else:
+            self._count_inflight(session)
+            if session.issued_end < len(session.data):
+                self._finish(
+                    session,
+                    self.FAILURE,
+                    _("The turntable reported the end of the update before receiving the whole firmware."),
+                )
+                return
             session.device_confirmed = True
             self._enter_verification(session)
 
@@ -946,10 +1094,11 @@ class BleOtaManager:
         self._notify_verify(session)
 
     def _notify_verify(self, session: _OtaSession) -> None:
-        if self._on_verify is None:
+        handler, link_lost = self._on_verify, session.link_lost
+        if handler is None:
             self._finish_unverified(session, _("No reconnection is planned."))
         else:
-            self._on_verify(session.link_lost)
+            self._outbox.append((session, lambda: handler(link_lost)))
 
     def allow_version_check(self) -> None:
         """Accepte la version lue sans redémarrage constaté (la liaison n'est jamais tombée)."""
@@ -959,10 +1108,9 @@ class BleOtaManager:
 
     def verification_unavailable(self, reason: str) -> None:
         """Appelé par l'interface quand la platine n'a pas pu être retrouvée ; `reason` est une phrase entière."""
-        with self._lock:
-            session = self._session if self.is_verifying else None
-        if session is not None:
-            self._finish_unverified(session, reason)
+        with self._transaction():
+            if self.is_verifying and self._session is not None:
+                self._finish_unverified(self._session, reason)
 
     def _finish_unverified(self, session: _OtaSession, reason: str) -> None:
         sentences = [_("The update could not be verified."), reason]
@@ -973,11 +1121,11 @@ class BleOtaManager:
         )
         self._finish(session, self.UNVERIFIED, " ".join(sentences))
 
-    def _check_installed_version(self, session: _OtaSession, raw_version: str) -> None:
+    def _check_installed_version(self, session: _OtaSession, raw_version: str, device: str | None) -> None:
         # Avant le redémarrage, la platine annonce encore l'ancienne version.
         if not (session.link_lost or session.accept_version):
             return
-        expected_device, device = session.record["device"], self._get_device_id_fn()
+        expected_device = session.record["device"]
         if expected_device and device and device.lower() != expected_device.lower():
             self._finish_unverified(session, _("Another turntable answered."))
             return
@@ -1034,19 +1182,18 @@ class BleOtaManager:
 
     def handle_disconnect(self) -> bool:
         """Renvoie True si la perte de liaison est prise en charge par la mise à jour."""
-        with self._lock:
+        with self._transaction():
             session = self._session
             if session is None:
                 return False
-            state = self.state
             already_lost = session.link_lost
             session.link_lost = True
-        if state == self.VERIFYING:
-            if already_lost:
-                return False  # la reconnexion elle-même a été coupée
-            self._notify_verify(session)
-        elif state == self.WAITING_REBOOT:
-            self._enter_verification(session)
-        else:
-            self._finish(session, self.FAILURE, _("Bluetooth connection lost during the update."))
-        return True
+            if self.state == self.VERIFYING:
+                if already_lost:
+                    return False  # la reconnexion elle-même a été coupée
+                self._notify_verify(session)
+            elif self.state == self.WAITING_REBOOT:
+                self._enter_verification(session)
+            else:
+                self._finish(session, self.FAILURE, _("Bluetooth connection lost during the update."))
+            return True

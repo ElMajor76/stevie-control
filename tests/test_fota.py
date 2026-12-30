@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import os
 from pathlib import Path
+import socket
 import struct
 import subprocess
 import sys
@@ -13,6 +15,7 @@ import tempfile
 import threading
 import unittest
 from unittest import mock
+import urllib.error
 import urllib.request
 import zlib
 
@@ -26,9 +29,32 @@ from philips_stevie.fota import (  # noqa: E402
     download_firmware,
     infer_version_from_filename,
     parse_strict_version,
+    read_firmware_file,
     validate_firmware_image,
 )
-from philips_stevie.protocol import parse_frame  # noqa: E402
+from philips_stevie.protocol import build_frame, parse_event, parse_frame  # noqa: E402
+
+
+_network_attempts: list[str] = []
+
+
+def _refuse_network(*args, **_kwargs):
+    _network_attempts.append(repr(args))
+    raise AssertionError(f"accès réseau réel pendant un test : {args!r}")
+
+
+def setUpModule() -> None:
+    """Aucun test de ce fichier ne doit pouvoir joindre un vrai serveur."""
+    for target, name in ((socket, "getaddrinfo"), (socket, "create_connection"), (socket.socket, "connect")):
+        patcher = mock.patch.object(target, name, _refuse_network)
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
+
+
+def tearDownModule() -> None:
+    # Même si le code testé a avalé l'erreur.
+    if _network_attempts:
+        raise AssertionError(f"accès réseau réels : {_network_attempts}")
 
 
 def make_image(size: int = 3000, model: bytes = b"The Stevie-LE", seed: int = 0) -> bytes:
@@ -150,6 +176,169 @@ class DownloadTest(unittest.TestCase):
         self.assertEqual(list(self.dir.iterdir()), [])
 
 
+    def download(self, url: str = "https://example.com/fw.bin", body: bytes = b"x" * 5000, **headers) -> Path:
+        resp = Response(body)
+        resp.headers = headers
+        with mock.patch.object(fota, "_open_https", return_value=resp):
+            return download_firmware(url, self.dir)
+
+    def test_unsafe_names_never_leave_the_folder(self) -> None:
+        for tail in ("", "..", "a/..", ".", "%2e%2e", "..%2f..%2f.bashrc", ".hidden"):
+            with self.subTest(tail):
+                path = self.download(f"https://example.com/{tail}")
+                self.assertEqual(path, self.dir / "philips_firmware.bin")
+        self.assertEqual(self.download("https://example.com/x/Philips%20V56.bin").name, "Philips_V56.bin")
+        self.assertEqual(len(list(self.dir.iterdir())), 2)
+
+    def test_link_to_another_folder_is_refused(self) -> None:
+        outside = self.dir / "ailleurs" / "cible"
+        outside.parent.mkdir()
+        try:
+            (self.dir / "fw.bin").symlink_to(outside)
+        except OSError:
+            self.skipTest("liens symboliques indisponibles")
+        with self.assertRaises(OSError):
+            self.download()
+        self.assertFalse(outside.exists())
+
+    def test_temporary_file_does_not_follow_a_planted_link(self) -> None:
+        victim = self.dir / "victime"
+        victim.write_bytes(b"intact")
+        try:
+            (self.dir / ".fw.bin.part").symlink_to(victim)
+        except OSError:
+            self.skipTest("liens symboliques indisponibles")
+        with mock.patch.object(fota.os, "fsync") as fsync:
+            self.assertEqual(self.download().read_bytes(), b"x" * 5000)
+        fsync.assert_called_once()
+        self.assertEqual(victim.read_bytes(), b"intact")
+
+    def test_content_length_is_bounded_and_parsed_safely(self) -> None:
+        resp = Response(b"x" * 5000)
+        resp.headers = {"Content-Length": str(fota.MAX_FW_SIZE + 1)}
+        with mock.patch.object(fota, "_open_https", return_value=resp), \
+                mock.patch.object(resp, "read") as read, self.assertRaisesRegex(ValueError, "volumineux"):
+            download_firmware("https://example.com/fw.bin", self.dir)
+        read.assert_not_called()
+        self.assertEqual(list(self.dir.iterdir()), [])
+        for value in ("beaucoup", "-5", "", "²"):
+            with self.subTest(value):
+                self.assertEqual(self.download(**{"Content-Length": value}).stat().st_size, 5000)
+
+
+class Response(io.BytesIO):
+    status = 200
+    headers: dict = {}
+
+
+class ReadFirmwareFileTest(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "fw_V56.bin"
+
+    def test_size_is_checked_before_reading(self) -> None:
+        with mock.patch.object(fota, "MAX_FW_SIZE", 4096):
+            self.path.write_bytes(b"x" * 4096)
+            self.assertEqual(read_firmware_file(self.path), b"x" * 4096)
+            self.path.write_bytes(b"x" * 4097)
+            with mock.patch.object(Path, "open") as opened, self.assertRaisesRegex(ValueError, "4097"):
+                read_firmware_file(self.path)
+            opened.assert_not_called()
+            with self.assertRaises(ValueError):  # start() passe par la même lecture
+                BleOtaManager(mock.Mock(), lambda: 517, mock.Mock(), mock.Mock()).start(self.path)
+
+    def test_file_growing_after_the_check_is_refused(self) -> None:
+        self.path.write_bytes(b"x")
+        with mock.patch.object(fota, "MAX_FW_SIZE", 4096), \
+                mock.patch.object(Path, "open", return_value=io.BytesIO(b"x" * 9000)), self.assertRaises(ValueError):
+            read_firmware_file(self.path)
+
+    def test_only_regular_files(self) -> None:
+        for path in (self.path, self.path.parent):  # absent, dossier
+            with self.assertRaises(OSError):
+                read_firmware_file(path)
+        if hasattr(os, "mkfifo"):
+            os.mkfifo(self.path)
+            with mock.patch.object(Path, "open") as opened, self.assertRaises(OSError):
+                read_firmware_file(self.path)
+            opened.assert_not_called()  # l'ouverture d'un tube bloquerait
+
+
+class ServerTest(unittest.TestCase):
+    """Réponses simulées : aucune requête ne part vers le serveur."""
+
+    def test_network_guard_blocks_unmocked_requests(self) -> None:
+        for call in (
+            lambda: fota.check_latest_firmware("02:00:00:00:00:01", "0.0.55", base_url="https://example.invalid/"),
+            lambda: download_firmware("https://example.invalid/fw.bin", Path(tempfile.gettempdir())),
+        ):
+            with self.assertRaisesRegex(AssertionError, "réseau réel"):
+                call()
+        self.assertTrue(_network_attempts)
+        _network_attempts.clear()
+
+    def check(self, *bodies) -> tuple[fota.FotaCheckResult, mock.Mock]:
+        replies = [b if isinstance(b, (bytes, Exception)) else json.dumps(b).encode() for b in bodies]
+        with mock.patch.object(
+            urllib.request.OpenerDirector, "open",
+            side_effect=[r if isinstance(r, Exception) else Response(r) for r in replies],
+        ) as opened:
+            return fota.check_latest_firmware("02:00:00:00:00:01", "0.0.55"), opened
+
+    REGISTERED = {"statusCode": 450, "body": "{}"}
+    SIGNED_ON = {"statusCode": 200, "body": {"token": "jeton"}}
+
+    def latest(self, body) -> fota.FotaCheckResult:
+        return self.check(self.REGISTERED, self.SIGNED_ON, {"statusCode": 200, "body": body})[0]
+
+    def test_null_fields_are_not_an_update(self) -> None:
+        res = self.latest(dict.fromkeys(("fwversion", "downloadurl", "firmwarehash", "whatsnew", "forceupgrade", "message")))
+        self.assertFalse(res.update_available)
+        self.assertEqual((res.latest_version, res.download_url, res.md5_hash, res.whats_new), (None, None, None, ""))
+        self.assertFalse(res.force_upgrade)
+        self.assertIn("à jour", res.message)
+        self.assertFalse(self.latest(None).update_available)
+        self.assertFalse(self.latest("null").update_available)
+
+    def test_available_update_and_force_flag(self) -> None:
+        for value, expected in ((True, True), ("true", True), (1, True), (False, False), ("false", False), ("0", False)):
+            with self.subTest(value=value):
+                res = self.latest(json.dumps({"downloadurl": " https://example.com/fw.bin ", "forceupgrade": value}))
+                self.assertTrue(res.update_available)
+                self.assertEqual(res.download_url, "https://example.com/fw.bin")
+                self.assertIs(res.force_upgrade, expected)
+
+    def test_malformed_answers_are_clean_errors(self) -> None:
+        def http_error() -> Exception:
+            return urllib.error.HTTPError("https://example.com", 502, "Bad", {}, io.BytesIO(b"<html>"))
+
+        for reply in (b"null", b"[1]", b'"x"', b"<html>", {"statusCode": None}, {"statusCode": "abc"},
+                      {"statusCode": [], "body": {"message": None}}, http_error()):
+            with self.subTest(reply=reply), self.assertRaises(RuntimeError) as caught:
+                self.check(reply)
+            self.assertNotIn("None", str(caught.exception))
+
+    def test_requests_require_https(self) -> None:
+        with mock.patch.object(urllib.request.OpenerDirector, "open") as opened, \
+                self.assertRaisesRegex(ValueError, "HTTPS"):
+            fota.check_latest_firmware("02:00:00:00:00:01", "0.0.55", base_url="http://example.com/")
+        opened.assert_not_called()
+        _res, opened = self.check(self.REGISTERED, self.SIGNED_ON, {"statusCode": 415})
+        self.assertEqual(opened.call_count, 3)
+        self.assertEqual(opened.call_args.args[0].get_header("Authorization"), "Bearer jeton")
+
+    def test_token_is_not_sent_to_another_server(self) -> None:
+        req = urllib.request.Request("https://example.com/a", headers={"Authorization": "Bearer jeton"})
+        for url, kept in (
+            ("https://example.com/b", True), ("https://example.com:443/b", True),
+            ("https://example.com:8443/b", False), ("https://autre.example.com/b", False),
+        ):
+            with self.subTest(url):
+                new = fota._HttpsOnlyRedirectHandler().redirect_request(req, None, 302, "Found", {}, url)
+                self.assertEqual(new.has_header("Authorization"), kept)
+
+
 class OtaTestCase(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -234,7 +423,7 @@ class OtaTestCase(unittest.TestCase):
 class DisabledTest(OtaTestCase):
     def test_nothing_is_sent_when_disabled(self) -> None:
         with mock.patch.object(fota, "FIRMWARE_UPDATE_ENABLED", False), \
-                mock.patch.object(fota.urllib.request, "urlopen") as urlopen, \
+                mock.patch.object(urllib.request.OpenerDirector, "open") as opened, \
                 mock.patch.object(fota, "_open_https") as open_https:
             for action in (
                 lambda: self.mgr.start(self.fw, current_version="0.0.55"),
@@ -244,7 +433,7 @@ class DisabledTest(OtaTestCase):
                 with self.assertRaisesRegex(RuntimeError, "désactivées"):
                     action()
         self.assertEqual((self.sent, self.mgr.state, self.completed), ([], "IDLE", []))
-        urlopen.assert_not_called()
+        opened.assert_not_called()
         open_https.assert_not_called()
 
     def test_environment_variable(self) -> None:
@@ -487,6 +676,20 @@ class OtaSessionTest(OtaTestCase):
         self.ev("fw_ota_packet_resp", packet_size=1000, offset=1000)
         self.assertEqual(self.mgr.last_outcome, "failure")
 
+    def test_truncated_answers_end_with_a_timeout(self) -> None:
+        for state, cmd, ext in (("GET_SIZE", 84, b"\x00"), ("GET_RBV", 86, b"\x00" * 4)):
+            with self.subTest(state):
+                self.setUp()
+                self.advance_to(state)
+                n_sent = len(self.sent)
+                pkt = parse_frame(build_frame(16, 1, cmd, ext=ext))
+                self.assertIsNone(parse_event(pkt))  # rien n'est inventé : le gestionnaire ne reçoit rien
+                self.clock.advance(BleOtaManager.DEFAULT_TIMEOUTS[state] + 1)
+                self.assertEqual((self.mgr.state, self.mgr.last_outcome), ("IDLE", "failure"))
+                self.assertEqual((len(self.completed), len(self.sent), self.clock.timers), (1, n_sent, []))
+                self.mgr.start(self.fw)
+                self.assertEqual(self.mgr.state, "GET_SIZE")
+
     def test_invalid_packet_size_is_refused(self) -> None:
         self.advance_to("GET_SIZE")
         self.ev("fw_update_size", packet_size=0)
@@ -574,12 +777,263 @@ class OtaResumeTest(OtaTestCase):
         self.advance_to("VERIFYING", device_id="AA")
         self.assertEqual(list(self.resume_path.parent.iterdir()), [])
 
-    def test_failed_save_removes_stale_record(self) -> None:
+    def test_failed_save_removes_stale_record_and_stops(self) -> None:
         self.interrupt()
+        self.completed.clear()
         with mock.patch.object(fota.os, "replace", side_effect=OSError("disque plein")):
             self.advance_to("START", device_id="AA")
-        self.assertEqual(self.mgr.state, "START")
+        self.assertEqual((self.mgr.state, self.mgr.last_outcome), ("IDLE", "failure"))
+        self.assertEqual(len(self.completed), 1)
+        self.assertIn("disque plein", self.completed[0][1])
+        self.assertNotIn((2, 17), [(p.sub, p.cmd) for p in map(parse_frame, self.sent)])  # jamais démarré
         self.assertEqual(list(self.resume_path.parent.iterdir()), [])
+
+    def test_save_reports_the_original_error_even_if_cleanup_fails(self) -> None:
+        store = fota.ResumeStore(self.resume_path)
+        store.save({"md5": "1"})
+        with mock.patch.object(fota.os, "replace", side_effect=OSError("disque plein")), \
+                mock.patch.object(Path, "unlink", side_effect=OSError("verrouillé")), \
+                self.assertRaisesRegex(OSError, "disque plein"):
+            store.save({"md5": "2"})
+
+
+class OtaChunkTest(OtaTestCase):
+    """Découpage de l'image selon le MTU et la taille annoncée par la platine."""
+
+    def transfer(self, mtu: int | None, dev_size: int) -> list[bytes]:
+        self.setUp()
+        self.mgr = self.make_manager(get_mtu_fn=lambda: mtu)
+        self.mgr.start(self.fw, current_version="0.0.55")
+        self.ev("fw_update_size", packet_size=dev_size)
+        self.ev("fw_rbv", rbv=0)
+        self.ev("fw_cur_ver_ack")
+        self.ev("fw_ota_start_resp", packet_size=2000, offset=0)
+        self.ev("fw_ota_packet_resp", packet_size=1000, offset=2000)
+        return [f for f in self.sent if (parse_frame(f).sub, parse_frame(f).cmd) == (2, 18)]
+
+    def test_size_for_every_mtu(self) -> None:
+        for mtu, at_489, at_600 in (
+            (None, 489, 492), (0, 489, 492), (-5, 20, 20), (23, 20, 20), (43, 20, 20),
+            (185, 162, 162), (517, 489, 492), (1000, 489, 492),
+        ):
+            for dev_size, expected in ((489, at_489), (600, at_600)):
+                with self.subTest(mtu=mtu, dev_size=dev_size):
+                    frames = self.transfer(mtu, dev_size)
+                    chunks = [parse_frame(f).ext[7:] for f in frames]
+                    self.assertEqual(b"".join(chunks), self.image)
+                    sizes = [
+                        min(expected, end - pos)
+                        for start, end in ((0, 2000), (2000, 3000))
+                        for pos in range(start, end, expected)
+                    ]
+                    self.assertEqual([len(c) for c in chunks], sizes)
+                    self.assertLessEqual(max(map(len, frames)), 512)
+                    if mtu and mtu >= 43:
+                        self.assertLessEqual(max(map(len, frames)), mtu - 3)
+                    self.ev("fw_ota_packet_resp", packet_size=0, offset=3000)
+                    self.assertEqual(self.mgr.state, "WAITING_REBOOT")
+
+    def test_zero_announced_size_is_refused_for_every_mtu(self) -> None:
+        for mtu in (None, 0, -5, 23, 43, 185, 517, 1000):
+            with self.subTest(mtu=mtu):
+                self.assertEqual(self.transfer(mtu, 0), [])
+                self.assertEqual((self.mgr.state, self.mgr.last_outcome), ("IDLE", "failure"))
+
+    def test_refused_first_packet_stops_cleanly(self) -> None:
+        attempts: list[bytes] = []
+
+        def write(frame: bytes) -> None:
+            if parse_frame(frame).cmd == 18:
+                attempts.append(frame)
+                raise RuntimeError("trame trop grande")
+            self.sent.append(frame)
+
+        self.mgr = self.make_manager(write_fn=write)
+        self.advance_to("TRANSFERRING")
+        self.assertEqual(len(attempts), 5)  # cinq essais du même paquet, jamais le suivant
+        self.assertEqual(len(set(attempts)), 1)
+        self.assertEqual((self.mgr.state, self.mgr.last_outcome), ("IDLE", "failure"))
+        self.assertEqual(len(self.completed), 1)
+        self.assertIn("trame trop grande", self.completed[0][1])
+        self.clock.advance(1000)
+        self.assertEqual((len(attempts), self.clock.timers), (5, []))
+        self.mgr.start(self.fw)  # rien n'est resté bloqué
+        self.assertEqual(self.mgr.state, "GET_SIZE")
+
+
+class OtaConcurrencyTest(OtaTestCase):
+    def call_elsewhere(self, fn) -> None:
+        """Appelle fn depuis un autre thread et l'attend, comme une interface qui se synchronise."""
+        thread = threading.Thread(target=fn, daemon=True)
+        thread.start()
+        thread.join(2)
+        self.blocked.append(thread.is_alive())
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.blocked: list[bool] = []
+
+    def test_progress_callback_may_wait_for_another_thread(self) -> None:
+        self.mgr = self.make_manager(on_progress=lambda *_a: self.call_elsewhere(self.mgr.cancel))
+        self.mgr.start(self.fw)
+        self.assertEqual(self.blocked, [False])
+        self.assertEqual(self.completed, [(False, "Mise à jour annulée.")])
+        self.assertEqual(self.mgr.state, "IDLE")
+
+    def test_completion_from_watchdog_may_wait_for_another_thread(self) -> None:
+        for state in ("GET_SIZE", "WAITING_REBOOT", "VERIFYING"):
+            with self.subTest(state):
+                self.setUp()
+                done = []
+
+                def on_complete(ok, msg, done=done):
+                    self.call_elsewhere(self.mgr.handle_disconnect)
+                    done.append((ok, msg))
+
+                self.mgr = self.make_manager(on_complete=on_complete)
+                self.advance_to(state)
+                self.clock.advance(1000)
+                self.assertEqual((self.blocked, len(done)), ([False], 1))
+
+    def test_no_callback_runs_under_the_lock(self) -> None:
+        free: list[bool] = []
+
+        def probe(*_a) -> None:
+            def try_lock() -> None:
+                if self.mgr._lock.acquire(blocking=False):
+                    self.mgr._lock.release()
+                    free.append(True)
+                else:
+                    free.append(False)
+
+            thread = threading.Thread(target=try_lock)
+            thread.start()
+            thread.join(5)
+
+        self.mgr = self.make_manager(
+            on_progress=probe, on_complete=probe, write_fn=probe, get_mtu_fn=lambda: probe() or 517
+        )
+        self.mgr.set_verify_handler(probe, lambda: probe() or "AA")
+        self.advance_to("VERIFYING", device_id="AA")
+        self.ev("fw_short_version", version="00.00.56")
+        self.assertEqual(self.mgr.last_outcome, "success")
+        self.assertGreater(len(free), 10)
+        self.assertNotIn(False, free)
+
+    def test_progress_never_follows_the_end(self) -> None:
+        order: list[str] = []
+
+        def on_progress(*_a) -> None:
+            self.mgr.cancel()
+            order.append("progression")  # l'annulation attend la fin de ce rappel pour s'annoncer
+
+        self.mgr = self.make_manager(on_progress=on_progress, on_complete=lambda *_a: order.append("fin"))
+        self.mgr.start(self.fw)
+        self.assertEqual(order, ["progression", "fin"])
+        self.assertEqual(self.sent, [])
+
+    def test_failing_callback_does_not_lose_the_end(self) -> None:
+        def on_progress(*_a) -> None:
+            self.mgr.cancel()
+            raise ValueError("interface")
+
+        self.mgr = self.make_manager(on_progress=on_progress)
+        with self.assertRaisesRegex(ValueError, "interface"):
+            self.mgr.start(self.fw)
+        self.assertEqual(len(self.completed), 1)
+        self.mgr._on_progress = lambda *_a: None
+        self.mgr.start(self.fw)  # la distribution des rappels n'est pas restée bloquée
+        self.assertEqual(self.last_cmd(), (1, 4))
+
+    def test_replaced_session_does_not_ask_for_verification(self) -> None:
+        def on_progress(_done, _total, _pct, _text) -> None:
+            if self.mgr.is_verifying:
+                self.mgr.verification_unavailable("remplacée")
+                self.mgr.start(self.fw)
+
+        self.mgr = self.make_manager(on_progress=on_progress)
+        self.advance_to("VERIFYING")
+        self.assertEqual(self.mgr.state, "GET_SIZE")
+        self.assertEqual(self.verify_calls, [])
+        self.assertEqual(len(self.completed), 1)
+
+    def test_replaced_session_does_not_forget_the_new_image(self) -> None:
+        self.advance_to("TRANSFERRING")
+        replaced = threading.Event()
+
+        def replace() -> None:
+            self.mgr.cancel()
+            self.advance_to("START")
+            replaced.set()
+
+        other = threading.Thread(target=replace, daemon=True)
+
+        class SlowEvent(dict):
+            """Événement d'échec pendant la lecture duquel un autre thread remplace la session."""
+
+            def get(self, key, default=None):
+                if key == "success" and not other.ident:
+                    other.start()
+                    replaced.wait(0.3)
+                return super().get(key, default)
+
+        self.mgr.handle_event(SlowEvent(type="fw_ota_complete_notify", success=False, code=2))
+        other.join(5)
+        self.assertFalse(other.is_alive())
+        self.assertEqual((self.mgr.state, len(self.completed)), ("START", 1))
+        self.assertTrue(self.resume_path.exists())
+
+    def test_packet_that_was_not_written_does_not_count(self) -> None:
+        """Fin annoncée pendant les nouveaux essais du dernier paquet : l'image n'est pas complète."""
+        for etype, fields in (
+            ("fw_ota_packet_resp", {"packet_size": 0, "offset": 3000}),
+            ("fw_ota_complete_notify", {"success": True, "code": 1}),
+        ):
+            with self.subTest(etype):
+                self.setUp()
+                state = {"fail": False}
+
+                def write(frame: bytes, state=state) -> None:
+                    if state["fail"] and parse_frame(frame).ext[7:] == self.image[2978:]:
+                        raise RuntimeError("bus")
+                    self.sent.append(frame)
+
+                self.mgr = self.make_manager(write_fn=write)
+                self.advance_to("TRANSFERRING")
+                state["fail"] = True
+                session = self.mgr._session
+
+                def announce_end(_delay, etype=etype, fields=fields) -> bool:
+                    self.ev(etype, **fields)
+                    return True
+
+                with mock.patch.object(session.closed, "wait", side_effect=announce_end):
+                    self.ev("fw_ota_packet_resp", packet_size=1000, offset=2000)
+                self.assertEqual((self.mgr.last_outcome, self.verify_calls), ("failure", []))
+                self.assertEqual(len(self.completed), 1)
+
+    def test_end_announced_before_the_last_write_returns(self) -> None:
+        def write(frame: bytes) -> None:
+            self.sent.append(frame)
+            if parse_frame(frame).ext[7:] == self.image[2978:]:
+                self.ev("fw_ota_complete_notify", success=True, code=1)
+
+        self.mgr = self.make_manager(write_fn=write)
+        self.advance_to("TRANSFERRING")
+        self.ev("fw_ota_packet_resp", packet_size=1000, offset=2000)
+        self.assertEqual((self.mgr.state, self.completed), ("VERIFYING", []))
+
+
+class OtaCallbackTest(unittest.TestCase):
+    def test_an_unexpected_error_does_not_block_later_callbacks(self) -> None:
+        seen: list[str] = []
+        mgr = BleOtaManager(mock.Mock(), lambda: 517, mock.Mock(), mock.Mock(), use_threads=False)
+        with self.assertRaises(KeyError), mgr._transaction():
+            mgr._outbox.append((None, lambda: seen.append("avant l'erreur")))
+            raise KeyError("erreur imprévue")
+        with mgr._transaction():
+            mgr._outbox.append((None, lambda: seen.append("ensuite")))
+        self.assertEqual(seen, ["avant l'erreur", "ensuite"])
 
 
 class OtaVerificationTest(OtaTestCase):

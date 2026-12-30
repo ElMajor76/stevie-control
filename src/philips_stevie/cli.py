@@ -11,7 +11,14 @@ from typing import Callable
 
 from gi.repository import GLib
 
-from .ble_client import DiscoveredDevice, StevieBleClient, find_cached_philips_device, scan_devices
+from .ble_client import (
+    CACHED_LINK_TIMEOUT_S,
+    CACHED_TIMEOUT_S,
+    DiscoveredDevice,
+    StevieBleClient,
+    find_cached_philips_device,
+    scan_devices,
+)
 from .cli_core import BaseSession, run
 from .config import ConfigStore
 from .i18n import _
@@ -62,9 +69,9 @@ class Session(BaseSession):
         else:
             self.client.disconnect(close_link=False)
 
-    def _connect_to(self, dev: DiscoveredDevice, timeout_s: float) -> None:
+    def _connect_to(self, dev: DiscoveredDevice, timeout_s: float, link_timeout_s: float | None = None) -> None:
         # En cas d'échec, connect() referme lui-même la liaison qu'il aurait ouverte.
-        _retry_in_progress(lambda: self.client.connect(dev.path, timeout_s=timeout_s))
+        _retry_in_progress(lambda: self.client.connect(dev.path, timeout_s=timeout_s, link_timeout_s=link_timeout_s))
         # Si le programme qui a ouvert le lien part avant nous, c'est à nous de le refermer.
         self._owns_link = not self.client.was_already_connected or self.client.joined_program
         self.link_lost = False
@@ -74,7 +81,7 @@ class Session(BaseSession):
         cached = find_cached_philips_device(self.config.last_mac)
         if cached is not None:
             try:
-                self._connect_to(cached, timeout_s=8.0)
+                self._connect_to(cached, CACHED_TIMEOUT_S, CACHED_LINK_TIMEOUT_S)
             except Exception as exc:
                 if _is_in_progress(exc):
                     raise RuntimeError(

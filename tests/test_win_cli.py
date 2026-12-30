@@ -17,6 +17,9 @@ from unittest import mock
 os.environ["STEVIE_LANG"] = "fr"  # avant tout import de philips_stevie
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from test_win_reseau import setUpModule, tearDownModule  # noqa: E402, F401
 
 from philips_stevie import cli_core, config, fota  # noqa: E402
 from philips_stevie.config import ConfigStore, user_dirs  # noqa: E402
@@ -93,7 +96,7 @@ class WinCliTests(unittest.TestCase):
         self.fake = FakeClient()
         for module, name, value in (
             (cli, "StevieBleakClient", self.fake), (cli, "time", self.fake), (cli_core, "time", self.fake),
-            (cli_core, "ConfigStore", lambda: ConfigStore(self.path)),
+            (config, "CONFIG_PATH", self.path),  # lu par ConfigStore() et saved_language()
         ):
             patcher = mock.patch.object(module, name, value)
             patcher.start()
@@ -158,7 +161,8 @@ class WinCliTests(unittest.TestCase):
         code = ("import sys; sys.modules['gi'] = None; import philips_stevie.win.cli as c, philips_stevie.win.diag;"
                 "sys.exit(c.main(['vol', '99']))")
         with tempfile.TemporaryDirectory() as tmp:
-            env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "APPDATA": tmp, "HOME": tmp}
+            env = {**os.environ, "PYTHONPATH": str(ROOT / "src"), "HOME": tmp,
+                   **dict.fromkeys(("APPDATA", "LOCALAPPDATA", "XDG_CONFIG_HOME", "XDG_DATA_HOME"), tmp)}
             res = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, timeout=30)
         self.assertEqual(res.returncode, 1, res.stderr)
         self.assertIn(b"Volume invalide", res.stderr)
@@ -185,7 +189,8 @@ class PathTests(unittest.TestCase):
         self.assertEqual((config.CONFIG_PATH.name, config.CONFIG_PATH.parent), ("config.json", config.CONFIG_DIR))
         self.assertEqual(fota.FIRMWARE_CACHE_DIR, config.DATA_DIR / "firmware")
         self.assertEqual(fota.RESUME_STATE_PATH, config.DATA_DIR / "ota_resume.json")
-        base = os.environ.get("APPDATA") if sys.platform == "win32" else str(Path.home() / ".config")
+        base = os.environ.get("APPDATA") if sys.platform == "win32" else (
+            os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config"))
         self.assertEqual(config.CONFIG_DIR, Path(base) / "philips-stevie")
 
 

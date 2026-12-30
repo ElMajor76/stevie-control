@@ -6,7 +6,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, GObject, Gtk  # noqa: E402
 
 from ..protocol import PLAYBACK_PLAY_PAUSE, SOURCE_LABELS
 from ..i18n import _, keep_ltr
@@ -15,6 +15,8 @@ from .common import APP_NAME, PLAY_PAUSE_GLYPH, SIDEBAR_SECTIONS, _button, _fit,
 
 class ShellMixin:
     """Fenêtre, barre latérale, mode Mini, navigation et raccourcis."""
+
+    _compact_height = 0
 
     def _build_ui(self) -> None:
         self.toast_overlay = Adw.ToastOverlay()
@@ -98,6 +100,8 @@ class ShellMixin:
             self._sidebar_rows[section_id] = row
 
         self.sidebar_list.connect("row-selected", self._on_sidebar_row_selected)
+        # En fenêtre étroite, la section déjà choisie doit pouvoir être rouverte.
+        self.sidebar_list.connect("row-activated", self._on_sidebar_row_selected)
         toolbar.set_content(self.sidebar_list)
 
         # Bottom bar: connection subtitle + Mini mode button
@@ -145,13 +149,7 @@ class ShellMixin:
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         toolbar.set_content(body)
 
-        self.banner = Adw.Banner(use_markup=False)
-        self.banner.set_title(
-            _("Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer.").format(key=PLAY_PAUSE_GLYPH)
-        )
-        self.banner.set_button_label(_("I pressed it"))
-        self.banner.connect("button-clicked", self._on_banner_clicked)
-        self.banner.set_revealed(False)
+        self.banner = self._pairing_banner()
         body.append(self.banner)
 
         self.section_stack = Gtk.Stack()
@@ -168,6 +166,16 @@ class ShellMixin:
 
         self.content_nav_page = Adw.NavigationPage.new(toolbar, _("Listen"))
         return self.content_nav_page
+
+    def _pairing_banner(self) -> Adw.Banner:
+        banner = Adw.Banner(use_markup=False)
+        banner.set_title(
+            _("Pairing required: press the Play/Pause button ({key}) on the turntable to allow this computer.").format(key=PLAY_PAUSE_GLYPH)
+        )
+        banner.set_button_label(_("I pressed it"))
+        banner.connect("button-clicked", self._on_banner_clicked)
+        banner.set_revealed(False)
+        return banner
 
     def _build_compact_page(self) -> Gtk.Widget:
         toolbar = Adw.ToolbarView()
@@ -263,7 +271,14 @@ class ShellMixin:
         box.append(preset_list)
 
         self._sensitive_groups.extend([self._compact_src_flow, vol_card, preset_list])
-        toolbar.set_content(box)
+        # Même bannière que dans la vue complète, qui est cachée en mode Mini.
+        self.compact_banner = self._pairing_banner()
+        self.banner.bind_property("revealed", self.compact_banner, "revealed", GObject.BindingFlags.SYNC_CREATE)
+        self.compact_banner.connect("notify::revealed", self._on_compact_banner_revealed)
+        body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        body.append(self.compact_banner)
+        body.append(box)
+        toolbar.set_content(body)
         return toolbar
 
     def _on_sidebar_row_selected(self, _lb: Gtk.ListBox, row: Gtk.ListBoxRow | None) -> None:
@@ -290,16 +305,37 @@ class ShellMixin:
         self._compact_mode = compact
         if compact:
             self.root_stack.set_visible_child_name("compact")
-            page = self.root_stack.get_child_by_name("compact")
-            height = max(260, page.measure(Gtk.Orientation.VERTICAL, 380)[0])
-            self.set_size_request(360, height)
-            self.set_default_size(380, height)
+            self._compact_height = self._needed_compact_height()
+            self.set_size_request(360, self._compact_height)
+            self.set_default_size(380, self._compact_height)
+            if self.compact_banner.get_revealed():
+                self._on_compact_banner_revealed()
         else:
             self.root_stack.set_visible_child_name("full")
             self.set_size_request(400, 380)
             self.set_default_size(760, 540)
         if persist:
             self.config.compact_mode = compact
+
+    def _needed_compact_height(self) -> int:
+        page = self.root_stack.get_child_by_name("compact")
+        return max(260, page.measure(Gtk.Orientation.VERTICAL, 380)[0])
+
+    def _on_compact_banner_revealed(self, *_args: object) -> None:
+        if not self._compact_mode:
+            return
+        # Mesurée une fois l'animation de la bannière terminée (250 ms).
+        self._later("compact_fit", 300, self._fit_compact_height)
+
+    def _fit_compact_height(self) -> None:
+        """La fenêtre ne s'agrandit pas d'elle-même : sans cela, la bannière cacherait le bas du mode Mini."""
+        if not self._compact_mode:
+            return
+        previous, self._compact_height = self._compact_height, self._needed_compact_height()
+        self.set_size_request(360, self._compact_height)
+        height = self.get_height()
+        if height == previous or height < self._compact_height:  # sinon, hauteur choisie par l'utilisateur
+            self.set_default_size(max(360, self.get_width()), self._compact_height)
 
     def _update_connection_indicators(self) -> None:
         connected = self.client.is_connected
@@ -357,6 +393,10 @@ class ShellMixin:
                 return True
         if not self.client.is_connected or self.ota.is_active:
             return False
+        if state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK):
+            return False
+        if keyval in (Gdk.KEY_Up, Gdk.KEY_Down) and focus is not None and focus.is_ancestor(self.sidebar_list):
+            return False  # au bout de la liste des sections, ces touches ne doivent pas régler le volume
         if keyval in (Gdk.KEY_plus, Gdk.KEY_equal, Gdk.KEY_KP_Add, Gdk.KEY_Up):
             self._nudge_volume(+1)
             return True
@@ -392,10 +432,7 @@ class ShellMixin:
         self.refresh_btn.set_sensitive(allow)
         self.power_btn.set_sensitive(allow)
         self.compact_power_btn.set_sensitive(allow)
-        if self.fw_group is not None:
-            self.local_fw_btn.set_sensitive(allow)
-            self.fota_install_btn.set_sensitive(allow)
-            self.fw_check_btn.set_sensitive(not self.ota.is_active)
+        self._update_firmware_buttons(allow)
         if allow:
             self._update_dynamic_sensitivity()
 

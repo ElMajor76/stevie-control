@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import socket
 import sys
 import threading
 import time
@@ -14,7 +15,10 @@ os.environ["STEVIE_LANG"] = "fr"  # avant tout import de philips_stevie
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from gi.repository import GLib  # noqa: E402
+try:
+    from gi.repository import GLib  # noqa: E402
+except ImportError as exc:
+    raise unittest.SkipTest(f"PyGObject absent : {exc}") from exc
 
 from philips_stevie import ble_client  # noqa: E402
 from philips_stevie.ble_client import (  # noqa: E402
@@ -26,13 +30,24 @@ from philips_stevie.ble_client import (  # noqa: E402
     scan_async,
     scan_devices,
 )
-from philips_stevie.protocol import CHAR_UUID, SERVICE_UUID  # noqa: E402
+from philips_stevie.protocol import CHAR_UUID, SERVICE_UUID, build_frame  # noqa: E402
 
 ADAPTER = "/org/bluez/hci0"
 STEVIE = f"{ADAPTER}/dev_AA_BB_CC_DD_EE_FF"
 OTHER = f"{ADAPTER}/dev_11_22_33_44_55_66"
 SERVICE = f"{STEVIE}/service0001"
 CHAR = f"{SERVICE}/char0002"
+
+
+def setUpModule() -> None:
+    """Toute connexion réelle, au réseau ou à BlueZ, est une erreur du test."""
+    def refuse(*args, **_kwargs):
+        raise AssertionError(f"Connexion réelle tentée pendant un test : {args}")
+
+    for owner, name in ((socket.socket, "connect"), (socket, "getaddrinfo"), (ble_client, "_get_bus")):
+        patcher = mock.patch.object(owner, name, refuse)
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
 
 
 def _error(name: str) -> GLib.Error:
@@ -57,6 +72,8 @@ class FakeBus:
         self.pending: list[tuple[str, object, object]] = []  # appels asynchrones sans réponse
         self.hold: set[str] = set()  # méthodes asynchrones à laisser en attente
         self.writes: list[bytes] = []
+        self.timeouts: dict[str, list[int]] = {}  # délais demandés (ms) des appels synchrones
+        self.on_get = lambda _prop: None  # appelé avant chaque lecture de propriété
         self.subs: dict = {}
         self._next_id = 0
 
@@ -69,15 +86,17 @@ class FakeBus:
     def signal_unsubscribe(self, sub_id: int) -> None:
         del self.subs[sub_id]
 
-    def call_sync(self, _dest, path, _iface, method, params, *_rest):
+    def call_sync(self, _dest, path, _iface, method, params, _rtype, _flags, timeout_ms, _cancel):
         if method == "GetManagedObjects":
             return mock.Mock(unpack=lambda: (self.objects,))
         if method == "Get":
             iface, prop = params.unpack()
+            self.on_get(prop)
             if prop not in self.objects[path][iface]:
                 raise _error("InvalidArguments")
             value = self.objects[path][iface][prop]
             return mock.Mock(unpack=lambda: (value,))
+        self.timeouts.setdefault(method, []).append(timeout_ms)
         self._perform(path, method, params)
         return None
 
@@ -101,8 +120,12 @@ class FakeBus:
         self.calls.append(method)
         if method == "WriteValue":
             self.writes.append(bytes(params.unpack()[0]))
+        if method == "Disconnect":
+            self.objects[path][DEVICE_IFACE]["Connected"] = False
         if method in self.hooks:
             self.hooks[method](path)
+        if method == "Connect":
+            self.objects[path][DEVICE_IFACE]["Connected"] = True
 
     def _reply(self, callback, error) -> None:
         GLib.idle_add(lambda: (callback(self, error), False)[1])
@@ -388,7 +411,7 @@ class ConnectionTest(BleTestCase):
 
     def test_disconnect_is_repeated_if_link_stays_open(self) -> None:
         self.client.connect(STEVIE)
-        self.bus.objects[STEVIE][DEVICE_IFACE]["Connected"] = True
+        self.bus.hooks["Disconnect"] = lambda _p: self.bus.objects[STEVIE][DEVICE_IFACE].update(Connected=True)
         self.client.disconnect()
         self.assertEqual(self.bus.calls.count("Disconnect"), 2)
 
@@ -443,6 +466,181 @@ class ConnectionTest(BleTestCase):
         self.settle()
         self.assertEqual((self.errors, self.connected), ([], []))
         self.assert_idle_state()
+
+
+class ConnectionTimingTest(BleTestCase):
+    """Délais d'une connexion à l'appareil en cache, sur une horloge simulée."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.now = 100.0
+        self.connect_s = 1.0
+        self.services_s: float | None = 1.0  # après la liaison ; None : jamais prêts
+        self.during_wait = lambda: None
+        self.bus.objects[STEVIE][DEVICE_IFACE]["ServicesResolved"] = False
+        self.bus.hooks["Connect"] = self._slow_connect
+        for name, value in (
+            ("time", mock.Mock(monotonic=lambda: self.now, sleep=self._advance)), ("_run_until", self._run_until),
+        ):
+            patcher = mock.patch.object(ble_client, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.client = StevieBleClient()
+
+    def _advance(self, seconds: float) -> None:
+        self.now += seconds
+
+    def _slow_connect(self, _path) -> None:
+        allowed = self.bus.timeouts["Connect"][-1] / 1000
+        self._advance(min(allowed, self.connect_s))
+        if self.connect_s > allowed:
+            raise GLib.Error("Le délai d'attente est dépassé", "g-io-error-quark", 24)
+
+    def _run_until(self, ctx, timeout_s, is_done) -> None:
+        if is_done():
+            return
+        self.during_wait()
+        if self.services_s is None or self.services_s > timeout_s:
+            self._advance(max(0.0, timeout_s))
+        else:
+            self._advance(self.services_s)
+            self.bus.device_changed(STEVIE, ServicesResolved=True)
+        while not is_done() and ctx.pending():
+            ctx.iteration(False)
+
+    def connect_cached(self) -> float:
+        """Durée simulée de la connexion, réussie ou non."""
+        start = self.now
+        try:
+            self.client.connect(
+                STEVIE, timeout_s=ble_client.CACHED_TIMEOUT_S, link_timeout_s=ble_client.CACHED_LINK_TIMEOUT_S
+            )
+        except (GLib.Error, RuntimeError):
+            pass
+        return self.now - start
+
+    def test_turntable_off_gives_up_after_the_link_limit(self) -> None:
+        self.connect_s = 60.0
+        self.assertAlmostEqual(self.connect_cached(), 8.0, places=2)
+        self.assertEqual(self.bus.calls, ["Connect", "Disconnect"])
+
+    def test_slow_link_keeps_time_for_its_services(self) -> None:
+        self.connect_s, self.services_s = 7.0, 5.0
+        self.assertAlmostEqual(self.connect_cached(), 12.0, places=2)
+        self.assertTrue(self.client.is_connected)
+
+    def test_total_timeout_is_shared(self) -> None:
+        self.connect_s, self.services_s = 7.0, None
+        self.assertAlmostEqual(self.connect_cached(), 15.0, places=2)
+        self.assertFalse(self.client.is_connected)
+        self.assertEqual(self.bus.calls, ["Connect", "Disconnect"])
+
+    def test_link_limit_is_optional(self) -> None:
+        self.connect_s = 12.0
+        self.client.connect(STEVIE, timeout_s=15.0)
+        self.assertTrue(self.client.is_connected)
+
+    def _cancelled_attempt(self) -> None:
+        """Mène à terme une tentative annulée : aucun rappel, aucun lien ni abonnement restant."""
+        outcome: list = []
+        thread_done = threading.Event()
+        finished = ble_client._idle_call
+
+        def idle_call(*args) -> None:
+            finished(*args)
+            thread_done.set()
+
+        with mock.patch.object(ble_client, "_idle_call", idle_call):
+            self.client.connect_async(STEVIE, lambda: outcome.append("connecté"), outcome.append)
+            self.assertTrue(thread_done.wait(5))
+        ctx = GLib.MainContext.default()
+        while ctx.pending():
+            ctx.iteration(False)
+        self.assertEqual(outcome, [])
+        self.assertFalse(self.bus.objects[STEVIE][DEVICE_IFACE]["Connected"])
+        self.assertNotIn("StartNotify", self.bus.calls)
+        self.assertEqual(self.bus.subs, {})
+
+    def test_disconnect_before_link_request_never_connects(self) -> None:
+        def cancel(prop: str) -> None:
+            if prop == "Connected" and "Connect" not in self.bus.calls:
+                self.bus.on_get = lambda _prop: None
+                self.client.disconnect()
+
+        self.bus.on_get = cancel
+        self._cancelled_attempt()
+        self.assertNotIn("Connect", self.bus.calls)
+
+    def test_disconnect_during_link_request_closes_it(self) -> None:
+        waits: list = []
+        self.during_wait = lambda: waits.append(1)
+
+        def cancelled_but_succeeds(_path) -> None:
+            self.client.disconnect()
+
+        self.bus.hooks["Connect"] = cancelled_but_succeeds
+        self._cancelled_attempt()
+        self.assertEqual((self.bus.calls[-1], waits), ("Disconnect", []))
+
+    def test_disconnect_while_waiting_for_services(self) -> None:
+        self.during_wait = self.client.disconnect
+        self._cancelled_attempt()
+
+    def test_link_lost_before_the_subscription(self) -> None:
+        self.services_s = None
+
+        def lose_link(prop: str) -> None:
+            if prop == "Connected" and "Connect" in self.bus.calls:
+                self.bus.objects[STEVIE][DEVICE_IFACE]["Connected"] = False
+
+        self.bus.on_get = lose_link
+        start = self.now
+        with self.assertRaisesRegex(RuntimeError, "perdue"):
+            self.client.connect(STEVIE)
+        self.assertLess(self.now - start, 2.0)
+
+
+class ReceptionTest(BleTestCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.raw: list = []
+        self.packets: list = []
+        self.client = StevieBleClient(on_packet=self.packets.append, on_raw=self.raw.append)
+        self.assertFalse(self.client.joined_program)
+        self.client.connect(STEVIE)
+
+    def notify(self, iface: str = GATT_CHAR_IFACE, **props) -> None:
+        self.bus.emit("PropertiesChanged", CHAR, (iface, props, []))
+        self.settle()
+
+    def test_frame_split_over_notifications(self) -> None:
+        first, second = build_frame(1, 2, 34, data_l=12), build_frame(1, 2, 36, 1)
+        self.notify(Value=list(first[:5]))
+        self.assertEqual(self.packets, [])
+        self.notify(Value=list(first[5:] + second))
+        self.assertEqual([p.raw for p in self.packets], [first, second])
+        self.assertEqual(b"".join(self.raw), first + second)
+
+    def test_other_changes_are_ignored(self) -> None:
+        frame = list(build_frame(1, 2, 34, data_l=12))
+        self.notify(Notifying=True)
+        self.notify(iface=DEVICE_IFACE, Value=frame)
+        self.assertEqual((self.raw, self.packets), ([], []))
+
+    def test_partial_frame_is_forgotten_with_the_connection(self) -> None:
+        frame = build_frame(1, 2, 34, data_l=12)
+        self.notify(Value=list(frame[:5]))
+        self.client.disconnect()
+        self.client.connect(STEVIE)
+        self.notify(Value=list(frame))
+        self.assertEqual([p.raw for p in self.packets], [frame])
+
+
+class RunUntilTest(unittest.TestCase):
+    def test_elapsed_timeout_returns_at_once(self) -> None:
+        start = time.monotonic()
+        ble_client._run_until(GLib.MainContext.new(), -2.0, lambda: False)
+        self.assertLess(time.monotonic() - start, 1.0)
 
 
 class WriteQueueTest(BleTestCase):
@@ -555,11 +753,14 @@ class ConnectionFlowTest(BleTestCase):
 
     def setUp(self) -> None:
         super().setUp()
-        import gi
+        try:
+            import gi
 
-        gi.require_version("Gtk", "4.0")
-        gi.require_version("Adw", "1")
-        from philips_stevie.ui import connection
+            gi.require_version("Gtk", "4.0")
+            gi.require_version("Adw", "1")
+            from philips_stevie.ui import connection
+        except (ImportError, ValueError) as exc:  # ValueError : espace de noms GTK absent
+            self.skipTest(f"GTK 4 ou Libadwaita absent : {exc}")
 
         class FakeWindow(connection.ConnectionMixin):
             def __getattr__(self, name: str):

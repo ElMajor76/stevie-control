@@ -10,7 +10,7 @@ from PyInstaller.utils.win32.versioninfo import (
 )
 
 ROOT = Path(SPECPATH).parent
-ICON = os.environ["STEVIE_ICON"]
+ICON = os.environ.get("STEVIE_ICON")  # absent : icône par défaut de PyInstaller
 PROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
 LOCALE = ROOT / "src" / "philips_stevie" / "locale"
 
@@ -88,7 +88,7 @@ def program(name: str, script: str, description: str, console: bool, data=(), ex
 
 program(
     "StevieControl", "app_entry.py", "Stevie Control (unofficial app)", console=False,
-    data=[(str(ROOT / "assets"), "assets"), (ICON, "assets")],
+    data=[(str(ROOT / "assets"), "assets"), *([(ICON, "assets")] if ICON else [])],
 )
 program(
     "stevie-ctl", "cli_entry.py", "Stevie Control command line (unofficial app)", console=True,

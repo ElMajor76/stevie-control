@@ -8,7 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr "Probíhá aktualizace firmwaru. Počkejte, nebo ji zrušte."
 
@@ -34,16 +35,16 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr "Charakteristika {characteristic} (služba {service}) nebyla v zařízení {device} nalezena."
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "Připojení se nezdařilo."
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr "Během načítání služeb Bluetooth LE bylo ztraceno připojení Bluetooth."
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
 msgstr "Při načítání služeb Bluetooth LE vypršel časový limit."
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
-msgstr "Připojení se nezdařilo."
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
 msgid "Bluetooth connection lost during setup."
@@ -246,7 +247,7 @@ msgstr "Aktuální hlasitost nelze načíst: nebyl odeslán žádný příkaz."
 msgid "Volume: {level} / {maximum}"
 msgstr "Hlasitost: {level} / {maximum}"
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr "Neplatná hodnota pro {command} (možnosti: {choices})."
@@ -524,13 +525,13 @@ msgstr "Aktualizace firmwaru jsou v této aplikaci vypnuté."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
-msgstr "Neplatný kontrolní součet MD5 (očekáváno: {expected}, přijato: {received})."
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "Neplatná velikost firmwaru ({size} B; očekáváno {minimum} až {maximum})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
-msgstr "Neplatná velikost firmwaru ({size} B; očekáváno {minimum} až {maximum})."
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "Neplatný kontrolní součet MD5 (očekáváno: {expected}, přijato: {received})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
@@ -556,6 +557,11 @@ msgstr "Soubor s firmwarem není platný."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "Kontrola firmwaru se nezdařila (kód {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr "Chyba HTTP {code} serveru s firmwarem: {error}"
 
@@ -578,11 +584,6 @@ msgid "An update is available."
 msgstr "Je k dispozici aktualizace."
 
 #: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
-msgstr "Kontrola firmwaru se nezdařila (kód {code}): {error}"
-
-#: src/philips_stevie/fota.py
 msgid "Download refused: the firmware address does not use HTTPS."
 msgstr "Stahování odmítnuto: adresa firmwaru nepoužívá HTTPS."
 
@@ -603,7 +604,7 @@ msgstr "Soubor s firmwarem se od potvrzení změnil."
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr "Neznámá verze firmwaru: musí být obsažena v názvu souboru (například „_V55_“ nebo „0.0.55“)."
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr "Předchozí aktualizace se stále ověřuje."
 
@@ -1171,8 +1172,12 @@ msgstr "Gramofon nenalezen / Je nutné spárování"
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
 #, python-brace-format
-msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
-msgstr "1. Zkontrolujte, že je gramofon zapnutý (po 15 minutách přechází do pohotovostního režimu) a odpojený od mobilní aplikace.\n2. Chcete-li gramofon spárovat s touto aplikací, stiskněte na něm tlačítko přehrávání/pauzy ({key})."
+msgid ""
+"1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+"2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr ""
+"1. Zkontrolujte, že je gramofon zapnutý (po 15 minutách přechází do pohotovostního režimu) a odpojený od mobilní aplikace.\n"
+"2. Chcete-li gramofon spárovat s touto aplikací, stiskněte na něm tlačítko přehrávání/pauzy ({key})."
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
 #: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
@@ -1371,6 +1376,10 @@ msgstr "Před zahájením aktualizace připojte gramofon."
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr "Vyberte soubor s firmwarem Philips (.bin / .ufw)"
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Firmware Philips"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -1440,8 +1449,14 @@ msgstr "Firmware odmítnut"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
-msgid "{reason}\n\nNothing was sent to the turntable."
-msgstr "{reason}\n\nDo gramofonu nebylo nic odesláno."
+msgid ""
+"{reason}\n"
+"\n"
+"Nothing was sent to the turntable."
+msgstr ""
+"{reason}\n"
+"\n"
+"Do gramofonu nebylo nic odesláno."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #, python-brace-format
@@ -2084,6 +2099,10 @@ msgid "Also write the report in JSON format"
 msgstr "Zapsat zprávu také ve formátu JSON"
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr "Skrýt ve zprávě adresy Bluetooth"
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr "Zpráva JSON: {path}"
@@ -2166,10 +2185,6 @@ msgstr "GNU GPL 3.0 nebo novější"
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Stahování"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
-msgstr "Firmware Philips"
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Update in progress"

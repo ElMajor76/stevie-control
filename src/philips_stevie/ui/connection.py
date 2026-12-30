@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, GLib, Gtk  # noqa: E402
 
-from ..ble_client import DiscoveredDevice, find_cached_philips_device, scan_async
+from ..ble_client import (
+    CACHED_LINK_TIMEOUT_S,
+    CACHED_TIMEOUT_S,
+    DiscoveredDevice,
+    find_cached_philips_device,
+    scan_async,
+)
 from ..protocol import (
     cmd_auracast_rx_cur_name,
     cmd_auracast_rx_list,
@@ -41,6 +49,24 @@ class ConnectionMixin:
 
     # Vrai de _start_connect_flow()/_start_scan_flow() jusqu'au succès ou à l'échec final.
     _connect_flow_active = False
+
+    def _later(self, name: str, delay_ms: int, action: Callable[[], object]) -> None:
+        """Exécute `action` une fois après le délai ; remplace l'attente de même nom."""
+        self._cancel_timers(name)
+
+        def run() -> bool:
+            self._timers.pop(name, None)
+            action()
+            return GLib.SOURCE_REMOVE
+
+        self._timers[name] = GLib.timeout_add(delay_ms, run)
+
+    def _cancel_timers(self, *names: str) -> None:
+        """Annule ces actions différées, ou toutes si aucun nom n'est donné."""
+        for name in names or tuple(self._timers):
+            timer = self._timers.pop(name, None)
+            if timer is not None:
+                GLib.source_remove(timer)
 
     def _set_busy(self, busy: bool, label: str | None = None) -> None:
         self._busy = busy
@@ -91,12 +117,16 @@ class ConnectionMixin:
                 cached.path,
                 on_connected=self._on_connected,
                 on_error=self._on_fast_connect_error,
-                timeout_s=8.0,
+                timeout_s=CACHED_TIMEOUT_S,
+                link_timeout_s=CACHED_LINK_TIMEOUT_S,
             )
             return
         self._start_scan_flow()
 
     def _show_pairing_help_dialog(self, heading: str | None = None) -> None:
+        # Pendant le redémarrage, une platine introuvable est normale : pas de dialogue à chaque essai.
+        if self.ota.is_verifying:
+            return
         dlg = Adw.AlertDialog(
             heading=heading or _("Turntable not found / Pairing required"),
             body=(
@@ -177,6 +207,7 @@ class ConnectionMixin:
         GLib.idle_add(self._handle_disconnected, _("Bluetooth connection lost."))
 
     def _handle_disconnected(self, msg: str) -> None:
+        self._cancel_timers()
         if self.ota.handle_disconnect():
             return
         self._set_controls_sensitive(False)

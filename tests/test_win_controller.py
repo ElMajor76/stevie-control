@@ -31,6 +31,7 @@ from philips_stevie.config import ConfigStore  # noqa: E402
 from philips_stevie.win import controller as ctl_mod  # noqa: E402
 from philips_stevie.win.ble import ConnectFailedError, DeviceNotFoundError  # noqa: E402
 from test_fota import make_image  # noqa: E402
+from test_win_reseau import setUpModule, tearDownModule  # noqa: E402, F401
 
 REAL_KEEP_AWAKE = ctl_mod.set_keep_awake
 MAC = "02:00:00:00:00:01"
@@ -217,6 +218,18 @@ class ConnectionTest(ControllerCase):
         self.assertTrue(self.ctl.connected)
         self.assertEqual(self.client.connects[-1]["last_mac"], MAC)
 
+    def test_link_already_lost_when_connected_is_handled(self) -> None:
+        self.ctl.start_connection()
+        report = self.client.connects[-1]["on_connected"]
+        in_thread(report, "The Stevie-LE", MAC)  # is_connected est déjà retombé
+        in_thread(self.client.on_disconnect)
+        pump()
+        self.assertEqual(self.links, ["connecting", "disconnected"])
+        self.assertEqual(self.toasts, [("Connexion Bluetooth perdue.", "warning")])
+        self.assertEqual(self.client.frames, [])
+        self.connect()
+        self.assertTrue(self.ctl.connected)
+
     def test_disconnect_waits_for_transport(self) -> None:
         self.connect()
         self.ctl.disconnect_device()
@@ -338,6 +351,9 @@ class StateTest(ControllerCase):
         self.assertEqual(st.sources, ["PHONO", "BLUETOOTH", "AUDIO_IN", "AURA"])
         self.assertEqual(st.bands, [7, 8, 6, 6, 6, 6, 5])
         self.assertEqual((st.bass_db, st.treble_db), (2, 0))
+        sys2[30] = 0  # sourdine inconnue : garder le dernier état
+        self.ctl.handle_event({"type": "sys2", "raw": bytes(sys2)})
+        self.assertIs(st.muted, True)
         # sys3 ne doit pas ramener le volume, plus ancien, de sys2.
         self.ctl.handle_event({"type": "volume", "volume": 9})
         sys3 = bytearray(130)

@@ -8,7 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr "Ažuriranje firmvera je u tijeku. Pričekajte ili ga otkažite."
 
@@ -34,16 +35,16 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr "Karakteristika {characteristic} (usluga {service}) nije pronađena na uređaju {device}."
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "Povezivanje nije uspjelo."
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr "Bluetooth veza prekinuta je tijekom čitanja Bluetooth LE usluga."
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
 msgstr "Isteklo je vrijeme čekanja pri čitanju Bluetooth LE usluga."
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
-msgstr "Povezivanje nije uspjelo."
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
 msgid "Bluetooth connection lost during setup."
@@ -246,7 +247,7 @@ msgstr "Trenutačnu glasnoću nije moguće pročitati: nije poslana nijedna nare
 msgid "Volume: {level} / {maximum}"
 msgstr "Glasnoća: {level} / {maximum}"
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr "Nevažeća vrijednost za {command} (mogućnosti: {choices})."
@@ -524,13 +525,13 @@ msgstr "Ažuriranja firmvera isključena su u ovoj aplikaciji."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
-msgstr "Nevažeći kontrolni zbroj MD5 (očekivano: {expected}, primljeno: {received})."
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "Nevažeća veličina firmvera ({size} B; očekivano između {minimum} i {maximum})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
-msgstr "Nevažeća veličina firmvera ({size} B; očekivano između {minimum} i {maximum})."
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "Nevažeći kontrolni zbroj MD5 (očekivano: {expected}, primljeno: {received})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
@@ -556,6 +557,11 @@ msgstr "Datoteka firmvera nije valjana."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "Provjera firmvera nije uspjela (kod {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr "Pogreška HTTP {code} poslužitelja za firmver: {error}"
 
@@ -578,11 +584,6 @@ msgid "An update is available."
 msgstr "Dostupno je ažuriranje."
 
 #: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
-msgstr "Provjera firmvera nije uspjela (kod {code}): {error}"
-
-#: src/philips_stevie/fota.py
 msgid "Download refused: the firmware address does not use HTTPS."
 msgstr "Preuzimanje je odbijeno: adresa firmvera ne koristi HTTPS."
 
@@ -603,7 +604,7 @@ msgstr "Datoteka firmvera promijenila se nakon potvrde."
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr "Nepoznata verzija firmvera: mora biti navedena u nazivu datoteke (na primjer „_V55_” ili „0.0.55”)."
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr "Prethodno se ažuriranje još provjerava."
 
@@ -1171,8 +1172,12 @@ msgstr "Gramofon nije pronađen / Potrebno je uparivanje"
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
 #, python-brace-format
-msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
-msgstr "1. Provjerite je li gramofon uključen (nakon 15 minuta prelazi u stanje pripravnosti) i odspojen od mobilne aplikacije.\n2. Da biste gramofon uparili s ovom aplikacijom, pritisnite gumb za reprodukciju/pauzu ({key}) na gramofonu."
+msgid ""
+"1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+"2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr ""
+"1. Provjerite je li gramofon uključen (nakon 15 minuta prelazi u stanje pripravnosti) i odspojen od mobilne aplikacije.\n"
+"2. Da biste gramofon uparili s ovom aplikacijom, pritisnite gumb za reprodukciju/pauzu ({key}) na gramofonu."
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
 #: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
@@ -1371,6 +1376,10 @@ msgstr "Povežite gramofon prije početka ažuriranja."
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr "Odaberite datoteku firmvera Philips (.bin / .ufw)"
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Firmver Philips"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -1440,8 +1449,14 @@ msgstr "Firmver je odbijen"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
-msgid "{reason}\n\nNothing was sent to the turntable."
-msgstr "{reason}\n\nNišta nije poslano na gramofon."
+msgid ""
+"{reason}\n"
+"\n"
+"Nothing was sent to the turntable."
+msgstr ""
+"{reason}\n"
+"\n"
+"Ništa nije poslano na gramofon."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #, python-brace-format
@@ -2084,6 +2099,10 @@ msgid "Also write the report in JSON format"
 msgstr "Zapiši izvješće i u formatu JSON"
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr "Sakrij Bluetooth adrese u izvješću"
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr "JSON izvješće: {path}"
@@ -2166,10 +2185,6 @@ msgstr "GNU GPL 3.0 ili novija"
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Preuzimanje"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
-msgstr "Firmver Philips"
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Update in progress"

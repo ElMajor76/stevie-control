@@ -8,7 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr "펌웨어 업데이트가 진행 중입니다. 기다리거나 취소하세요."
 
@@ -34,16 +35,16 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr "{device}에서 특성 {characteristic}(서비스 {service})을 찾을 수 없습니다."
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "연결할 수 없습니다."
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr "Bluetooth LE 서비스를 읽는 동안 Bluetooth 연결이 끊어졌습니다."
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
 msgstr "Bluetooth LE 서비스를 읽는 중 시간이 초과되었습니다."
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
-msgstr "연결할 수 없습니다."
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
 msgid "Bluetooth connection lost during setup."
@@ -246,7 +247,7 @@ msgstr "현재 볼륨을 읽을 수 없어 명령을 보내지 않았습니다."
 msgid "Volume: {level} / {maximum}"
 msgstr "볼륨: {level} / {maximum}"
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr "{command}에 잘못된 값이 지정되었습니다(선택 항목: {choices})."
@@ -524,13 +525,13 @@ msgstr "이 앱에서는 펌웨어 업데이트가 비활성화되어 있습니�
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
-msgstr "MD5 체크섬이 잘못되었습니다(예상: {expected}, 수신: {received})."
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "펌웨어 크기가 잘못되었습니다({size}바이트, 허용 범위: {minimum}~{maximum})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
-msgstr "펌웨어 크기가 잘못되었습니다({size}바이트, 허용 범위: {minimum}~{maximum})."
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "MD5 체크섬이 잘못되었습니다(예상: {expected}, 수신: {received})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
@@ -556,6 +557,11 @@ msgstr "펌웨어 파일이 올바르지 않습니다."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "펌웨어를 확인하지 못했습니다(코드 {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr "펌웨어 서버의 HTTP 오류 {code}: {error}"
 
@@ -578,11 +584,6 @@ msgid "An update is available."
 msgstr "업데이트가 있습니다."
 
 #: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
-msgstr "펌웨어를 확인하지 못했습니다(코드 {code}): {error}"
-
-#: src/philips_stevie/fota.py
 msgid "Download refused: the firmware address does not use HTTPS."
 msgstr "다운로드 거부됨: 펌웨어 주소가 HTTPS를 사용하지 않습니다."
 
@@ -603,7 +604,7 @@ msgstr "확인한 이후 펌웨어 파일이 변경되었습니다."
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr "알 수 없는 펌웨어 버전입니다. 파일 이름에 버전이 포함되어야 합니다(예: “_V55_” 또는 “0.0.55”)."
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr "이전 업데이트를 아직 검증하는 중입니다."
 
@@ -1171,8 +1172,12 @@ msgstr "턴테이블을 찾을 수 없음 / 페어링 필요"
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
 #, python-brace-format
-msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
-msgstr "1. 턴테이블이 켜져 있고(15분 후 대기 모드로 전환됨) 모바일 앱과의 연결이 해제되었는지 확인하세요.\n2. 턴테이블을 이 앱과 페어링하려면 턴테이블의 재생/일시 정지 버튼({key})을 누르세요."
+msgid ""
+"1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+"2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr ""
+"1. 턴테이블이 켜져 있고(15분 후 대기 모드로 전환됨) 모바일 앱과의 연결이 해제되었는지 확인하세요.\n"
+"2. 턴테이블을 이 앱과 페어링하려면 턴테이블의 재생/일시 정지 버튼({key})을 누르세요."
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
 #: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
@@ -1371,6 +1376,10 @@ msgstr "업데이트를 시작하기 전에 턴테이블을 연결하세요."
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr "Philips 펌웨어 파일 선택(.bin / .ufw)"
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Philips 펌웨어"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -1438,8 +1447,14 @@ msgstr "펌웨어 거부됨"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
-msgid "{reason}\n\nNothing was sent to the turntable."
-msgstr "{reason}\n\n턴테이블에 아무것도 전송되지 않았습니다."
+msgid ""
+"{reason}\n"
+"\n"
+"Nothing was sent to the turntable."
+msgstr ""
+"{reason}\n"
+"\n"
+"턴테이블에 아무것도 전송되지 않았습니다."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #, python-brace-format
@@ -2072,6 +2087,10 @@ msgid "Also write the report in JSON format"
 msgstr "보고서를 JSON 형식으로도 저장"
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr "보고서에서 Bluetooth 주소 숨기기"
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr "JSON 보고서: {path}"
@@ -2154,10 +2173,6 @@ msgstr "GNU GPL 3.0 이상"
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "다운로드"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
-msgstr "Philips 펌웨어"
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Update in progress"

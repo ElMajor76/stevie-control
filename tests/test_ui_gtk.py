@@ -19,20 +19,31 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import cairo
-import gi  # noqa: E402
+try:
+    import cairo
+    import gi
 
-gi.require_version("Gtk", "4.0")
-gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Adw", "1")
+    from gi.repository import Adw, Gdk, Gio, GLib, Gtk
+except (ImportError, ValueError):  # ValueError : PyGObject présent, mais sans GTK 4 ou Libadwaita
+    raise unittest.SkipTest("GTK 4 et Libadwaita ne sont installés que sous Linux")
 
 from philips_stevie import app as stevie_app  # noqa: E402
+from philips_stevie import ble_client  # noqa: E402
 from philips_stevie import i18n  # noqa: E402
 from philips_stevie import fota as stevie_fota  # noqa: E402
+from philips_stevie.ui import common as stevie_common  # noqa: E402
 from philips_stevie.ui import device as stevie_device  # noqa: E402
+from philips_stevie.ui import events as stevie_events  # noqa: E402
 from philips_stevie.ble_client import ConfigStore  # noqa: E402
+from philips_stevie.ui.connection import ConnectionMixin  # noqa: E402
 from test_fota import make_image  # noqa: E402
 from philips_stevie.protocol import (  # noqa: E402
+    cmd_get_auracast_tx_mode,
+    cmd_reset_bass_treble,
+    cmd_reset_eq,
+    cmd_set_auracast_tx_mode,
     cmd_set_auracast_tx_start_stop,
     PLAYBACK_PLAY_PAUSE,
     REMOTE_KEYS,
@@ -115,6 +126,23 @@ def _pump_events(iterations: int = 30) -> None:
         if not ctx.pending():
             break
         ctx.iteration(False)
+
+
+def _wait(ms: int) -> None:
+    """Laisse tourner la boucle principale pendant ce délai réel."""
+    loop = GLib.MainLoop()
+    GLib.timeout_add(ms, loop.quit)
+    loop.run()
+
+
+def _contrast(a: Gdk.RGBA, b: Gdk.RGBA) -> float:
+    """Rapport de contraste WCAG."""
+    def luminance(c: Gdk.RGBA) -> float:
+        parts = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in (c.red, c.green, c.blue)]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+    low, high = sorted((luminance(a), luminance(b)))
+    return (high + 0.05) / (low + 0.05)
 
 
 def _make_bt_out_list_frame(cmd: int, entries: list[tuple[bytes, str]], cur_bt_no: int = 0) -> bytes:
@@ -238,6 +266,13 @@ class StevieWindowCase(unittest.TestCase):
             hid = GLib.log_set_handler(domain or None, flags, _on_glib_log)
             self._log_handler_ids.append((domain, hid))
 
+        # GTK écrit une partie de ses avertissements (g_warning) sans passer par ces fonctions : lire aussi stderr.
+        sys.stderr.flush()
+        self._stderr_copy = tempfile.TemporaryFile()
+        self._stderr_fd = os.dup(2)
+        os.dup2(self._stderr_copy.fileno(), 2)
+        self.addCleanup(self._restore_stderr)
+
         # Capture Python warnings
         self._warn_ctx = warnings.catch_warnings(record=True)
         self._py_warnings = self._warn_ctx.__enter__()
@@ -246,6 +281,30 @@ class StevieWindowCase(unittest.TestCase):
         # Patch ConfigStore & StevieBleClient so real config.json & BlueZ are untouched
         def _temp_config_store() -> ConfigStore:
             return ConfigStore(path=self._cfg_path)
+
+        # Aucun accès réel : l'erreur arrête l'appel, et la liste le signale même depuis un autre thread.
+        self._real_accesses: list[str] = []
+
+        def _refuse(what: str):
+            def refused(*args, **_kwargs):
+                self._real_accesses.append(f"{what} {args[-1:]}")
+                raise AssertionError(f"{what} : accès réel interdit dans un test")
+            return refused
+
+        for target, what in (
+            ("socket.socket.connect", "réseau"),
+            ("socket.socket.connect_ex", "réseau"),
+            ("socket.getaddrinfo", "réseau"),
+            ("philips_stevie.ble_client._get_bus", "Bluetooth"),
+        ):
+            guard = mock.patch(target, _refuse(what))
+            guard.start()
+            self.addCleanup(guard.stop)
+
+        for method, result in (("inhibit", 1), ("uninhibit", None)):  # ne pas bloquer la veille du poste
+            patcher = mock.patch.object(self._app, method, return_value=result)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
         self._fake_client = _make_fake_client()
         self._p_cfg = mock.patch.object(stevie_app, "ConfigStore", side_effect=_temp_config_store)
@@ -273,17 +332,24 @@ class StevieWindowCase(unittest.TestCase):
         self._p_send = mock.patch.object(self.win, "_send", side_effect=self.sent_frames.append)
         self._p_send.start()
 
+    def _restore_stderr(self) -> str:
+        """Rend la vraie sortie d'erreur, y recopie ce qui a été écrit et le renvoie."""
+        if self._stderr_fd is None:
+            return ""
+        sys.stderr.flush()
+        os.dup2(self._stderr_fd, 2)
+        os.close(self._stderr_fd)
+        self._stderr_fd = None
+        with self._stderr_copy as copy:
+            copy.seek(0)
+            data = copy.read()
+        os.write(2, data)
+        return data.decode("utf-8", "replace")
+
     def tearDown(self) -> None:
         self._p_send.stop()
         self.win._stop_ota_verify_timer()
-        # Cancel any pending debounce timers on window
-        for attr in ("_vol_timer", "_bass_timer", "_treble_timer", "_eq7_timer", "_sonic_vol_timer"):
-            tid = getattr(self.win, attr, None)
-            if tid is not None:
-                src = GLib.MainContext.default().find_source_by_id(tid)
-                if src is not None:
-                    GLib.source_remove(tid)
-                setattr(self.win, attr, None)
+        self.win._cancel_timers()
         self.win.close()
         _pump_events(40)
         self.win.destroy()
@@ -303,6 +369,13 @@ class StevieWindowCase(unittest.TestCase):
             GLib.log_remove_handler(domain, hid)
         self._tmpdir.cleanup()
 
+        # Défaut connu du seul écran virtuel Broadway, sans rapport avec l'application.
+        printed = [
+            line for line in self._restore_stderr().splitlines()
+            if re.search(r"-(WARNING|CRITICAL|ERROR) \*\*", line) and "gdk_frame_timings_submitted" not in line
+        ]
+        self.assertEqual(printed, [], f"GLib/GTK/Pango warnings printed: {printed}")
+        self.assertEqual(self._real_accesses, [])
         # Assert zero GTK/Pango/GLib/Adw/Python warnings (excluding upstream PyGObject gi/events.py asyncio deprecation on Python 3.15)
         self.assertEqual(self._glib_logs, [], f"GLib/GTK/Pango warnings detected: {self._glib_logs}")
         py_warns = [
@@ -340,6 +413,20 @@ class StevieWindowCase(unittest.TestCase):
 
 
 class StevieGtkUiTest(StevieWindowCase):
+    def test_sliders_match_their_labels_before_any_connection(self) -> None:
+        scales = [self.win.bass_scale, self.win.treble_scale, *self.win._eq7_scales]
+        self.assertEqual([s.get_value() for s in scales], [0.0] * 9)
+        self._fake_client.write.assert_not_called()
+
+    def test_real_network_and_bluetooth_are_refused(self) -> None:
+        """La garde de la classe de base arrête bien les vrais chemins d'accès."""
+        with self.assertRaises(Exception):
+            stevie_fota.check_latest_firmware(mac="02:00:00:00:00:01", current_version="0.0.55", model_name="TAV3000")
+        with self.assertRaises(Exception):
+            ble_client.find_cached_philips_device("02:00:00:00:00:01")
+        self.assertEqual({entry.split()[0] for entry in self._real_accesses}, {"réseau", "Bluetooth"})
+        self._real_accesses.clear()
+
     # ---------------- 1. Navigation & Responsive ----------------
 
     def test_navigation_all_sections_and_broadcast_subtabs(self) -> None:
@@ -765,7 +852,8 @@ class StevieGtkUiTest(StevieWindowCase):
         self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_M, 0, Gdk.ModifierType.CONTROL_MASK))
         self.assertFalse(self.win._compact_mode)
 
-        # Volume +, =, Up, -, Down
+        # Volume +, =, Up, -, Down (hors de la liste des sections, qui garde ses flèches)
+        self.win.set_focus(None)
         for kv, expected in (
             (Gdk.KEY_plus, 11),
             (Gdk.KEY_equal, 12),
@@ -1055,7 +1143,347 @@ class StevieGtkUiTest(StevieWindowCase):
         self.assertFalse(self.win._playback_playing)
         self.assertEqual(r_img.get_icon_name(), "media-playback-start-symbolic")
 
+    # ---------------- Diffusion Auracast TX ----------------
+
+    def test_auracast_privacy_click_sends_one_command(self) -> None:
+        self._set_connected(True)
+        self.sent_frames.clear()
+        for button, private in (
+            (self.win.aura_private_btn, True),
+            (self.win.aura_public_btn, False),
+            (self.win.aura_private_btn, True),
+        ):
+            button.emit("clicked")
+            _pump_events()
+            self.assertTrue(button.get_active())
+            self.assertEqual(self.sent_frames, [cmd_set_auracast_tx_mode(private)])
+            self.assertEqual(self.win._auracast_private, private)
+            button.emit("clicked")  # déjà choisi : rien à envoyer
+            self.assertEqual(len(self.sent_frames), 1)
+            self.sent_frames.clear()
+        for private in (False, True, False):  # état annoncé par la platine
+            self._feed(_make_auracast_tx_mode_frame(private=private, active=False))
+            self.assertEqual(self.win.aura_private_btn.get_active(), private)
+        self.assertEqual(self.sent_frames, [])
+
+    # ---------------- Actions différées ----------------
+
+    def _start_sound_timers(self) -> None:
+        self.win.bass_scale.set_value(3)
+        self.win.treble_scale.set_value(-3)
+        self.win._eq7_scales[0].set_value(4)
+        self.assertLessEqual({"bass", "treble", "eq7"}, set(self.win._timers))
+
+    def _start_all_timers(self) -> None:
+        self.win._auracast_stopped_at = None
+        self._feed(_make_auracast_tx_mode_frame(private=False, active=True))
+        self.win.aura_switch.set_active(False)
+        self.win.bt_out_switch.set_active(True)
+        self.win.vol_scale.set_value(9)
+        self.win.sonic_vol_scale.set_value(70)
+        self.win._send_playback(PLAYBACK_PLAY_PAUSE)
+        self._start_sound_timers()
+        self.assertEqual(
+            set(self.win._timers),
+            {"volume", "bass", "treble", "eq7", "sonic_volume", "playback_read", "bt_paired_read",
+             "auracast_read_2000", "auracast_read_9000"},
+        )
+
+    def test_disconnect_and_close_cancel_every_timer(self) -> None:
+        for leave in (self._drop_link, self.win.do_close_request):
+            with self.subTest(leave=leave.__name__):
+                self._set_connected(True)
+                self._start_all_timers()
+                self.sent_frames.clear()
+                leave()
+                self.assertEqual(self.win._timers, {})
+                _wait(450)
+                self.assertEqual(self.sent_frames, [])
+                for scale in (self.win.vol_scale, self.win.sonic_vol_scale, self.win._eq7_scales[0],
+                              self.win.bass_scale, self.win.treble_scale):
+                    self.win._updating_ui = True
+                    scale.set_value(0)
+                    self.win._updating_ui = False
+                self._feed(build_frame(1, 12, 81, 1))
+
+    def test_close_stops_the_verification_timer(self) -> None:
+        self._start_ota()
+        self._finish_transfer()
+        self._drop_link()
+        self.assertIsNotNone(self.win._ota_verify_timer)
+        self.assertFalse(self.win.do_close_request())
+        self.assertIsNone(self.win._ota_verify_timer)
+
+    def test_reset_preset_and_style_replace_pending_sound_changes(self) -> None:
+        self._set_connected(True)
+        self._feed(build_frame(1, 1, 83, 0x04, 0x10))
+        cases = (
+            (lambda: self.win._on_reset_tone_clicked(None), {"eq7"}, [cmd_reset_bass_treble()]),
+            (lambda: self.win._on_reset_eq_clicked(None), {"bass", "treble"}, [cmd_reset_eq()]),
+            (lambda: self.win._eq_buttons[0x02].emit("clicked"), set(),
+             [cmd_set_eq_simple(0x02, eq_type=self.win._eq_type)]),
+            (lambda: self.win._apply_selected_preset(self.win.preset_combo_row), set(), None),
+        )
+        for index, (action, kept, frames) in enumerate(cases):
+            with self.subTest(case=index):
+                self.win._updating_ui = True
+                for scale in (self.win.bass_scale, self.win.treble_scale, self.win._eq7_scales[0]):
+                    scale.set_value(0)
+                self.win._updating_ui = False
+                self._start_sound_timers()
+                self.sent_frames.clear()
+                action()
+                self.assertEqual(set(self.win._timers), kept)
+                if frames is not None:
+                    self.assertEqual(self.sent_frames, frames)
+                self.win._cancel_timers()
+
+    def test_sound_changes_keep_the_auracast_stop_checks(self) -> None:
+        self._set_connected(True)
+        active = _make_auracast_tx_mode_frame(private=False, active=True)
+        self._feed(active)
+        self.win.aura_switch.set_active(False)
+        self.win._on_reset_tone_clicked(None)
+        self.win._on_reset_eq_clicked(None)
+        self.win._eq_buttons[0x02].emit("clicked")
+        self.win._apply_selected_preset(self.win.preset_combo_row)
+        self.assertEqual(set(self.win._timers), {"auracast_read_2000", "auracast_read_9000"})
+        self.sent_frames.clear()
+        _wait(2100)
+        self.assertEqual(self.sent_frames, [cmd_get_auracast_tx_mode()])
+        self._feed(active)
+        self.assertEqual(self.sent_frames[1:], [cmd_set_auracast_tx_start_stop(False)])
+
+    def test_unknown_mute_state_keeps_the_displayed_one(self) -> None:
+        self._set_connected(True)
+        self.win._set_muted_ui(True)
+        self.sent_frames.clear()
+        with mock.patch.object(stevie_events, "decode_system_state", return_value={"mute": None}):
+            self.win._apply_system_state()
+        self.assertTrue(self.win._muted)
+        self.assertTrue(self.win.mute_btn.get_active())
+        self.assertTrue(self.win.compact_mute_btn.get_active())
+        self.assertEqual(self.sent_frames, [])
+
+    # ---------------- Fenêtre étroite, mode Mini, clavier ----------------
+
+    def test_narrow_window_reopens_the_selected_section(self) -> None:
+        self.win._select_section("sound")
+        self.win.split_view.set_collapsed(True)
+        self.win.split_view.set_show_content(False)
+        self.win.sidebar_list.emit("row-activated", self.win._sidebar_rows["sound"])
+        self.assertTrue(self.win.split_view.get_show_content())
+        self.assertEqual(self.win.section_stack.get_visible_child_name(), "sound")
+
+    def test_pairing_banner_is_shown_in_mini_mode(self) -> None:
+        settings = Gtk.Settings.get_default()  # un écran virtuel n'avance pas toujours les animations
+        settings.set_property("gtk-enable-animations", False)
+        self.addCleanup(settings.reset_property, "gtk-enable-animations")
+        self._set_connected(True)
+        self.win._set_compact_mode(True)
+        before = self.win._compact_height
+        self._feed(build_frame(3, 3, 88, 2))
+        self.assertTrue(self.win.compact_banner.get_revealed())
+        self.assertTrue(self.win.compact_banner.is_ancestor(self.win.root_stack.get_visible_child()))
+        _wait(700)
+        self.assertGreater(self.win._compact_height, before + 40)
+        self.sent_frames.clear()
+        self.win.compact_banner.emit("button-clicked")
+        self.assertEqual(self.sent_frames, [cmd_connect_permit()])
+        self.assertFalse(self.win.banner.get_revealed())
+        self.assertFalse(self.win.compact_banner.get_revealed())
+        _wait(700)
+        self.assertEqual(self.win._compact_height, before)
+
+    def test_shortcuts_ignore_modifiers_and_sidebar_arrows(self) -> None:
+        self._set_connected(True)
+        self.win._set_volume_ui(10)
+        self.win.set_focus(None)
+        self.sent_frames.clear()
+        none = Gdk.ModifierType(0)
+        for modifier in (Gdk.ModifierType.CONTROL_MASK, Gdk.ModifierType.ALT_MASK, Gdk.ModifierType.SUPER_MASK):
+            for key in (Gdk.KEY_plus, Gdk.KEY_minus, Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_space):
+                self.assertFalse(self.win._on_key_pressed(None, key, 0, modifier))
+        for key in (Gdk.KEY_m, Gdk.KEY_1):
+            self.assertFalse(self.win._on_key_pressed(None, key, 0, Gdk.ModifierType.ALT_MASK))
+        self.win._sidebar_rows["device"].grab_focus()
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_Down, 0, none))
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_Up, 0, none))
+        self.assertEqual(self.win._current_volume, 10)
+        self.assertEqual(self.sent_frames, [])
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_plus, 0, Gdk.ModifierType.SHIFT_MASK))
+        self.assertEqual(self.win._current_volume, 11)
+
+    # ---------------- Apparence ----------------
+
+    def test_power_button_and_curve_are_readable(self) -> None:
+        for newer_css in ("var(", "color-mix("):  # absents de GTK 4.14
+            self.assertNotIn(newer_css, stevie_common.APP_CSS)
+        self._set_connected(True)
+        self.win._select_section("remote")
+        power = next(b for b in self._find_widgets(self.win, Gtk.Button) if b.has_css_class("remote-power-btn"))
+        self.win.eq_curve.set_values([5] * 7)  # loin des repères « 0 » et « −5 »
+
+        def curve() -> tuple[int, int]:
+            surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, 300, 64)
+            self.win.eq_curve._on_draw(self.win.eq_curve, cairo.Context(surface), 300, 64)
+            surface.flush()
+            alpha, stride = bytes(surface.get_data())[3::4], surface.get_stride() // 4
+            line = max(alpha[y * stride + 60] for y in range(45, 60))
+            return max(alpha), line
+
+        sm = Adw.StyleManager.get_default()
+        scheme = sm.get_color_scheme()
+        try:
+            for wanted, card in ((Adw.ColorScheme.FORCE_LIGHT, "#ffffff"), (Adw.ColorScheme.FORCE_DARK, "#36363a")):
+                sm.set_color_scheme(wanted)
+                _wait(300)
+                background = Gdk.RGBA()
+                background.parse(card)
+                self.assertGreaterEqual(_contrast(power.get_color(), background), 4.5)
+                self._set_connected(True)
+                strongest, line = curve()
+                self.assertGreaterEqual(line, 20)
+                self._set_connected(False)
+                self.assertLess(curve()[0], strongest * 0.6)
+                self._set_connected(True)
+        finally:
+            sm.set_color_scheme(scheme)
+            _pump_events()
+
+    def test_no_row_reads_its_text_as_markup(self) -> None:
+        self._feed(_make_bt_out_list_frame(82, []))
+        self._feed(_make_bt_out_list_frame(83, []))
+        self._feed(_make_auracast_rx_list_frame([]))
+        rows = self._find_widgets(self.win.root_stack, Adw.PreferencesRow)
+        self.assertGreater(len(rows), 15)
+        self.assertEqual([r.get_title() for r in rows if r.get_use_markup()], [])
+
     # ---------------- Mise à jour firmware ----------------
+
+    def test_ota_inhibits_sleep_exactly_once_until_the_transfer_ends(self) -> None:
+        def verified() -> None:
+            self._finish_transfer()
+            self._drop_link()
+            self.assertEqual(uninhibit.call_count, 1)  # dès le début de la vérification
+            self._set_connected(True)
+            self._feed(_make_fw_short_version_frame("0.0.56"))
+            self.assertEqual(self.win.ota.last_outcome, "success")
+
+        def unverified() -> None:
+            self._finish_transfer()
+            self.win.ota.handle_event({"type": "fw_ota_complete_notify", "success": True, "code": 1})
+            self.assertEqual(uninhibit.call_count, 1)
+            self.win.ota.verification_unavailable("…")
+
+        def failed() -> None:
+            self._finish_transfer()
+            self.win.ota.handle_event({"type": "fw_ota_complete_notify", "success": False, "code": 2})
+
+        def closed() -> None:
+            self.assertTrue(self.win.do_close_request())  # refusé pendant le transfert
+            uninhibit.assert_not_called()
+            self.win.ota.cancel()
+            self.assertFalse(self.win.do_close_request())
+            self.assertEqual(uninhibit.call_count, 1)  # avant même l'annonce du résultat
+
+        flags = Gtk.ApplicationInhibitFlags.SUSPEND | Gtk.ApplicationInhibitFlags.LOGOUT
+        for leave in (verified, unverified, failed, self._drop_link, lambda: self.win.ota.cancel(), closed):
+            with (
+                self.subTest(leave=getattr(leave, "__name__", "?")),
+                mock.patch.object(self._app, "inhibit", return_value=7) as inhibit,
+                mock.patch.object(self._app, "uninhibit") as uninhibit,
+            ):
+                self._start_ota()
+                inhibit.assert_called_once_with(
+                    self.win, flags, i18n._("A firmware update is in progress. Please wait or cancel it.")
+                )
+                uninhibit.assert_not_called()
+                leave()
+                _pump_events(60)
+                self.assertFalse(self.win._ota_in_progress())
+                inhibit.assert_called_once()
+                uninhibit.assert_called_once_with(7)
+
+    def test_ota_that_does_not_start_never_inhibits(self) -> None:
+        self._set_connected(True)
+        with mock.patch.object(self._app, "inhibit") as inhibit:
+            self.win._start_ota_transfer(Path(self._tmpdir.name) / "absent_V56.bin", "0.0.56")
+        inhibit.assert_not_called()
+        self.assertFalse(self.win.ota.is_active)
+
+    def test_no_second_ota_during_verification_and_notes_hidden_after_success(self) -> None:
+        self._start_ota()
+        self.win.fota_notes_row.set_visible(True)
+        self._finish_transfer()
+        self._drop_link()
+        self._set_connected(True)
+        self.assertTrue(self.win.ota.is_verifying)
+        self.assertFalse(self.win.local_fw_btn.get_sensitive())
+        self.assertFalse(self.win.fota_install_btn.get_sensitive())
+        path = Path(self._tmpdir.name) / "Philips_TAV3000_V57.bin"
+        path.write_bytes(make_image())
+        self.win._last_fota_result = mock.Mock(download_url="https://example.invalid/V57.bin")
+        with (
+            mock.patch.object(self.win.ota, "start") as start,
+            mock.patch.object(stevie_device.threading, "Thread") as thread,
+            mock.patch.object(stevie_device.Adw.AlertDialog, "present") as present,
+            mock.patch.object(self.win, "_toast") as toast,
+        ):
+            self.win._confirm_and_start_ota(path, target_version=None)
+            self.win._start_ota_transfer(path, "0.0.57")
+            self.win._on_fota_download_install_clicked(None)
+        self.assertEqual(toast.call_count, 2)
+        for used in (start, thread, present):
+            used.assert_not_called()
+        self.assertTrue(self.win.ota_box.get_visible())
+        self._feed(_make_fw_short_version_frame("0.0.56"))
+        _pump_events()
+        self.assertFalse(self.win.fota_notes_row.get_visible())
+        self.assertTrue(self.win.local_fw_btn.get_sensitive())
+        self.assertTrue(self.win.fota_install_btn.get_sensitive())
+
+    def test_check_and_download_buttons_stay_off_while_working(self) -> None:
+        self._set_connected(True)
+        with mock.patch.object(stevie_device.threading, "Thread") as thread:
+            self.win._check_firmware("02:00:00:00:00:01", "0.0.55")
+            self.win._check_firmware("02:00:00:00:00:01", "0.0.55")
+            self.win._set_controls_sensitive(True)
+            self.assertFalse(self.win.fw_check_btn.get_sensitive())
+            self.win._on_fw_check_done(None, ValueError("x"))
+            self.assertTrue(self.win.fw_check_btn.get_sensitive())
+            self.assertEqual(thread.call_count, 1)
+
+            self.win._last_fota_result = mock.Mock(download_url="https://example.invalid/V56.bin")
+            self.win._on_fota_download_install_clicked(None)
+            self.win._on_fota_download_install_clicked(None)
+            self.win._set_controls_sensitive(True)
+            self.assertFalse(self.win.fota_install_btn.get_sensitive())
+            self.assertEqual(thread.call_count, 2)
+            self.win._on_fota_download_done(None, None, ValueError("x"))
+            self.assertTrue(self.win.fota_install_btn.get_sensitive())
+
+    def test_oversized_file_is_refused_without_reading_it(self) -> None:
+        self._set_connected(True)
+        path = Path(self._tmpdir.name) / "Philips_TAV3000_V56.bin"
+        with path.open("wb") as fh:
+            fh.truncate(stevie_fota.MAX_FW_SIZE + 1)
+        with (
+            mock.patch.object(Path, "read_bytes", side_effect=AssertionError("lecture entière")),
+            mock.patch.object(self.win, "_show_firmware_refused") as refused,
+        ):
+            self.win._confirm_and_start_ota(path, target_version=None)
+        refused.assert_called_once()
+
+    def test_firmware_file_filter_is_translated(self) -> None:
+        self._set_connected(True)
+        with (
+            mock.patch.object(stevie_device.Gtk, "FileDialog") as dialog,
+            mock.patch.object(stevie_device, "_", side_effect=lambda text: f"<{text}>"),
+        ):
+            self.win._on_choose_local_fw_clicked(None)
+        filters = dialog.return_value.set_filters.call_args.args[0]
+        self.assertEqual(filters.get_item(0).get_name(), "<Philips firmware> (*.bin, *.ufw)")
 
     def _start_ota(self, current: str = "0.0.55") -> None:
         """Démarre une mise à jour V56 sur une platine simulée, sans thread ni délai réel."""
@@ -1158,6 +1586,7 @@ class StevieGtkUiTest(StevieWindowCase):
             for _ in range(stevie_device.OTA_VERIFY_MAX_ATTEMPTS):
                 self.assertTrue(self.win._on_ota_verify_tick())
                 self.win._show_pairing_help_dialog()
+                ConnectionMixin._show_pairing_help_dialog(self.win)  # sans dépendre de l'ordre des mixins
             GLib.source_remove(self.win._ota_verify_timer)
             self.assertFalse(self.win._on_ota_verify_tick())
             self.assertEqual(reconnect.call_count, stevie_device.OTA_VERIFY_MAX_ATTEMPTS)
@@ -1330,6 +1759,13 @@ class LongLanguageUiTest(StevieWindowCase):
         for button in self._find_widgets(self.win.section_stack, Gtk.Button):
             if button.get_label() and button.get_can_shrink():
                 self.assertTrue(button.get_has_tooltip() or button.get_tooltip_text(), button.get_label())
+
+
+    def test_sonic_timer_buttons_fill_their_line(self) -> None:
+        self.assertNotIsInstance(self.win.sonic_timer_row, Adw.ActionRow)  # boutons sous le titre
+        for sonic_type in (4, 1):
+            self._feed(build_frame(7, 4, 85, 2, 0, sonic_type, 0))
+            self.assertTrue(all(button.get_hexpand() for _, button in self.win._sonic_timer_buttons))
 
 
 class RightToLeftUiTest(StevieWindowCase):

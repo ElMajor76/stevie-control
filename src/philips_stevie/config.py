@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Mapping
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import sys
-import threading
+import tempfile
 import time
 import uuid
 
@@ -26,15 +26,20 @@ def user_dirs(
         roaming = Path(environ.get("APPDATA") or home / "AppData" / "Roaming")
         local = Path(environ.get("LOCALAPPDATA") or home / "AppData" / "Local")
         return roaming / APP_DIR_NAME, local / APP_DIR_NAME
-    if environ.get("FLATPAK_ID"):  # seuls ces dossiers sont conservés entre deux lancements
-        config = Path(environ.get("XDG_CONFIG_HOME") or home / ".config")
-        data = Path(environ.get("XDG_DATA_HOME") or home / ".local" / "share")
-        return config / APP_DIR_NAME, data / APP_DIR_NAME
-    return home / ".config" / APP_DIR_NAME, home / ".local" / "share" / APP_DIR_NAME
+
+    def xdg(name: str, default: Path) -> Path:
+        value = environ.get(name) or ""
+        # La norme XDG demande d'ignorer un chemin relatif ; Flatpak fournit toujours les siens.
+        usable = value and (environ.get("FLATPAK_ID") or PurePosixPath(value).is_absolute())
+        return (Path(value) if usable else default) / APP_DIR_NAME
+
+    return xdg("XDG_CONFIG_HOME", home / ".config"), xdg("XDG_DATA_HOME", home / ".local" / "share")
 
 
 CONFIG_DIR, DATA_DIR = user_dirs()
 CONFIG_PATH = CONFIG_DIR / "config.json"
+# Premier emplacement de l'application sous Linux, où XDG_CONFIG_HOME était ignoré.
+OLD_CONFIG_DIR = Path.home() / ".config" / APP_DIR_NAME
 DEVICE_ID_PREFIX = "pc-windows" if sys.platform == "win32" else "pc-linux"
 REPLACE_ATTEMPTS = 5
 
@@ -59,6 +64,15 @@ DEFAULT_EQ_PRESET_LABELS: dict[str, str] = {
 }
 
 
+def _path_to_read(path: Path) -> Path:
+    """Ce fichier, ou celui de l'ancien emplacement si XDG_CONFIG_HOME désigne un dossier encore vide."""
+    if sys.platform != "win32" and not os.environ.get("FLATPAK_ID") and path == CONFIG_DIR / "config.json":
+        old = OLD_CONFIG_DIR / "config.json"
+        if old != path and not path.exists() and old.exists():
+            return old
+    return path
+
+
 def _valid_language(value: object) -> str:
     return value if isinstance(value, str) and value in LANGUAGES else AUTO
 
@@ -66,7 +80,8 @@ def _valid_language(value: object) -> str:
 def saved_language(path: Path | None = None) -> str:
     """Langue choisie, lue sans créer ni modifier la configuration (pour l'aide de la CLI, par exemple)."""
     try:
-        return _valid_language(json.loads((path or CONFIG_PATH).read_text(encoding="utf-8-sig")).get("language"))
+        text = _path_to_read(path or CONFIG_PATH).read_text(encoding="utf-8-sig")
+        return _valid_language(json.loads(text).get("language"))
     except (OSError, ValueError, AttributeError):
         return AUTO
 
@@ -83,13 +98,29 @@ def _replace(source: Path, target: Path) -> None:
             time.sleep(0.05)
 
 
+def _level(value: object) -> int:
+    """Réglage en dB d'un profil, ramené entre -5 et +5 ; 0 s'il est illisible."""
+    try:
+        return max(-5, min(5, int(value)))
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
+def _seven_bands(values: object) -> list[int]:
+    bands = [_level(v) for v in values[:7]] if isinstance(values, (list, tuple)) else []
+    return bands + [0] * (7 - len(bands))
+
+
 class ConfigStore:
     """Persists device_id, last connected turntable, compact mode & custom EQ presets."""
 
-    def __init__(self, path: Path = CONFIG_PATH) -> None:
-        self.path = path
-        self.data: dict = self._load()
-        dirty = False
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = path or CONFIG_PATH
+        self._damaged = False  # contenu illisible, à mettre de côté avant d'écrire par-dessus
+        self._saved = True
+        source = _path_to_read(self.path)
+        self.data: dict = self._load(source)
+        dirty = source != self.path
         if not isinstance(self.data.get("device_id"), str) or not self.data["device_id"]:
             self.data["device_id"] = f"{DEVICE_ID_PREFIX}-{uuid.uuid4().hex[:12]}"
             dirty = True
@@ -102,31 +133,61 @@ class ConfigStore:
         if dirty:
             self.save()
 
-    def _load(self) -> dict:
-        if self.path.exists():
+    def _load(self, source: Path) -> dict:
+        if source.exists():
+            content = b"?"
             try:
+                content = source.read_bytes()
                 # « utf-8-sig » accepte aussi la marque que certains éditeurs Windows ajoutent.
-                loaded = json.loads(self.path.read_text(encoding="utf-8-sig"))
+                loaded = json.loads(content.decode("utf-8-sig"))
                 if isinstance(loaded, dict):
                     return loaded
             except (OSError, ValueError):
                 pass
+            # Un fichier vide, ou rempli de zéros par une coupure, ne vaut pas une sauvegarde.
+            self._damaged = source == self.path and bool(content.strip(b"\xef\xbb\xbf\0 \t\r\n"))
         return {}
+
+    def _keep_damaged_file(self, target: Path) -> None:
+        """Garde le fichier illisible sous « config.json.bak »."""
+        backup = target.with_name(target.name + ".bak")
+        try:
+            shutil.copy2(target, backup)
+        except FileNotFoundError:
+            pass  # supprimé entre-temps
+        except OSError:  # lecture interdite, par exemple : le déplacer suffit
+            os.replace(target, backup)
+        self._damaged = False
 
     def save(self) -> None:
         """Écrit la configuration de façon atomique : une coupure ne laisse jamais un fichier tronqué."""
+        self._saved = False
         text = json.dumps(self.data, indent=2, ensure_ascii=False) + "\n"
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         target = Path(os.path.realpath(self.path))  # conserve un éventuel lien symbolique
-        tmp = target.with_name(f".{target.name}.{os.getpid()}-{threading.get_ident()}.tmp")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if self._damaged:
+            self._keep_damaged_file(target)
+        fd, name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=target.parent)
+        tmp = Path(name)
         try:
-            tmp.write_text(text, encoding="utf-8")
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                fh.write(text)
+                fh.flush()
+                os.fsync(fh.fileno())
             if target.exists():
                 shutil.copymode(target, tmp)
             _replace(tmp, target)
+            self._saved = True
         except BaseException:
             tmp.unlink(missing_ok=True)
             raise
+
+    def _set(self, key: str, value: object) -> None:
+        """Enregistre une valeur, sans réécrire le fichier si elle s'y trouve déjà."""
+        if self._saved and self.data.get(key) == value:
+            return
+        self.data[key] = value
+        self.save()
 
     @property
     def device_id(self) -> str:
@@ -139,8 +200,7 @@ class ConfigStore:
 
     @last_mac.setter
     def last_mac(self, value: str | None) -> None:
-        self.data["last_mac"] = value
-        self.save()
+        self._set("last_mac", value)
 
     @property
     def last_name(self) -> str | None:
@@ -149,8 +209,7 @@ class ConfigStore:
 
     @last_name.setter
     def last_name(self, value: str | None) -> None:
-        self.data["last_name"] = value
-        self.save()
+        self._set("last_name", value)
 
     @property
     def compact_mode(self) -> bool:
@@ -177,9 +236,9 @@ class ConfigStore:
             return {}
         return {
             str(name): {
-                "bands": [int(x) for x in list(val.get("bands", [0] * 7))[:7]],
-                "bass": int(val.get("bass", 0)),
-                "treble": int(val.get("treble", 0)),
+                "bands": _seven_bands(val.get("bands")),
+                "bass": _level(val.get("bass", 0)),
+                "treble": _level(val.get("treble", 0)),
             }
             for name, val in raw.items()
             if isinstance(val, dict)
@@ -203,9 +262,9 @@ class ConfigStore:
             raise ValueError(_("The preset name cannot be empty."))
         presets = self.data.setdefault("eq_presets", {})
         presets[clean] = {
-            "bands": [max(-5, min(5, int(b))) for b in bands[:7]],
-            "bass": max(-5, min(5, int(bass))),
-            "treble": max(-5, min(5, int(treble))),
+            "bands": _seven_bands(bands),
+            "bass": _level(bass),
+            "treble": _level(treble),
         }
         self.save()
         return clean

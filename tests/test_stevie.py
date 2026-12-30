@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import stat
 import struct
 import sys
 import tempfile
@@ -19,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from philips_stevie.config import DEFAULT_EQ_PRESETS, ConfigStore  # noqa: E402
+from philips_stevie import config  # noqa: E402
+from philips_stevie.config import DEFAULT_EQ_PRESETS, ConfigStore, saved_language, user_dirs  # noqa: E402
 from philips_stevie.fota import (  # noqa: E402
     BleOtaManager,
     _parse_fota_response,
@@ -34,6 +36,7 @@ from philips_stevie.protocol import (  # noqa: E402
     PLAYBACK_PLAY_PAUSE,
     PLAYBACK_PREV,
     REMOTE_KEYS,
+    FrameAccumulator,
     build_frame,
     cmd_auracast_rx_cur_name,
     cmd_auracast_rx_list,
@@ -57,7 +60,9 @@ from philips_stevie.protocol import (  # noqa: E402
     cmd_set_sonic_play,
     cmd_set_sonic_timer,
     cmd_set_sonic_volume,
+    decode_feature_bits,
     decode_source_mask,
+    decode_system_state,
     parse_auracast_tx_passwd,
     parse_event,
     parse_frame,
@@ -240,6 +245,126 @@ class ProtocolExtensionsTest(unittest.TestCase):
         )
 
 
+# Réponses enregistrées sur une platine (firmware 0.0.55).
+REAL_FRAMES = [
+    bytes.fromhex(text)
+    for text in (
+        "55 aa 08 00 03 03 58 01 00 00 00 c9 d0",
+        "55 aa 10 00 10 01 51 01 00 06 00 00 00 00 30 30 30 30 35 35 5d",
+        "55 aa 0a 00 11 03 51 02 00 00 00 a1 00 00 ee",
+        "55 aa 0c 00 11 03 57 01 00 02 00 e2 00 00 01 00 a3",
+        "55 aa 13 00 11 03 5b 02 00 09 00 c6 00 00 08 00 00 00 00 00 00 00 00 a5",
+    )
+]
+
+
+def event(main: int, sub: int, cmd: int, data: bytes, code_l: int = 0) -> dict | None:
+    """Événement d'une réponse portant ces données, avec de vraies sommes de contrôle."""
+    raw = build_frame(main, sub, cmd, code_l, 0, len(data), 0, b"\x00\x00" + data)
+    return parse_event(parse_frame(raw))
+
+
+class FrameBoundsTest(unittest.TestCase):
+    """La somme de contrôle finale ne doit jamais être lue comme une donnée."""
+
+    def test_real_replies_are_still_understood(self) -> None:
+        events = [parse_event(parse_frame(raw)) for raw in REAL_FRAMES]
+        self.assertEqual(events[1], {"type": "fw_short_version", "version": "00.00.55"})
+        self.assertEqual((events[2]["status"], events[2]["index"]), (2, -1))
+        self.assertEqual((events[3]["mode_type"], events[3]["status"], events[3]["active"]), (1, 1, False))
+        self.assertEqual(events[4]["type"], "auracast_tx_passwd")
+
+    def test_ota_windows(self) -> None:
+        window = struct.pack("<HI", 489, 0x01020304)
+        for cmd, kind in ((97, "fw_ota_start_resp"), (98, "fw_ota_packet_resp")):
+            self.assertEqual(event(16, 2, cmd, window), {"type": kind, "packet_size": 489, "offset": 0x01020304})
+            self.assertIsNone(event(16, 2, cmd, window[:-1]))
+
+    def test_ota_block_size(self) -> None:
+        for data in (b"\xe9\x01", b"\xe9\x01\x00\x00"):
+            self.assertEqual(event(16, 1, 84, data), {"type": "fw_update_size", "packet_size": 489})
+        for data in (b"", b"\xe9"):
+            self.assertIsNone(event(16, 1, 84, data))
+
+    def test_ota_resume_position(self) -> None:
+        self.assertEqual(event(16, 1, 86, b"\x04\x03\x02\x01"), {"type": "fw_rbv", "rbv": 0x01020304})
+        for data in (b"", b"\x04\x03\x02"):
+            self.assertIsNone(event(16, 1, 86, data))
+
+    def test_short_firmware_version(self) -> None:
+        self.assertEqual(event(16, 1, 89, b"000055"), {"type": "fw_cur_ver", "version": "00.00.55"})
+        self.assertEqual(event(16, 1, 89, b"00005"), {"type": "fw_cur_ver", "version": ""})
+
+    def test_auracast_reception(self) -> None:
+        self.assertEqual(event(17, 3, 81, b"\x02", code_l=4)["index"], 2)
+        self.assertEqual(event(17, 3, 81, b"", code_l=4)["index"], -1)
+
+    def test_auracast_transmission(self) -> None:
+        self.assertTrue(event(17, 3, 87, b"\x02", code_l=2)["active"])
+        self.assertEqual(event(17, 3, 87, b"", code_l=2)["status"], 0)
+
+    def test_system_state_fields(self) -> None:
+        state = build_frame(16, 3, 82, ext=bytes(18) + b"\x02\x00")  # finit juste après la sourdine
+        self.assertEqual(len(state), 33)
+        self.assertIn("mute", decode_system_state(state))
+        self.assertNotIn("mute", decode_system_state(build_frame(16, 3, 82, ext=bytes(18) + b"\x02")))
+
+    def test_unknown_mute_state(self) -> None:
+        for value, expected in ((1, True), (2, False), (0, None), (3, None)):
+            with self.subTest(value):
+                raw = build_frame(16, 3, 82, ext=bytes(18) + bytes([value, 0]))
+                self.assertIs(decode_system_state(raw)["mute"], expected)
+
+    def test_feature_bits(self) -> None:
+        self.assertEqual(decode_feature_bits(bytes(97) + b"\x01"), [])
+        self.assertEqual(len(decode_feature_bits(bytes(97) + b"\x01\x00")), 1)
+
+    def test_auracast_select_lengths(self) -> None:
+        self.assertEqual(parse_frame(cmd_auracast_rx_select(1, "é" * 127, "p" * 255)).ext[3], 254)
+        for args in (("é" * 128,), ("Salon", "p" * 256)):
+            with self.assertRaisesRegex(ValueError, "at most 255"):
+                cmd_auracast_rx_select(1, *args)
+
+
+class FrameAccumulatorTest(unittest.TestCase):
+    LONG = build_frame(16, 3, 82, ext=bytes(range(256)) + b"\x55\xaa\x08\x00")
+    NOISES = (
+        b"\x55",
+        b"\x55\xaa",
+        b"\x55\xaa\x08\x00",
+        b"\x55\xaa\x20\x00\x01\x02\x03",
+        b"\x00\x55\x55\xaa\xff\xff",
+        REAL_FRAMES[0][:-1],
+        REAL_FRAMES[0][:-1] + b"\x00",
+    )
+
+    def collect(self, chunks: list[bytes]) -> list[bytes]:
+        acc = FrameAccumulator()
+        return [frame for chunk in chunks for frame in acc.feed(chunk)]
+
+    def test_split_at_every_position(self) -> None:
+        frames = [*REAL_FRAMES, self.LONG, REAL_FRAMES[0]]
+        stream = b"".join(frames)
+        for cut in range(len(stream) + 1):
+            self.assertEqual(self.collect([stream[:cut], stream[cut:]]), frames, cut)
+        self.assertEqual(self.collect([bytes([b]) for b in stream]), frames)
+
+    def test_noise_before_and_between_frames(self) -> None:
+        frames = [*REAL_FRAMES, self.LONG]
+        for noise in self.NOISES:
+            stream = b"".join(noise + frame for frame in frames)
+            for cut in range(len(stream) + 1):
+                self.assertEqual(self.collect([stream[:cut], stream[cut:]]), frames, (noise, cut))
+            self.assertEqual(self.collect([bytes([b]) for b in stream]), frames, noise)
+
+    def test_damaged_frame_does_not_hide_the_next_one(self) -> None:
+        for pos in range(len(REAL_FRAMES[1])):
+            damaged = bytearray(REAL_FRAMES[1])
+            damaged[pos] ^= 0x01
+            got = self.collect([bytes(damaged), self.LONG, REAL_FRAMES[0]])
+            self.assertEqual(got, [self.LONG, REAL_FRAMES[0]], pos)
+
+
 class ConfigStorePresetsTest(unittest.TestCase):
     def test_presets_and_compact_mode(self) -> None:
         with tempfile.TemporaryDirectory() as td:
@@ -260,7 +385,139 @@ class ConfigStorePresetsTest(unittest.TestCase):
             self.assertFalse(reloaded.delete_eq_preset("Inexistant"))
 
 
+class ConfigStoreRobustnessTest(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.dir = Path(tmp.name)
+        self.path = self.dir / "config.json"
+        self.backup = self.dir / "config.json.bak"
+
+    def test_damaged_file_is_kept(self) -> None:
+        for content in (b'{"device_id": "pc-linux-abc", "eq_', b"[1, 2]", b"\xff\xfe\x00garbage"):
+            with self.subTest(content):
+                self.path.write_bytes(content)
+                store = ConfigStore(self.path)
+                self.assertTrue(self.backup.exists())
+                self.assertEqual(self.backup.read_bytes(), content)
+                self.assertEqual(json.loads(self.path.read_text(encoding="utf-8"))["device_id"], store.device_id)
+
+    def test_empty_file_does_not_replace_a_backup(self) -> None:
+        self.backup.write_bytes(b"precieux")
+        for content in (b"", b"\xef\xbb\xbf \r\n", b"\0" * 64):
+            self.path.write_bytes(content)
+            ConfigStore(self.path)
+            self.assertEqual(self.backup.read_bytes(), b"precieux")
+
+    def test_reading_the_language_leaves_a_damaged_file_alone(self) -> None:
+        self.path.write_bytes(b"{")
+        self.assertEqual(saved_language(self.path), "auto")
+        self.assertEqual([p.name for p in self.dir.iterdir()], ["config.json"])
+
+    def test_written_to_disk_before_being_replaced(self) -> None:
+        steps: list[str] = []
+        fsync, replace = os.fsync, os.replace
+        with mock.patch.object(config.os, "fsync", lambda fd: (steps.append("fsync"), fsync(fd))), \
+                mock.patch.object(config.os, "replace", lambda a, b: (steps.append("replace"), replace(a, b))):
+            ConfigStore(self.path)
+        self.assertEqual(steps, ["fsync", "replace"])
+        self.assertEqual([p.name for p in self.dir.iterdir()], ["config.json"])
+
+    @unittest.skipIf(sys.platform == "win32", "droits et liens POSIX")
+    def test_new_file_is_private_and_link_target_folder_is_created(self) -> None:
+        self.path.symlink_to(self.dir / "ailleurs" / "vrai.json")
+        ConfigStore(self.path)
+        self.assertTrue(self.path.is_symlink())
+        self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), 0o600)
+
+    def test_unchanged_values_are_not_rewritten(self) -> None:
+        store = ConfigStore(self.path)
+        store.last_mac, store.last_name = "02:00:00:00:00:01", "The Stevie-LE"
+        with mock.patch.object(store, "save") as save:
+            store.last_mac, store.last_name = "02:00:00:00:00:01", "The Stevie-LE"
+            save.assert_not_called()
+            store.last_mac = "02:00:00:00:00:02"
+            save.assert_called_once()
+
+    def test_same_value_is_written_after_a_failed_save(self) -> None:
+        store = ConfigStore(self.path)
+        with mock.patch.object(config, "_replace", side_effect=PermissionError), self.assertRaises(PermissionError):
+            store.last_mac = "02:00:00:00:00:01"
+        store.last_mac = "02:00:00:00:00:01"
+        self.assertEqual(ConfigStore(self.path).last_mac, "02:00:00:00:00:01")
+
+    def test_incomplete_or_invalid_presets(self) -> None:
+        presets = {
+            "court": {"bands": [1, 2]},
+            "faux": {"bands": [1, "x", None, 99, -99, 2, 3, 4], "bass": "?", "treble": float("inf")},
+            "sans bandes": {"bands": None, "bass": 2},
+        }
+        self.path.write_text(json.dumps({"device_id": "pc-x", "eq_presets": presets}), encoding="utf-8")
+        before = self.path.read_bytes()
+        store = ConfigStore(self.path)
+        self.assertEqual(store.get_eq_presets(), {
+            "court": {"bands": [1, 2, 0, 0, 0, 0, 0], "bass": 0, "treble": 0},
+            "faux": {"bands": [1, 0, 0, 5, -5, 2, 3], "bass": 0, "treble": 0},
+            "sans bandes": {"bands": [0] * 7, "bass": 2, "treble": 0},
+        })
+        self.assertEqual(self.path.read_bytes(), before)
+        store.save_eq_preset("nouveau", [3], 0, 0)
+        self.assertEqual(store.data["eq_presets"]["nouveau"]["bands"], [3, 0, 0, 0, 0, 0, 0])
+
+
+class XdgTest(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.old = Path(tmp.name) / "ancien"
+        self.new = Path(tmp.name) / "xdg"
+        self.old.mkdir()
+        env = {k: v for k, v in os.environ.items() if k != "FLATPAK_ID"}
+        for patcher in (
+            mock.patch.dict(os.environ, env, clear=True),
+            mock.patch.object(config, "OLD_CONFIG_DIR", self.old),
+            mock.patch.object(config, "CONFIG_DIR", self.new),
+            mock.patch.object(config, "CONFIG_PATH", self.new / "config.json"),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_folders(self) -> None:
+        home = Path("maison")
+        xdg = {"XDG_CONFIG_HOME": "/xdg/config", "XDG_DATA_HOME": "/xdg/data"}
+        self.assertEqual(
+            user_dirs("linux", xdg, home), (Path("/xdg/config/philips-stevie"), Path("/xdg/data/philips-stevie"))
+        )
+        default = (home / ".config" / "philips-stevie", home / ".local" / "share" / "philips-stevie")
+        for env in ({}, {"XDG_CONFIG_HOME": "", "XDG_DATA_HOME": "relatif"}):
+            self.assertEqual(user_dirs("linux", env, home), default)
+
+    @unittest.skipIf(sys.platform == "win32", "dossiers XDG")
+    def test_settings_of_the_old_folder_are_taken_over(self) -> None:
+        old = self.old / "config.json"
+        old.write_text(json.dumps({"device_id": "pc-linux-ancien", "language": "de"}), encoding="utf-8")
+        before = old.read_bytes()
+        self.assertEqual(saved_language(), "de")
+        self.assertFalse(self.new.exists())
+        self.assertEqual(ConfigStore().device_id, "pc-linux-ancien")
+        self.assertEqual(json.loads((self.new / "config.json").read_text(encoding="utf-8"))["language"], "de")
+        # Ensuite, seul le nouveau fichier compte.
+        ConfigStore().language = "it"
+        self.assertEqual((saved_language(), old.read_bytes()), ("it", before))
+
+    def test_another_path_never_reads_the_old_folder(self) -> None:
+        (self.old / "config.json").write_text('{"device_id": "pc-linux-ancien"}', encoding="utf-8")
+        with mock.patch.object(config, "CONFIG_PATH", self.new / "essai" / "config.json"):
+            self.assertNotEqual(ConfigStore().device_id, "pc-linux-ancien")
+
+
 class FotaAndMockOtaTest(unittest.TestCase):
+    def setUp(self) -> None:
+        # Un remplacement incomplet doit échouer ici, pas joindre le vrai serveur.
+        patcher = mock.patch("socket.create_connection", side_effect=AssertionError("accès réseau dans un test"))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_version_helpers_and_parse(self) -> None:
         self.assertEqual(normalize_version_str("0.0.55"), "00.00.55")
         self.assertEqual(normalize_version_str("V55"), "00.00.55")
@@ -270,7 +527,7 @@ class FotaAndMockOtaTest(unittest.TestCase):
         self.assertEqual(body["message"], "Latest")
 
     def test_check_latest_firmware_up_to_date_and_available(self) -> None:
-        def fake_urlopen_uptodate(req, timeout=20.0):
+        def fake_open_uptodate(req, timeout):
             url = req.full_url
             if url.endswith("/register"):
                 payload = {"statusCode": 450, "body": json.dumps({"message": "exists"})}
@@ -280,12 +537,12 @@ class FotaAndMockOtaTest(unittest.TestCase):
                 payload = {"statusCode": 415, "body": json.dumps({"message": "Already latest"})}
             return io.BytesIO(json.dumps(payload).encode("utf-8"))
 
-        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen_uptodate):
+        with mock.patch("philips_stevie.fota._open_https", side_effect=fake_open_uptodate):
             res = check_latest_firmware("02:00:00:00:00:01", "0.0.55")
             self.assertFalse(res.update_available)
             self.assertEqual(res.current_version, "00.00.55")
 
-        def fake_urlopen_avail(req, timeout=20.0):
+        def fake_open_avail(req, timeout):
             url = req.full_url
             if url.endswith("/register"):
                 payload = {"statusCode": 200, "body": {"message": "ok"}}
@@ -304,7 +561,7 @@ class FotaAndMockOtaTest(unittest.TestCase):
                 }
             return io.BytesIO(json.dumps(payload).encode("utf-8"))
 
-        with mock.patch("urllib.request.urlopen", side_effect=fake_urlopen_avail):
+        with mock.patch("philips_stevie.fota._open_https", side_effect=fake_open_avail):
             res = check_latest_firmware("02:00:00:00:00:01", "0.0.55")
             self.assertTrue(res.update_available)
             self.assertEqual(res.latest_version, "00.00.56")

@@ -8,7 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr "Une mise à jour du firmware est en cours. Veuillez patienter ou l'annuler."
 
@@ -34,16 +35,16 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr "Caractéristique {characteristic} (service {service}) introuvable sur {device}."
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "Connexion impossible."
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr "Connexion Bluetooth perdue pendant la lecture des services Bluetooth LE."
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
 msgstr "Délai dépassé pendant la lecture des services Bluetooth LE."
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
-msgstr "Connexion impossible."
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
 msgid "Bluetooth connection lost during setup."
@@ -246,7 +247,7 @@ msgstr "Volume actuel illisible : aucune commande n'a été envoyée."
 msgid "Volume: {level} / {maximum}"
 msgstr "Volume : {level} / {maximum}"
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr "Valeur invalide pour {command} (choix : {choices})."
@@ -524,13 +525,13 @@ msgstr "Les mises à jour du firmware sont désactivées dans cette application.
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
-msgstr "Somme MD5 invalide (attendu : {expected}, reçu : {received})."
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "Taille de firmware invalide ({size} octets ; attendu entre {minimum} et {maximum})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
-msgstr "Taille de firmware invalide ({size} octets ; attendu entre {minimum} et {maximum})."
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "Somme MD5 invalide (attendu : {expected}, reçu : {received})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
@@ -556,6 +557,11 @@ msgstr "Fichier firmware non conforme."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "Erreur lors de la vérification firmware (code {code}) : {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr "Erreur HTTP {code} du serveur de firmware : {error}"
 
@@ -578,11 +584,6 @@ msgid "An update is available."
 msgstr "Une mise à jour est disponible."
 
 #: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
-msgstr "Erreur lors de la vérification firmware (code {code}) : {error}"
-
-#: src/philips_stevie/fota.py
 msgid "Download refused: the firmware address does not use HTTPS."
 msgstr "Téléchargement refusé : l'adresse du firmware n'est pas en HTTPS."
 
@@ -603,7 +604,7 @@ msgstr "Le fichier firmware a changé depuis sa confirmation."
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr "Version du firmware inconnue : le nom du fichier doit la contenir (par exemple « _V55_ » ou « 0.0.55 »)."
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr "La mise à jour précédente est encore en cours de vérification."
 
@@ -1065,11 +1066,11 @@ msgstr "Protégé par mot de passe"
 msgid "Public broadcast"
 msgstr "Flux public"
 
-#. TRANSLATORS: button, joins (starts receiving) an Auracast broadcast
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Connected"
 msgstr "Connecté"
 
+#. TRANSLATORS: button, joins (starts receiving) an Auracast broadcast
 #: src/philips_stevie/ui/broadcast.py src/philips_stevie/win/pages/broadcast.py
 msgid "Join"
 msgstr "Rejoindre"
@@ -1171,8 +1172,12 @@ msgstr "Platine introuvable / Association requise"
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
 #, python-brace-format
-msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
-msgstr "1. Vérifiez que la platine est allumée (elle se met en veille après 15 minutes) et déconnectée de l'application mobile.\n2. Pour associer la platine à l'application, appuyez sur la touche Lecture/Pause ({key}) de la platine."
+msgid ""
+"1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+"2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr ""
+"1. Vérifiez que la platine est allumée (elle se met en veille après 15 minutes) et déconnectée de l'application mobile.\n"
+"2. Pour associer la platine à l'application, appuyez sur la touche Lecture/Pause ({key}) de la platine."
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
 #: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
@@ -1371,6 +1376,10 @@ msgstr "Connectez la platine avant de lancer une mise à jour."
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr "Choisir un fichier firmware Philips (.bin / .ufw)"
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Firmware Philips"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -1404,7 +1413,7 @@ msgstr "Fichier : {name}"
 #, python-brace-format
 msgid "Size: {size} byte"
 msgid_plural "Size: {size} bytes"
-msgstr[0] "Taille : {size} octets"
+msgstr[0] "Taille : {size} octet"
 msgstr[1] "Taille : {size} octets"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
@@ -1439,8 +1448,14 @@ msgstr "Firmware refusé"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
-msgid "{reason}\n\nNothing was sent to the turntable."
-msgstr "{reason}\n\nRien n'a été envoyé à la platine."
+msgid ""
+"{reason}\n"
+"\n"
+"Nothing was sent to the turntable."
+msgstr ""
+"{reason}\n"
+"\n"
+"Rien n'a été envoyé à la platine."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #, python-brace-format
@@ -2078,6 +2093,10 @@ msgid "Also write the report in JSON format"
 msgstr "Écrire aussi le rapport en JSON"
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr "Masquer les adresses Bluetooth dans le rapport"
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr "Rapport JSON : {path}"
@@ -2160,10 +2179,6 @@ msgstr "GNU GPL 3.0 ou ultérieure"
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Téléchargement"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
-msgstr "Firmware Philips"
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Update in progress"

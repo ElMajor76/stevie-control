@@ -15,6 +15,7 @@ from unittest import mock
 os.environ["STEVIE_LANG"] = "fr"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from test_win_reseau import setUpModule, tearDownModule  # noqa: E402, F401
 from test_win_app import WindowCase as _WindowCase  # noqa: E402
 from test_win_controller import MAC, make_image, pump  # noqa: E402
 
@@ -294,6 +295,7 @@ class LanguageChoiceTest(_WindowCase):
             mock.patch.object(win_app, "SingleInstance") as single,
         ):
             single.return_value.acquire.return_value = False  # s'arrête avant d'ouvrir une fenêtre
+            single.return_value.blocked = False
             self.assertEqual(win_app.main([]), 0)
         i18n.setup()
         self.assertEqual(used, ["en"])

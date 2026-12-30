@@ -6,7 +6,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
 from ..protocol import (
     SONIC_TIMERS_ALPHA_BETA,
@@ -121,8 +121,10 @@ class SonicPageMixin:
         cur_timer = self._sonic_timers.get(self._sonic_selected_type, opts[0][0])
         first_tb: Gtk.ToggleButton | None = None
         matched = False
+        stacked = not isinstance(self.sonic_timer_row, Adw.ActionRow)  # boutons sous le titre (voir _choice_row)
         for tval, lbl in opts:
             tb = _toggle(_(lbl))
+            tb.set_hexpand(stacked)
             if first_tb is not None:
                 tb.set_group(first_tb)
             else:
@@ -169,15 +171,9 @@ class SonicPageMixin:
             return
         stype = self._sonic_selected_type
         self._sonic_volumes[stype] = vol
-        if self._sonic_vol_timer is not None:
-            GLib.source_remove(self._sonic_vol_timer)
-
-        def commit() -> bool:
-            self._sonic_vol_timer = None
-            self._send(cmd_set_sonic_volume(stype, self._sonic_volumes[stype]))
-            return False
-
-        self._sonic_vol_timer = GLib.timeout_add(100, commit)
+        self._later(
+            "sonic_volume", 100, lambda: self._send(cmd_set_sonic_volume(stype, self._sonic_volumes[stype]))
+        )
 
     def _on_sonic_play_clicked(self, _btn: Gtk.Button) -> None:
         stype = self._sonic_selected_type

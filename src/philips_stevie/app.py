@@ -110,12 +110,8 @@ class StevieWindow(
         self._sonic_timers: dict[int, int] = {1: 4, 2: 4, 4: 16}
         self._sonic_volumes: dict[int, int] = {1: 50, 2: 50, 4: 50}
 
-        # Debounce timers
-        self._vol_timer: int | None = None
-        self._bass_timer: int | None = None
-        self._treble_timer: int | None = None
-        self._eq7_timer: int | None = None
-        self._sonic_vol_timer: int | None = None
+        # Actions différées en attente (voir _later)
+        self._timers: dict[str, int] = {}
 
         # Shared preset model
         self.preset_model = Gtk.StringList()
@@ -160,6 +156,9 @@ class StevieWindow(
         if self.ota.is_active:
             self._toast(_("A firmware update is in progress. Please wait or cancel it."))
             return True
+        self._cancel_timers()
+        self._stop_ota_verify_timer()
+        self._release_ota_inhibit()
         # Sans effet s'il n'y a rien à fermer ; annule aussi une connexion en cours.
         self.client.disconnect()
         return False

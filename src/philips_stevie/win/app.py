@@ -3,20 +3,24 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import ctypes
 import getpass
+import io
 import logging
 import logging.handlers
 import re
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QLockFile, QObject, QRectF, QSize, Qt, QTimer
+from PySide6.QtCore import QEvent, QLockFile, QObject, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QCloseEvent, QColor, QIcon, QKeyEvent, QPainter, QPixmap
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import (
+    QAbstractButton,
     QAbstractSlider,
     QAbstractSpinBox,
     QApplication,
@@ -25,6 +29,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
     QLineEdit,
+    QMessageBox,
     QPlainTextEdit,
     QSizePolicy,
     QStackedWidget,
@@ -49,9 +54,10 @@ from qfluentwidgets import (
 )
 
 from .. import i18n
-from ..config import DATA_DIR, ConfigStore
+from ..config import DATA_DIR, ConfigStore, saved_language
 from ..i18n import N_, _, is_rtl
 from ..protocol import PLAYBACK_PLAY_PAUSE
+from .cli import SHARED_LINK_HINT
 from .compact import CompactView
 from .controller import Controller
 from .language import apply_language, isolate, ltr
@@ -142,12 +148,19 @@ def setup_logging(folder: Path) -> None:
 
 
 class SingleInstance(QObject):
-    """Une seule fenêtre par utilisateur ; un second lancement ramène la première au premier plan."""
+    """Une seule fenêtre par utilisateur ; un second lancement ramène la première au premier plan.
+
+    Une instance qui se ferme garde le verrou jusqu'à la coupure de la liaison Bluetooth, sans plus
+    répondre aux appels : un lancement à ce moment attend son tour au lieu de disputer la platine.
+    """
+
+    CLOSING_WAIT_S = 10.0  # la fermeture du transport dure au plus 7 s environ
 
     def __init__(self, folder: Path, name: str = "philips-stevie") -> None:
         super().__init__()
         user = re.sub(r"\W", "_", getpass.getuser())
         self._name = f"{name}-{user}"
+        self.blocked = False  # l'autre instance ne répond plus mais garde le verrou
         self._window: QWidget | None = None
         self._server: QLocalServer | None = None
         # Le fichier verrou départage les lancements ; Windows laisse deux serveurs écouter le même nom.
@@ -155,23 +168,34 @@ class SingleInstance(QObject):
         self._lock.setStaleLockTime(0)
 
     def acquire(self) -> bool:
-        """Vrai si cette instance est la première ; sinon prévient l'autre."""
-        if not self._lock.tryLock(200) and self._lock.error() == QLockFile.LockError.LockFailedError:
-            socket = QLocalSocket()
-            socket.connectToServer(self._name)
-            if socket.waitForConnected(1000):
-                if sys.platform == "win32":
-                    # Sans cette permission, Windows ne ferait que clignoter la fenêtre existante.
-                    ctypes.windll.user32.AllowSetForegroundWindow(-1)
-                socket.write(b"show")
-                socket.waitForBytesWritten(1000)
-                socket.disconnectFromServer()
-            return False
+        """Vrai si cette instance est la première ; sinon prévient l'autre, ou attend qu'elle finisse de se fermer."""
+        deadline = time.monotonic() + self.CLOSING_WAIT_S
+        while not self._lock.tryLock(100) and self._lock.error() == QLockFile.LockError.LockFailedError:
+            if self._call_other():
+                return False
+            if time.monotonic() >= deadline:
+                self.blocked = True
+                return False
+            QApplication.processEvents()  # répond à Windows pendant l'attente
         self._server = QLocalServer(self)
         self._server.setSocketOptions(QLocalServer.SocketOption.UserAccessOption)
         self._server.newConnection.connect(self._on_connection)
         if not self._server.listen(self._name):
             log.warning("Instance unique : %s", self._server.errorString())
+        return True
+
+    def _call_other(self) -> bool:
+        """Demande à l'autre instance de se montrer ; faux si elle ne répond pas (ou plus)."""
+        socket = QLocalSocket()
+        socket.connectToServer(self._name)
+        if not socket.waitForConnected(1000):
+            return False
+        if sys.platform == "win32":
+            # Sans cette permission, Windows ne ferait que clignoter la fenêtre existante.
+            ctypes.windll.user32.AllowSetForegroundWindow(-1)
+        socket.write(b"show")
+        socket.waitForBytesWritten(1000)
+        socket.disconnectFromServer()
         return True
 
     def attach(self, window: QWidget) -> None:
@@ -187,9 +211,14 @@ class SingleInstance(QObject):
                 window.raise_()
                 window.activateWindow()
 
-    def release(self) -> None:
+    def stop_answering(self) -> None:
+        """Au début de la fermeture ; le verrou reste tenu jusqu'à release()."""
+        self._window = None
         if self._server is not None:
             self._server.close()
+
+    def release(self) -> None:
+        self.stop_answering()
         self._lock.unlock()
 
 
@@ -286,6 +315,9 @@ class PairingBanner(QFrame):
 
 class MainWindow(FluentWidget):
     """Fenêtre principale : barre latérale, sections, mode Mini et raccourcis."""
+
+    closing = Signal()  # la fermeture commence ; la liaison Bluetooth n'est pas encore coupée
+    _keyboard_nav = False  # le focus a été déplacé avec Tab, et la souris n'a pas servi depuis
 
     def __init__(self, controller: Controller) -> None:
         self._compact = False
@@ -553,6 +585,10 @@ class MainWindow(FluentWidget):
     # ---------------- Clavier ----------------
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
+        if event.type() == QEvent.Type.MouseButtonPress:
+            self._keyboard_nav = False
+        elif event.type() == QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab):
+            self._keyboard_nav = True
         # Filtre de toute l'application : la touche est prise avant le bouton qui a le focus.
         if event.type() in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease) and isinstance(obj, QWidget):
             if obj.window() is self and self._shortcuts_allowed() and self._handle_key(event):
@@ -569,6 +605,14 @@ class MainWindow(FluentWidget):
         if isinstance(focus, QComboBox):
             return not focus.isEditable()
         return not isinstance(focus, (QLineEdit, QTextEdit, QPlainTextEdit, QAbstractSpinBox))
+
+    def _space_is_for_focus(self) -> bool:
+        """Vrai si Espace doit actionner le contrôle choisi avec Tab.
+
+        Après un clic, le bouton garde le focus (ou le passe à son voisin s'il disparaît) sans que
+        l'utilisateur l'ait voulu : Espace reste alors le raccourci de lecture/pause.
+        """
+        return self._keyboard_nav and isinstance(QApplication.focusWidget(), (QAbstractButton, QComboBox))
 
     @staticmethod
     def _digit(event: QKeyEvent) -> int:
@@ -608,6 +652,8 @@ class MainWindow(FluentWidget):
             return False
         if key in (Qt.Key.Key_Up, Qt.Key.Key_Down) and isinstance(QApplication.focusWidget(), QAbstractSlider):
             return False  # les flèches règlent le curseur choisi
+        if key == Qt.Key.Key_Space and self._space_is_for_focus():
+            return False
         if key in (Qt.Key.Key_Plus, Qt.Key.Key_Equal, Qt.Key.Key_Up):
             if press:
                 ctl.nudge_volume(+1)
@@ -634,6 +680,7 @@ class MainWindow(FluentWidget):
             self.show_toast(_("A firmware update is in progress. Please wait or cancel it."), "warning")
             event.ignore()
             return
+        self.closing.emit()
         QApplication.instance().removeEventFilter(self)
         self.hide()  # la fermeture de la liaison peut durer quelques secondes
         self.controller.shutdown()
@@ -708,16 +755,30 @@ class Capture(QObject):
         self._prepare()
 
 
+def parse_args(parser: argparse.ArgumentParser, argv: list[str] | None) -> argparse.Namespace:
+    """Lit les options ; sans console (cas du .exe), l'aide et les erreurs vont dans app.log."""
+    if sys.stdout is not None and sys.stderr is not None:
+        return parser.parse_args(argv)
+    text = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(text), contextlib.redirect_stderr(text):
+            return parser.parse_args(argv)
+    except SystemExit:
+        log.info("Ligne de commande :\n%s", text.getvalue().rstrip())
+        raise
+
+
 def main(argv: list[str] | None = None) -> int:
+    folder = DATA_DIR
+    setup_logging(folder)
+    i18n.setup(saved_language())
     parser = argparse.ArgumentParser(description=_("Control the Philips TAV3000 “The Stevie” turntable"))
     parser.add_argument("--no-autoconnect", action="store_true", help=_("Do not connect automatically at startup"))
     parser.add_argument("--smoke-test", action="store_true", help=_("Build the window, then quit"))
     parser.add_argument("--capture", metavar=_("FOLDER"), help=_("Save a screenshot of each view, then quit"))
-    args = parser.parse_args(argv)
+    args = parse_args(parser, argv)
     testing = args.smoke_test or args.capture is not None
 
-    folder = DATA_DIR
-    setup_logging(folder)
     if sys.platform == "win32":
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     app = QApplication.instance() or QApplication(sys.argv[:1])
@@ -735,7 +796,11 @@ def main(argv: list[str] | None = None) -> int:
     if not testing:
         instance = SingleInstance(folder)
         if not instance.acquire():
-            return 0
+            if not instance.blocked:
+                return 0
+            log.warning("L'autre instance garde le verrou sans répondre")
+            QMessageBox.warning(None, APP_TITLE, _(SHARED_LINK_HINT))
+            return 1
 
     setThemeColor(ACCENT)
     follow_system_theme(app)
@@ -744,6 +809,7 @@ def main(argv: list[str] | None = None) -> int:
     window.show()
     if instance is not None:
         instance.attach(window)
+        window.closing.connect(instance.stop_answering)
     if args.capture is not None:
         QTimer.singleShot(0, window, lambda: Capture(window, Path(args.capture)))
     elif args.smoke_test:

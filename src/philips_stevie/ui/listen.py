@@ -6,7 +6,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
 from ..protocol import (
     PLAYBACK_NEXT,
@@ -232,15 +232,7 @@ class ListenPageMixin:
             return
         val = int(round(scale.get_value()))
         self._set_volume_ui(val)
-        if self._vol_timer is not None:
-            GLib.source_remove(self._vol_timer)
-
-        def commit() -> bool:
-            self._vol_timer = None
-            self._send(cmd_set_volume(self._current_volume))
-            return False
-
-        self._vol_timer = GLib.timeout_add(80, commit)
+        self._later("volume", 80, lambda: self._send(cmd_set_volume(self._current_volume)))
 
     def _toggle_mute(self) -> None:
         new_muted = not self._muted
@@ -257,4 +249,4 @@ class ListenPageMixin:
     def _send_playback(self, code: int) -> None:
         self._send(cmd_playback_ctrl(code))
         if code == PLAYBACK_PLAY_PAUSE:
-            GLib.timeout_add(250, lambda: (self._send(cmd_get_playback_ctrl()), False)[1])
+            self._later("playback_read", 250, lambda: self._send(cmd_get_playback_ctrl()))

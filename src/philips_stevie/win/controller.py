@@ -298,6 +298,10 @@ class Controller(QObject):
     def _on_connected(self, attempt: int, name: str, mac: str) -> None:
         if self._closed or attempt != self._attempt or self.connection != "connecting":
             return
+        if not self.client.is_connected:
+            # Liaison déjà retombée. Un simple retour laisserait l'état sur « connecting ».
+            self._handle_disconnected(_("Bluetooth connection lost."), "warning")
+            return
         if mac.lower() != self.state.mac.lower():
             self.state.fw_short = self.state.fw_all = ""  # version d'une autre platine
         self.state.name = name or "The Stevie"
@@ -620,7 +624,7 @@ class Controller(QObject):
             st.volume_max = new["volume_max"]
         if "volume" in new and not self._volume_timer.isActive():
             st.volume = max(0, min(st.volume_max, new["volume"]))
-        if "mute" in new:
+        if new.get("mute") is not None:
             st.muted = bool(new["mute"])
         names = new.get("src_list_names")
         if names:

@@ -340,7 +340,11 @@ def parse_frame(raw: bytes) -> Packet:
 
 
 class FrameAccumulator:
-    """Reassembles complete 0x55 0xAA frames from fragmented BLE notifications."""
+    """Reassembles complete 0x55 0xAA frames from fragmented BLE notifications.
+
+    Une trame n'est consommée que si ses deux sommes de contrôle sont justes : sur un faux
+    « 55 AA », on avance d'un seul octet pour ne pas perdre une vraie trame qui le suit.
+    """
 
     def __init__(self) -> None:
         self._buf = bytearray()
@@ -364,10 +368,18 @@ class FrameAccumulator:
             if payload_len < 8 or payload_len > 2048:
                 del self._buf[:1]
                 continue
+            if len(self._buf) < 12:
+                break
+            if bsd_checksum(self._buf[4:11]) != self._buf[11]:
+                del self._buf[:1]
+                continue
             total_len = payload_len + 5
             if len(self._buf) < total_len:
                 break
             frame = bytes(self._buf[:total_len])
+            if outer_checksum(frame[:-1]) != frame[-1]:
+                del self._buf[:1]
+                continue
             del self._buf[:total_len]
             frames.append(frame)
         return frames
@@ -653,8 +665,12 @@ def cmd_auracast_rx_list() -> bytes:
 
 def cmd_auracast_rx_select(index: int, name: str, password: str | None = None) -> bytes:
     name_b = name.encode("utf-8")
+    if len(name_b) > 255:
+        raise ValueError("Auracast broadcast name must be at most 255 UTF-8 bytes")
     if password:
         pw_b = password.encode("utf-8")
+        if len(pw_b) > 255:
+            raise ValueError("Auracast password must be at most 255 UTF-8 bytes")
         ext = bytes([0, 0, index & 0xFF, len(name_b)]) + name_b + bytes([len(pw_b)]) + pw_b
         dlen = len(name_b) + 3 + len(pw_b)
     else:
@@ -674,16 +690,18 @@ def cmd_remote_key(key_code: int, long_press: bool = False) -> bytes:
 
 
 # --- Decoders ---
+# `raw` est la trame entière : les données commencent à raw[14] et raw[-1] est la somme de contrôle
+# extérieure. Un champ qui finit à l'octet n demande donc len(raw) > n + 1.
 
 def decode_feature_bits(sys2: bytes, sys4: bytes | None = None) -> list[str]:
     """Capacités annoncées, sous la forme « numéro:nom »."""
     raw = bytearray()
-    if len(sys2) >= 98:
+    if len(sys2) > 98:
         raw.extend(sys2[94:98])
-    if len(sys2) > 105 and len(sys2) >= 114:
+    if len(sys2) > 114:
         raw.extend(sys2[104:114])
         ext3_enabled = (raw[-1] & 0x80) == 0x80
-        if ext3_enabled and sys4 is not None and len(sys4) >= 164:
+        if ext3_enabled and sys4 is not None and len(sys4) > 164:
             raw.extend(sys4[144:164])
     enabled: list[str] = []
     for byte_idx, val in enumerate(raw):
@@ -710,7 +728,7 @@ def decode_fw_version(raw: bytes) -> str:
 
 def decode_short_fw_version(raw: bytes) -> str:
     """Decode 6-byte ASCII firmware version as XX.YY.ZZ from (16, 1, 81/89)."""
-    if len(raw) < 20:
+    if len(raw) < 21:
         return ""
     return (
         f"{raw[14:16].decode('ascii', errors='replace')}."
@@ -770,7 +788,7 @@ def parse_auracast_rx_current(raw: bytes) -> dict:
     status = raw[7] if len(raw) > 7 else 0
     dlen = (raw[9] | (raw[10] << 8)) if len(raw) > 10 else 0
     name_len = max(0, dlen - 2)
-    index = raw[14] if len(raw) > 14 else -1
+    index = raw[14] if len(raw) > 15 else -1
     name = ""
     if status == 4 and name_len > 0 and len(raw) > 16:
         end = min(len(raw) - 1, 16 + name_len)
@@ -845,7 +863,7 @@ def parse_auracast_tx_passwd(raw: bytes) -> str:
 def parse_auracast_tx_status(raw: bytes) -> dict:
     """Parse AURACAST_TX_MODE_CTRL response/notify (17, 3, 7/39/87)."""
     mode_type = raw[7] if len(raw) > 7 else 0
-    status = raw[14] if len(raw) > 14 else 0
+    status = raw[14] if len(raw) > 15 else 0
     return {
         "mode_type": mode_type,  # 1=public, 2=private
         "private": (mode_type & 2) == 2,
@@ -856,7 +874,8 @@ def parse_auracast_tx_status(raw: bytes) -> dict:
 
 
 def _slice(buf: bytes | None, start: int, length: int) -> bytes | None:
-    if buf is None or len(buf) < start + length:
+    """Champ d'une trame, ou None s'il manque ou déborde sur la somme de contrôle finale."""
+    if buf is None or len(buf) <= start + length:
         return None
     return buf[start : start + length]
 
@@ -910,7 +929,7 @@ def decode_system_state(
         state["volume"] = b[0]
         state["volume_raw"] = b.hex(" ")
     if (b := _slice(sys2, 30, 2)) is not None:
-        state["mute"] = b[0] == 1
+        state["mute"] = {1: True, 2: False}.get(b[0])  # None : état non annoncé
         state["mute_raw"] = b.hex(" ")
     if (b := _slice(sys2, 40, 2)) is not None:
         state["bass_raw"] = b.hex(" ")
@@ -1004,25 +1023,24 @@ def parse_event(pkt: Packet) -> dict | None:
         if pkt.code_l == 1:
             return {"type": "fw_short_version", "version": decode_short_fw_version(raw)}
         return {"type": "fw_version", "version": decode_fw_version(raw)}
-    if key == (16, 1, 84):
-        packet_size = struct.unpack_from("<H", raw, 14)[0] if len(raw) >= 16 else 489
-        return {"type": "fw_update_size", "packet_size": packet_size}
-    if key == (16, 1, 86):
-        rbv = struct.unpack_from("<I", raw, 14)[0] if len(raw) >= 18 else 0
-        return {"type": "fw_rbv", "rbv": rbv}
+    # Réponse OTA trop courte : ignorée plutôt que complétée par une valeur supposée.
+    if key == (16, 1, 84) and len(raw) >= 17:
+        return {"type": "fw_update_size", "packet_size": struct.unpack_from("<H", raw, 14)[0]}
+    if key == (16, 1, 86) and len(raw) >= 19:
+        return {"type": "fw_rbv", "rbv": struct.unpack_from("<I", raw, 14)[0]}
     if key == (16, 1, 102):
         return {"type": "fw_rbv_ack"}
     if key == (16, 1, 89):
         return {"type": "fw_cur_ver", "version": decode_short_fw_version(raw)}
     if key == (16, 1, 105):
         return {"type": "fw_cur_ver_ack"}
-    if key == (16, 2, 97) and len(raw) >= 20:
+    if key == (16, 2, 97) and len(raw) >= 21:
         return {
             "type": "fw_ota_start_resp",
             "packet_size": struct.unpack_from("<H", raw, 14)[0],
             "offset": struct.unpack_from("<I", raw, 16)[0],
         }
-    if key == (16, 2, 98) and len(raw) >= 20:
+    if key == (16, 2, 98) and len(raw) >= 21:
         return {
             "type": "fw_ota_packet_resp",
             "packet_size": struct.unpack_from("<H", raw, 14)[0],

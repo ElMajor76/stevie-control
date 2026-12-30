@@ -32,6 +32,10 @@ GATT_CHAR_IFACE = "org.bluez.GattCharacteristic1"
 # Échec passager fréquent avec la vraie platine (environ une ouverture sur quatre).
 CONNECT_ATTEMPTS = 3
 CONNECT_RETRY_DELAY_S = 0.5
+# Appareil en cache : délai total (liaison et services), et plafond de la liaison seule. Platine
+# éteinte, la recherche commence donc vite ; platine lente, il reste du temps pour ses services.
+CACHED_TIMEOUT_S = 15.0
+CACHED_LINK_TIMEOUT_S = 8.0
 
 
 @dataclass
@@ -141,7 +145,7 @@ def _run_until(ctx: GLib.MainContext, timeout_s: float, is_done: Callable[[], bo
         expired = True
         return False
 
-    timer_src = GLib.timeout_source_new(int(timeout_s * 1000))
+    timer_src = GLib.timeout_source_new(max(0, int(timeout_s * 1000)))
     timer_src.set_callback(on_timeout)
     timer_src.attach(ctx)
     try:
@@ -347,6 +351,7 @@ class StevieBleClient:
         self._conn_gen = 0  # change à chaque connexion, déconnexion ou perte du lien
         self._abort_pending: Callable[[Exception], None] | None = None
         self.was_already_connected = False
+        self.joined_program = False  # lien partagé avec un autre programme (connect() seulement)
         self._queue_paused = False
         self._on_write_error: Callable[[Exception], None] | None = None
 
@@ -403,22 +408,33 @@ class StevieBleClient:
         return None
 
     def _connect_device_blocking(
-        self, device_path: str, timeout_s: float, link: _LinkAttempt
+        self, device_path: str, timeout_s: float, link: _LinkAttempt, gen: int, link_timeout_s: float | None
     ) -> tuple[str, dict, int | None]:
-        """Connect & wait for ServicesResolved using a thread-local MainContext."""
+        """Connect & wait for ServicesResolved using a thread-local MainContext.
+
+        `timeout_s` vaut pour l'ensemble, `link_timeout_s` plafonne Connect seul. `gen` est la
+        génération de la tentative : dès que disconnect() ou une autre connexion la remplace,
+        plus rien n'est demandé à BlueZ.
+        """
+        deadline = time.monotonic() + timeout_s
         link.already = bool(self._get_prop(device_path, DEVICE_IFACE, "Connected"))
+        self._check_attempt(gen)
         if not link.already:
             link.opened = True
             try:
-                self._call_connect(device_path, timeout_s)
+                link_deadline = deadline
+                if link_timeout_s is not None:
+                    link_deadline = min(deadline, time.monotonic() + link_timeout_s)
+                self._call_connect(device_path, link_deadline, gen)
             except GLib.Error as err:
                 # Un autre programme se connecte ou vient de le faire : ce lien est le sien.
                 # Tout autre échec, délai dépassé compris, laisse notre Connect à annuler.
                 if _is_in_progress(err) or "AlreadyConnected" in str(err):
                     link.opened = False
                 raise
-
-        self._wait_services_resolved(device_path, timeout_s)
+            self._check_attempt(gen)
+        self._wait_services_resolved(device_path, deadline)
+        self._check_attempt(gen)
 
         found = self._find_characteristic(device_path)
         if found is None:
@@ -434,10 +450,13 @@ class StevieBleClient:
             mtu = None
         return char_path, props, mtu
 
-    def _call_connect(self, device_path: str, timeout_s: float) -> None:
+    def _check_attempt(self, gen: int) -> None:
+        """Arrête une tentative de connexion remplacée ou annulée."""
+        if gen != self._conn_gen:
+            raise RuntimeError(_("Could not connect."))
+
+    def _call_connect(self, device_path: str, deadline: float, gen: int) -> None:
         """Device1.Connect, réessayé si la pile Bluetooth locale abandonne la tentative."""
-        gen = self._conn_gen
-        deadline = time.monotonic() + timeout_s
         for attempt in range(1, CONNECT_ATTEMPTS + 1):
             remaining_ms = max(1, int((deadline - time.monotonic()) * 1000))
             try:
@@ -458,7 +477,7 @@ class StevieBleClient:
                 if gen != self._conn_gen:
                     raise
 
-    def _wait_services_resolved(self, device_path: str, timeout_s: float) -> None:
+    def _wait_services_resolved(self, device_path: str, deadline: float) -> None:
         resolved = False
         lost = False
 
@@ -481,9 +500,11 @@ class StevieBleClient:
                 BLUEZ_BUS, PROPS_IFACE, "PropertiesChanged", device_path,
                 DEVICE_IFACE, Gio.DBusSignalFlags.NONE, on_dev_props,
             )
-            if self._get_prop(device_path, DEVICE_IFACE, "ServicesResolved"):
+            if not self._get_prop(device_path, DEVICE_IFACE, "Connected"):
+                lost = True  # lien coupé avant l'abonnement : aucun signal ne viendra
+            elif self._get_prop(device_path, DEVICE_IFACE, "ServicesResolved"):
                 return
-            _run_until(ctx, timeout_s, lambda: resolved or lost)
+            _run_until(ctx, deadline - time.monotonic(), lambda: resolved or lost)
         finally:
             if sub is not None:
                 self.bus.signal_unsubscribe(sub)
@@ -543,7 +564,7 @@ class StevieBleClient:
         self._release_notify()
         self._reset_state()
         self.was_already_connected = False
-        self.joined_program = False  # lien partagé avec un autre programme (connect() seulement)
+        self.joined_program = False
         self.device_path = device_path
         return self._conn_gen
 
@@ -560,12 +581,12 @@ class StevieBleClient:
             DEVICE_IFACE, Gio.DBusSignalFlags.NONE, self._on_device_props_changed,
         ))
 
-    def connect(self, device_path: str, timeout_s: float = 20.0) -> None:
+    def connect(self, device_path: str, timeout_s: float = 20.0, link_timeout_s: float | None = None) -> None:
         """Synchronous connect (for CLI probes)."""
-        self._begin_connect(device_path)
+        gen = self._begin_connect(device_path)
         link = _LinkAttempt()
         try:
-            char_path, props, mtu = self._connect_device_blocking(device_path, timeout_s, link)
+            char_path, props, mtu = self._connect_device_blocking(device_path, timeout_s, link, gen, link_timeout_s)
             self.was_already_connected = link.already
             self.joined_program = link.already and self._used_by_others(char_path)
             self._attach_characteristic(device_path, char_path, props, mtu)
@@ -585,6 +606,7 @@ class StevieBleClient:
         on_connected: Callable[[], None],
         on_error: Callable[[Exception], None],
         timeout_s: float = 20.0,
+        link_timeout_s: float | None = None,
     ) -> None:
         """Non-blocking connect for GTK apps; callbacks run on GLib main loop.
 
@@ -642,7 +664,7 @@ class StevieBleClient:
 
         def worker() -> None:
             try:
-                result = self._connect_device_blocking(device_path, timeout_s, link)
+                result = self._connect_device_blocking(device_path, timeout_s, link, gen, link_timeout_s)
             except Exception as exc:
                 _idle_call(finish, None, exc)
                 return

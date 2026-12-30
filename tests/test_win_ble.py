@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
+import io
 import json
 import logging
 import os
@@ -19,6 +21,9 @@ from unittest import mock
 os.environ["STEVIE_LANG"] = "fr"  # avant tout import de philips_stevie
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from test_win_reseau import setUpModule, tearDownModule  # noqa: E402, F401
 
 from philips_stevie import i18n  # noqa: E402
 from philips_stevie.protocol import CHAR_UUID, SERVICE_UUID, build_frame, parse_frame  # noqa: E402
@@ -372,6 +377,24 @@ class CancelTests(BleTestCase):
         self.client.connect(MAC, on_error=errors.append)
         self.assertEqual(len(errors), 1)
 
+    def test_no_connection_starts_while_closing(self) -> None:
+        self.client.connect_sync(MAC)
+        self.radio.script["disconnect"] = [0.2]
+        closing = threading.Thread(target=self.client.close)
+        closing.start()
+        self.wait_for(lambda: self.radio.clients[0].disconnects)
+        errors: list = []
+        self.client.connect(MAC, on_connected=lambda *_a: errors.append("connecté"), on_error=errors.append)
+        self.assertEqual([type(e) for e in errors], [ble.StevieBleError])
+        closing.join(3)
+        self.assertEqual((len(self.radio.clients), self.radio.open), (1, set()))
+        self.assertFalse(self.client._thread.is_alive())
+
+    def test_close_really_closes_the_link(self) -> None:
+        self.client.connect_sync(MAC)
+        self.client.close()
+        self.assertEqual((self.radio.clients[0].disconnects, self.radio.open), (1, set()))
+
     def test_close_without_connection(self) -> None:
         done: list = []
         self.client.disconnect(lambda: done.append(1))
@@ -506,6 +529,16 @@ class WriteTests(LinkedTestCase):
         self.client.write(FRAME)
         self.assertEqual((len(self.radio.written), self.radio.max_in_flight), (2, 1))
 
+    def test_first_sync_write_keeps_the_gap_after_the_queue(self) -> None:
+        self.client.enqueue_write(self.frames(1)[0])
+        self.wait_for(lambda: self.radio.written)
+        self.client.set_queue_paused(True)
+        for frame in self.frames(4):
+            self.client.write(frame)
+        gaps = [b - a for a, b in zip(self.radio.write_ends, self.radio.write_starts[1:])]
+        self.assertGreaterEqual(gaps[0], 0.069)
+        self.assertLess(sum(gaps[1:]), 0.069 * 2)  # débit de l'OTA inchangé ensuite
+
     def test_sync_write_errors(self) -> None:
         self.radio.script["write"] = [BleakError("refusée"), "hang", "lose"]
         with self.assertRaisesRegex(BleakError, "refusée"):
@@ -525,17 +558,83 @@ class WriteTests(LinkedTestCase):
             self.assertEqual(self.radio.written[-1][1], expected)
 
 
-class DiagTests(BleTestCase):
-    def test_report_is_read_only(self) -> None:
-        def reply(frame: bytes) -> list[bytes]:
-            p = parse_frame(frame)
-            if p.main == 3:
-                return [build_frame(3, 3, 88, 1)]
-            return [build_frame(p.main, p.sub, p.cmd + 80, p.code_l, 0, 6, 0, bytes(300))]
+def diag_reply(frame: bytes, content: bytes = bytes(300)) -> list[bytes]:
+    p = parse_frame(frame)
+    if p.main == 3:
+        return [build_frame(3, 3, 88, 1)]
+    return [build_frame(p.main, p.sub, p.cmd + 80, p.code_l, 0, 6, 0, content)]
 
-        self.radio.reply = reply
+
+class DiagTests(BleTestCase):
+    def diagnose(self, **options) -> tuple[dict, list[str]]:
+        args = argparse.Namespace(
+            **{"cycles": 0, "scan": 0.05, "pause": 0.0, "mac": None, "scan_each": False, "redact": False, **options}
+        )
+        lines: list[str] = []
+        report = diag.diagnose(
+            args, lines.append, lambda **kw: ble.StevieBleakClient(backend=self.radio, **kw), Path("absent.json")
+        )
+        return report, lines
+
+    def test_failed_disconnect_is_not_ok(self) -> None:
+        self.radio.reply = diag_reply
+        self.assertTrue(self.diagnose()[0]["ok"])
+        with mock.patch.object(ble.StevieBleakClient, "disconnect_sync", return_value=False):
+            report, _lines = self.diagnose()
+        self.assertEqual((report["disconnect"]["ok"], report["ok"]), (False, False))
+
+    def test_redact_hides_every_form_of_the_address(self) -> None:
+        mac, adapter = "AA:BB:CC:DD:EE:FF", "02:00:00:00:00:99"
+        content = bytes(100) + bytes.fromhex("aabbccddeeff") + bytes.fromhex("ffeeddccbbaa") + bytes(100)
+        self.radio.seen = [device(mac)]
+        self.radio.reply = lambda frame: diag_reply(frame, content)
+        text = (
+            f"BluetoothLE#BluetoothLE{adapter.lower()}-{mac.lower()} {mac.replace(':', '-')} "
+            f"dev_{mac.replace(':', '_')} BluetoothLEaabbccddeeff 0xAABBCCDDEEFF {int(mac.replace(':', ''), 16)}"
+        )
+        forms = ("cc:dd:ee", "cc-dd-ee", "cc_dd_ee", "ccddee", "eeddcc", str(0xAABBCCDDEEFF), "00:99")
+        for redact in (False, True):
+            with self.subTest(redact=redact):
+                self.radio.script["connect"] = [None, BleakError(text), None]
+                report, lines = self.diagnose(cycles=1, redact=redact)
+                shown = (json.dumps(report) + "\n".join(lines)).lower()
+                self.assertEqual([f for f in forms if f in shown], [] if redact else list(forms))
+                self.assertEqual(report["summary"]["attempts_failed"], 1)
+        self.assertEqual(report["connect"]["mac"], diag.Redactor.MASK)
+        self.assertEqual(report["connect"]["mtu"], 517)
+        self.assertRegex(report["date"], r"^\d{4}-\d\d-\d\dT")
+
+    def test_redact_when_nothing_connects(self) -> None:
+        self.radio.script["connect"] = [BleakError(f"Device with address {MAC} was not found")] * 5
+        report, lines = self.diagnose(mac=MAC, redact=True)
+        self.assertFalse(report["ok"])
+        self.assertNotIn(MAC, json.dumps(report) + "\n".join(lines))
+        self.assertIn(diag.Redactor.MASK, report["connect"]["error"])
+
+    def test_impossible_options_are_refused(self) -> None:
+        for argv in (
+            ["--cycles", "-1"], ["--scan", "0"], ["--scan", "nan"], ["--scan", "inf"], ["--pause", "-0.5"],
+            ["--pause", "nan"],
+        ):
+            err = io.StringIO()
+            with (
+                self.subTest(argv), mock.patch.object(diag, "diagnose") as run,
+                contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as stop,
+            ):
+                diag.main(argv)
+            self.assertEqual(stop.exception.code, 2)
+            self.assertIn(argv[0], err.getvalue())
+            run.assert_not_called()
+
+    def test_attempt_log_is_a_copy(self) -> None:
+        self.client.connect_sync(MAC)
+        self.client.attempt_log.clear()
+        self.assertEqual(len(self.client.attempt_log), 1)
+
+    def test_report_is_read_only(self) -> None:
+        self.radio.reply = diag_reply
         self.radio.script["connect"] = [None, BleakError("aborted")]
-        args = argparse.Namespace(cycles=3, scan=0.05, pause=0.0, mac=None, scan_each=False)
+        args = argparse.Namespace(cycles=3, scan=0.05, pause=0.0, mac=None, scan_each=False, redact=False)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "config.json"
             path.write_text(json.dumps({"device_id": "pc-test", "last_mac": MAC}), encoding="utf-8")
@@ -556,7 +655,7 @@ class DiagTests(BleTestCase):
 
     def test_bluetooth_off(self) -> None:
         self.radio.script["scan"] = [BleakBluetoothNotAvailableError("off")]
-        args = argparse.Namespace(cycles=3, scan=0.05, pause=0.0, mac=None, scan_each=False)
+        args = argparse.Namespace(cycles=3, scan=0.05, pause=0.0, mac=None, scan_each=False, redact=False)
         report = diag.diagnose(
             args, lambda _t: None, lambda **kw: ble.StevieBleakClient(backend=self.radio, **kw), Path("absent.json")
         )

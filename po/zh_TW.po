@@ -8,7 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr "正在更新韌體。請等候更新完成或取消更新。"
 
@@ -34,16 +35,16 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr "在 {device} 上找不到特徵 {characteristic}（服務 {service}）。"
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "無法連線。"
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr "讀取低功耗藍牙服務時藍牙連線中斷。"
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
 msgstr "讀取低功耗藍牙服務逾時。"
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
-msgstr "無法連線。"
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
 msgid "Bluetooth connection lost during setup."
@@ -246,7 +247,7 @@ msgstr "無法讀取目前音量：未傳送任何命令。"
 msgid "Volume: {level} / {maximum}"
 msgstr "音量：{level} / {maximum}"
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr "{command} 的值無效（可用選項：{choices}）。"
@@ -524,13 +525,13 @@ msgstr "此應用程式已關閉韌體更新功能。"
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
-msgstr "MD5 總和檢查碼無效（預期：{expected}，收到：{received}）。"
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "韌體大小無效（{size} 位元組；應介於 {minimum} 與 {maximum} 之間）。"
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
-msgstr "韌體大小無效（{size} 位元組；應介於 {minimum} 與 {maximum} 之間）。"
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "MD5 總和檢查碼無效（預期：{expected}，收到：{received}）。"
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
@@ -556,6 +557,11 @@ msgstr "韌體檔案無效。"
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "韌體檢查失敗（代碼 {code}）：{error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr "韌體伺服器傳回 HTTP 錯誤 {code}：{error}"
 
@@ -578,11 +584,6 @@ msgid "An update is available."
 msgstr "有可用的更新。"
 
 #: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
-msgstr "韌體檢查失敗（代碼 {code}）：{error}"
-
-#: src/philips_stevie/fota.py
 msgid "Download refused: the firmware address does not use HTTPS."
 msgstr "已拒絕下載：韌體位址未使用 HTTPS。"
 
@@ -603,7 +604,7 @@ msgstr "韌體檔案在確認後已變更。"
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr "韌體版本不明：檔案名稱必須包含版本（例如「_V55_」或「0.0.55」）。"
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr "仍在驗證上一次的更新。"
 
@@ -1171,8 +1172,12 @@ msgstr "找不到唱盤 / 需要配對"
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
 #, python-brace-format
-msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
-msgstr "1. 請確認唱盤已開機（15 分鐘後會進入待機狀態）並已與行動應用程式中斷連線。\n2. 若要將唱盤與此應用程式配對，請按下唱盤上的播放/暫停鍵 ({key})。"
+msgid ""
+"1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+"2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr ""
+"1. 請確認唱盤已開機（15 分鐘後會進入待機狀態）並已與行動應用程式中斷連線。\n"
+"2. 若要將唱盤與此應用程式配對，請按下唱盤上的播放/暫停鍵 ({key})。"
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
 #: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
@@ -1371,6 +1376,10 @@ msgstr "開始更新前請先連線唱盤。"
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr "選擇 Philips 韌體檔案 (.bin / .ufw)"
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "Philips 韌體"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -1438,8 +1447,14 @@ msgstr "韌體遭到拒絕"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
-msgid "{reason}\n\nNothing was sent to the turntable."
-msgstr "{reason}\n\n未傳送任何內容到唱盤。"
+msgid ""
+"{reason}\n"
+"\n"
+"Nothing was sent to the turntable."
+msgstr ""
+"{reason}\n"
+"\n"
+"未傳送任何內容到唱盤。"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #, python-brace-format
@@ -2072,6 +2087,10 @@ msgid "Also write the report in JSON format"
 msgstr "同時以 JSON 格式寫入報告"
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr "在報告中隱藏藍牙位址"
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr "JSON 報告：{path}"
@@ -2154,10 +2173,6 @@ msgstr "GNU GPL 3.0 或更新版本"
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "下載"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
-msgstr "Philips 韌體"
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Update in progress"

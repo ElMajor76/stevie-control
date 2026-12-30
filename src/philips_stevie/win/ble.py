@@ -191,6 +191,7 @@ class _Link:
         self.wake = asyncio.Event()
         self.write_lock = asyncio.Lock()
         self.last_write_end = float("-inf")
+        self.queue_wrote = False  # la dernière écriture venait de la file
         self.worker: asyncio.Task | None = None
 
     def mark_closed(self) -> None:
@@ -219,7 +220,7 @@ class StevieBleakClient:
         self.on_packet = on_packet
         self.on_disconnect = on_disconnect
         self.on_write_error = on_write_error
-        self.attempt_log: list[ConnectAttempt] = []
+        self._attempts: list[ConnectAttempt] = []
         self._backend = backend or BleakBackend()
         self._lock = threading.RLock()  # protège les champs lus depuis plusieurs threads
         self._gen = 0  # change à chaque connect() ou disconnect()
@@ -254,6 +255,12 @@ class StevieBleakClient:
         link = self._link
         return link.mtu if link else None
 
+    @property
+    def attempt_log(self) -> list[ConnectAttempt]:
+        """Copie des essais de la dernière connexion ; le thread BLE peut encore en ajouter."""
+        with self._lock:
+            return list(self._attempts)
+
     # ---------------- Thread BLE ----------------
 
     def _ensure_loop(self) -> asyncio.AbstractEventLoop:
@@ -287,9 +294,15 @@ class StevieBleakClient:
         return threading.current_thread() is self._thread
 
     def _post(self, func: Callable, *args: Any) -> bool:
-        """Exécute `func` sur le thread BLE ; faux si la boucle est arrêtée."""
+        """Exécute `func` sur le thread BLE ; faux si la boucle est absente ou arrêtée.
+
+        Reste possible pendant close(), qui s'en sert pour fermer la liaison.
+        """
+        loop = self._loop
+        if loop is None:
+            return False
         try:
-            self._ensure_loop().call_soon_threadsafe(func, *args)
+            loop.call_soon_threadsafe(func, *args)
         except RuntimeError:
             return False
         return True
@@ -346,8 +359,6 @@ class StevieBleakClient:
         self._connect(last_mac, timeout_s, on_connected, on_error, on_status, None)
 
     def _connect(self, last_mac, timeout_s, on_connected, on_error, on_status, on_cancelled) -> None:
-        gen, link = self._supersede()
-
         def start() -> None:
             self._cancel_connect()
             if link is not None:
@@ -359,8 +370,13 @@ class StevieBleakClient:
             task.add_done_callback(lambda t: self._emit(on_cancelled) if t.cancelled() else None)
             self._connect_task = task
 
-        if not self._post(start):
-            self._emit(on_error, StevieBleError(_("The Bluetooth connection has been shut down.")))
+        try:
+            with self._lock:  # d'un bloc : close() passe entièrement avant ou après
+                self._ensure_loop()
+                gen, link = self._supersede()
+                self._post(start)
+        except StevieBleError as exc:
+            self._emit(on_error, exc)
 
     def connect_sync(self, last_mac: str | None = None, timeout_s: float = CONNECT_TIMEOUT_S) -> tuple[str, str]:
         """Se connecte en bloquant et renvoie (nom, adresse)."""
@@ -393,7 +409,8 @@ class StevieBleakClient:
         try:
             # Une liaison encore en cours de fermeture ferait échouer la nouvelle.
             await self._settle(CLOSE_TIMEOUT_S + CANCEL_GRACE_S)
-            self.attempt_log = []
+            with self._lock:
+                self._attempts = []
             link = await self._establish(last_mac, time.monotonic() + timeout_s, status)
         except Exception as exc:
             if gen == self._gen:
@@ -489,7 +506,8 @@ class StevieBleakClient:
                 raise unavailable from exc
             raise
         finally:
-            self.attempt_log.append(ConnectAttempt(phase, round(time.monotonic() - start, 3), error))
+            with self._lock:
+                self._attempts.append(ConnectAttempt(phase, round(time.monotonic() - start, 3), error))
 
     async def _open(self, get_device, mac, name, address_type, timeout_s, all_services) -> _Link:
         link = _Link()
@@ -723,16 +741,15 @@ class StevieBleakClient:
         with self._lock:
             if self._closed:
                 return
+            self._closed = True  # dès maintenant : aucune connexion ne doit commencer pendant la fermeture
             loop, thread = self._loop, self._thread
         if loop is not None and self._on_ble_thread:
             self.disconnect(loop.stop)
-            self._closed = True
             return
         try:
             if loop is not None:
                 self.disconnect_sync(timeout_s)
         finally:
-            self._closed = True
             if loop is not None and thread is not None:
                 try:
                     loop.call_soon_threadsafe(loop.stop)
@@ -792,14 +809,13 @@ class StevieBleakClient:
             link.wake.clear()
             while link.queue:
                 async with link.write_lock:
-                    # Un minuteur Windows peut finir trop tôt (pas de 15 ms environ) : vérifier l'écart réel.
-                    while (gap := link.last_write_end + WRITE_GAP_S - time.perf_counter()) > 0:
-                        await asyncio.sleep(gap)
+                    await self._keep_gap(link)
                     with self._lock:
                         if self._paused or not link.queue:
                             break
                         frame = link.queue.popleft()
                         gen = link.queue_gen
+                        link.queue_wrote = True
                     error: Exception | None = None
                     try:
                         await self._write_now(link, frame, WRITE_TIMEOUT_S)
@@ -808,6 +824,12 @@ class StevieBleakClient:
                 # Après une pause ou une coupure, l'échec d'une ancienne trame n'intéresse plus personne.
                 if error is not None and gen == link.queue_gen and link is self._link:
                     self._emit(self.on_write_error, error)
+
+    @staticmethod
+    async def _keep_gap(link: _Link) -> None:
+        # Un minuteur Windows peut finir trop tôt (pas de 15 ms environ) : vérifier l'écart réel.
+        while (gap := link.last_write_end + WRITE_GAP_S - time.perf_counter()) > 0:
+            await asyncio.sleep(gap)
 
     async def _write_now(self, link: _Link, frame: bytes, timeout_s: float) -> None:
         try:
@@ -833,6 +855,10 @@ class StevieBleakClient:
             except asyncio.TimeoutError:
                 raise TimeoutError(_("Another Bluetooth operation is still blocking the connection.")) from None
             try:
+                # Écart dû à une trame de la file ; entre deux trames de l'OTA, c'est elle qui règle le débit.
+                if link.queue_wrote:
+                    await self._keep_gap(link)
+                    link.queue_wrote = False
                 if link is not self._link:
                     raise NotConnectedError(_("Bluetooth link lost."))
                 await self._write_now(link, bytes(frame), max(0.01, deadline - time.monotonic()))

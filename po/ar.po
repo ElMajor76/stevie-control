@@ -8,7 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr "يجري الآن تحديث البرنامج الثابت. يُرجى الانتظار أو إلغاء التحديث."
 
@@ -34,16 +35,16 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr "لم يُعثر على الخاصية {characteristic} (الخدمة {service}) على {device}."
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "تعذّر الاتصال."
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr "انقطع اتصال Bluetooth أثناء قراءة خدمات Bluetooth LE."
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
 msgstr "انتهت المهلة أثناء قراءة خدمات Bluetooth LE."
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
-msgstr "تعذّر الاتصال."
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
 msgid "Bluetooth connection lost during setup."
@@ -246,7 +247,7 @@ msgstr "تعذّرت قراءة مستوى الصوت الحالي: لم يُر�
 msgid "Volume: {level} / {maximum}"
 msgstr "مستوى الصوت: {level}/{maximum}"
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr "قيمة غير صالحة للأمر {command} (الخيارات: {choices})."
@@ -524,13 +525,13 @@ msgstr "تحديثات البرنامج الثابت معطّلة في هذا ا
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
-msgstr "المجموع الاختباري MD5 غير صالح (المتوقع: {expected}، المستلم: {received})."
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "حجم البرنامج الثابت غير صالح ({size} بايت؛ المتوقع بين {minimum} و{maximum})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
-msgstr "حجم البرنامج الثابت غير صالح ({size} بايت؛ المتوقع بين {minimum} و{maximum})."
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "المجموع الاختباري MD5 غير صالح (المتوقع: {expected}، المستلم: {received})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
@@ -556,6 +557,11 @@ msgstr "ملف البرنامج الثابت غير صالح."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "فشل التحقق من البرنامج الثابت (الرمز {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr "خطأ HTTP {code} من خادم البرنامج الثابت: {error}"
 
@@ -578,11 +584,6 @@ msgid "An update is available."
 msgstr "يتوفر تحديث."
 
 #: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
-msgstr "فشل التحقق من البرنامج الثابت (الرمز {code}): {error}"
-
-#: src/philips_stevie/fota.py
 msgid "Download refused: the firmware address does not use HTTPS."
 msgstr "رُفض التنزيل: عنوان البرنامج الثابت لا يستخدم HTTPS."
 
@@ -603,7 +604,7 @@ msgstr "تغيّر ملف البرنامج الثابت منذ تأكيده."
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr "إصدار البرنامج الثابت غير معروف: يجب أن يتضمنه اسم الملف (مثل «_V55_» أو «0.0.55»)."
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr "لا يزال التحقق من التحديث السابق جاريًا."
 
@@ -1171,8 +1172,12 @@ msgstr "لم يُعثر على مشغّل الأسطوانات / الاقترا�
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
 #, python-brace-format
-msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
-msgstr "1. تأكد من أن مشغّل الأسطوانات قيد التشغيل (يدخل وضع الاستعداد بعد 15 دقيقة) وغير متصل بتطبيق الهاتف.\n2. لإقران مشغّل الأسطوانات بهذا التطبيق، اضغط على زر التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات."
+msgid ""
+"1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+"2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr ""
+"1. تأكد من أن مشغّل الأسطوانات قيد التشغيل (يدخل وضع الاستعداد بعد 15 دقيقة) وغير متصل بتطبيق الهاتف.\n"
+"2. لإقران مشغّل الأسطوانات بهذا التطبيق، اضغط على زر التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات."
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
 #: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
@@ -1371,6 +1376,10 @@ msgstr "اتصل بمشغّل الأسطوانات قبل بدء التحديث.
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr "اختيار ملف برنامج ثابت من Philips (‎.bin‎ / ‎.ufw‎)"
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "برنامج Philips الثابت"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -1443,8 +1452,14 @@ msgstr "رُفض البرنامج الثابت"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
-msgid "{reason}\n\nNothing was sent to the turntable."
-msgstr "{reason}\n\nلم يُرسل أي شيء إلى مشغّل الأسطوانات."
+msgid ""
+"{reason}\n"
+"\n"
+"Nothing was sent to the turntable."
+msgstr ""
+"{reason}\n"
+"\n"
+"لم يُرسل أي شيء إلى مشغّل الأسطوانات."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #, python-brace-format
@@ -2102,6 +2117,10 @@ msgid "Also write the report in JSON format"
 msgstr "كتابة التقرير بتنسيق JSON أيضًا"
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr "إخفاء عناوين Bluetooth في التقرير"
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr "تقرير JSON: ‎{path}"
@@ -2184,10 +2203,6 @@ msgstr "‏GNU GPL 3.0 أو أحدث"
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "تنزيل"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
-msgstr "برنامج Philips الثابت"
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Update in progress"

@@ -23,6 +23,7 @@ class EqCurveWidget(Gtk.DrawingArea):
         self.set_margin_start(8)
         self.set_margin_end(8)
         self.set_draw_func(self._on_draw)
+        self.connect("state-flags-changed", lambda *_args: self.queue_draw())  # grisée ou non
 
     def set_values(self, db_values: list[int]) -> None:
         self._values = [max(-5.0, min(5.0, float(v))) for v in db_values[:7]]
@@ -35,15 +36,15 @@ class EqCurveWidget(Gtk.DrawingArea):
             return
         dark = Adw.StyleManager.get_default().get_dark()
         if dark:
-            grid_rgba = (1.0, 1.0, 1.0, 0.14)
-            zero_rgba = (1.0, 1.0, 1.0, 0.30)
-            text_rgba = (1.0, 1.0, 1.0, 0.55)
+            grid_rgba = (1.0, 1.0, 1.0, 0.25)
+            zero_rgba = (1.0, 1.0, 1.0, 0.50)
+            text_rgba = (1.0, 1.0, 1.0, 0.80)
             accent_rgb = (0.38, 0.65, 0.98)
             bg_rgba = (1.0, 1.0, 1.0, 0.04)
         else:
-            grid_rgba = (0.0, 0.0, 0.0, 0.10)
-            zero_rgba = (0.0, 0.0, 0.0, 0.25)
-            text_rgba = (0.0, 0.0, 0.0, 0.55)
+            grid_rgba = (0.0, 0.0, 0.0, 0.20)
+            zero_rgba = (0.0, 0.0, 0.0, 0.45)
+            text_rgba = (0.0, 0.0, 0.0, 0.75)
             accent_rgb = (0.11, 0.44, 0.85)
             bg_rgba = (0.0, 0.0, 0.0, 0.03)
 
@@ -58,6 +59,7 @@ class EqCurveWidget(Gtk.DrawingArea):
         def idx_to_x(idx: int) -> float:
             return pad_l + (idx / 6.0) * plot_w
 
+        cr.push_group()
         cr.set_source_rgba(*bg_rgba)
         cr.rectangle(pad_l - 4, pad_t - 4, plot_w + 8, plot_h + 8)
         cr.fill()
@@ -118,6 +120,8 @@ class EqCurveWidget(Gtk.DrawingArea):
             cr.arc(x, y, 1.7, 0, 2.0 * 3.141592653589793)
             cr.set_source_rgba(1.0, 1.0, 1.0, 0.9 if not dark else 0.25)
             cr.fill()
+        cr.pop_group_to_source()
+        cr.paint_with_alpha(1.0 if self.is_sensitive() else 0.5)
 
 
 class RemoteDiamondRing(Gtk.DrawingArea):

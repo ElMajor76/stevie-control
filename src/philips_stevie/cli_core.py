@@ -14,7 +14,7 @@ from typing import Any, Callable, Iterable, Protocol
 
 from . import __version__, fota
 from .config import ConfigStore, saved_language
-from .fota import check_latest_firmware, normalize_version_str
+from .fota import check_latest_firmware, parse_strict_version
 from .i18n import _, pgettext, setup
 from .protocol import (
     EQ_7BAND_LABELS,
@@ -304,8 +304,8 @@ class Context:
 
 
 # --- Commandes vérifiables ---
-# Les ACK de la platine reprennent les paramètres de la commande (trames relevées dans
-# reverse/test_live_suite_report.json). Ceux que parse_event ne restitue pas sont lus dans le paquet.
+# Les ACK de la platine reprennent les paramètres de la commande.
+# Ceux que parse_event ne restitue pas sont lus dans le paquet.
 
 def _from_sys2(msg: Message, field: str) -> Any:
     return decode_system_state(msg.event["raw"]).get(field) if msg.event["type"] == "sys2" else None
@@ -497,7 +497,10 @@ def _fetch_state_dict(ctx: Context, require_state: bool = True) -> dict:
                 elif t == "sonic_play":
                     sonic[int(ev["sonic_type"])] = bool(ev["playing"])
             complete = len(raw) == 3 and fw_all and fw_short and playback_playing is not None and len(sonic) == 3
-            if complete or session.link_lost or time.monotonic() >= deadline:
+            if complete:
+                break
+            session._check_link()  # un état partiel ne doit pas passer pour l'état réel
+            if time.monotonic() >= deadline:
                 break
             session.pump(0.04)
         dev = session.dev
@@ -759,14 +762,17 @@ def _cmd_key(args: argparse.Namespace, ctx: Context) -> int:
 def _cmd_fw_check(args: argparse.Namespace, ctx: Context) -> int:
     print(_(fota.FIRMWARE_CHECK_NOTICE), file=sys.stderr, flush=True)
     mac = args.mac or ctx.config.last_mac
-    version = args.version
-    if not mac or not version:
+    norm_ver = parse_strict_version(args.version)
+    if args.version and not norm_ver:
+        raise ValueError(
+            _("Invalid value for {command} (choices: {choices}).").format(command="--version", choices="XX.YY.ZZ, V55")
+        )
+    if not mac or not norm_ver:
         info = _fetch_state_dict(ctx, require_state=False)
         mac = mac or info["mac"]
-        version = version or info["fw_short"] or info["fw_all"]
-        if not version:
+        norm_ver = norm_ver or parse_strict_version(info["fw_short"])
+        if not norm_ver:
             raise RuntimeError(_("The firmware version of the turntable could not be read."))
-    norm_ver = normalize_version_str(version)
     print(
         _("Checking the official Philips server for {model} ({address}), current version: {version}…").format(
             model=args.model, address=mac, version=norm_ver

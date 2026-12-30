@@ -17,7 +17,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr ""
 
@@ -43,15 +44,15 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr ""
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr ""
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr ""
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
-msgstr ""
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
 msgstr ""
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
@@ -255,7 +256,7 @@ msgstr ""
 msgid "Volume: {level} / {maximum}"
 msgstr ""
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr ""
@@ -533,12 +534,12 @@ msgstr ""
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
 msgstr ""
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
 msgstr ""
 
 #: src/philips_stevie/fota.py
@@ -565,6 +566,11 @@ msgstr ""
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr ""
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr ""
 
@@ -584,11 +590,6 @@ msgstr ""
 
 #: src/philips_stevie/fota.py
 msgid "An update is available."
-msgstr ""
-
-#: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
 msgstr ""
 
 #: src/philips_stevie/fota.py
@@ -612,7 +613,7 @@ msgstr ""
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr ""
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr ""
 
@@ -1382,6 +1383,10 @@ msgstr ""
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr ""
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr ""
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -2092,6 +2097,10 @@ msgid "Also write the report in JSON format"
 msgstr ""
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr ""
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr ""
@@ -2173,10 +2182,6 @@ msgstr ""
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
-msgstr ""
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
 msgstr ""
 
 #: src/philips_stevie/win/pages/device.py

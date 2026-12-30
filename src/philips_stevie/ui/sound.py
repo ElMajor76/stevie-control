@@ -6,7 +6,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk  # noqa: E402
+from gi.repository import Adw, Gtk  # noqa: E402
 
 from ..protocol import (
     EQ_7BAND_LABELS,
@@ -143,6 +143,7 @@ class SoundPageMixin:
         self.bass_scale.set_size_request(60, -1)
         self.bass_scale.set_draw_value(False)
         self.bass_scale.add_mark(0, Gtk.PositionType.BOTTOM, None)
+        self.bass_scale.set_value(0)  # comme son étiquette, avant toute lecture
         self.bass_scale.connect("value-changed", self._on_bass_changed)
         self.bass_label = Gtk.Label(label=_format_db(0))
         self.bass_label.add_css_class("numeric")
@@ -161,6 +162,7 @@ class SoundPageMixin:
         self.treble_scale.set_size_request(60, -1)
         self.treble_scale.set_draw_value(False)
         self.treble_scale.add_mark(0, Gtk.PositionType.BOTTOM, None)
+        self.treble_scale.set_value(0)  # comme son étiquette, avant toute lecture
         self.treble_scale.connect("value-changed", self._on_treble_changed)
         self.treble_label = Gtk.Label(label=_format_db(0))
         self.treble_label.add_css_class("numeric")
@@ -210,6 +212,7 @@ class SoundPageMixin:
             scale.set_draw_value(False)
             scale.set_size_request(-1, 68)
             scale.add_mark(0, Gtk.PositionType.RIGHT, None)
+            scale.set_value(0)
             scale.connect("value-changed", self._on_eq7_band_changed, idx)
             f_lbl = Gtk.Label(label=_(freq_label))
             f_lbl.add_css_class("caption")
@@ -274,6 +277,7 @@ class SoundPageMixin:
         p = self.config.get_eq_presets().get(name)
         if not p:
             return
+        self._cancel_timers("bass", "treble", "eq7")
         bands = p["bands"]
         bass_db = int(p["bass"])
         treble_db = int(p["treble"])
@@ -322,6 +326,7 @@ class SoundPageMixin:
     def _on_eq_preset_toggled(self, btn: Gtk.ToggleButton, bit: int) -> None:
         if self._updating_ui or not btn.get_active():
             return
+        self._cancel_timers("bass", "treble", "eq7")  # sinon la platine repasserait en Custom juste après
         self._eq_target_bit = bit
         self._send(cmd_set_eq_simple(bit, eq_type=self._eq_type))
         self._update_dynamic_sensitivity()
@@ -331,32 +336,17 @@ class SoundPageMixin:
         self.bass_label.set_label(_format_db(db))
         if self._updating_ui:
             return
-        if self._bass_timer is not None:
-            GLib.source_remove(self._bass_timer)
-
-        def commit() -> bool:
-            self._bass_timer = None
-            self._send(cmd_set_bass(db_to_wire(db)))
-            return False
-
-        self._bass_timer = GLib.timeout_add(80, commit)
+        self._later("bass", 80, lambda: self._send(cmd_set_bass(db_to_wire(db))))
 
     def _on_treble_changed(self, scale: Gtk.Scale) -> None:
         db = int(round(scale.get_value()))
         self.treble_label.set_label(_format_db(db))
         if self._updating_ui:
             return
-        if self._treble_timer is not None:
-            GLib.source_remove(self._treble_timer)
-
-        def commit() -> bool:
-            self._treble_timer = None
-            self._send(cmd_set_treble(db_to_wire(db)))
-            return False
-
-        self._treble_timer = GLib.timeout_add(80, commit)
+        self._later("treble", 80, lambda: self._send(cmd_set_treble(db_to_wire(db))))
 
     def _on_reset_tone_clicked(self, _btn: Gtk.Button) -> None:
+        self._cancel_timers("bass", "treble")
         self._updating_ui = True
         try:
             self.bass_scale.set_value(0)
@@ -375,21 +365,18 @@ class SoundPageMixin:
         self.eq_curve.set_values([wire_to_db(v) for v in self._eq_7band_wire])
         if self._updating_ui:
             return
-        if self._eq7_timer is not None:
-            GLib.source_remove(self._eq7_timer)
 
-        def commit() -> bool:
-            self._eq7_timer = None
+        def commit() -> None:
             if self._eq_target_bit != 0x80:
                 self._apply_eq_target(0x80)
                 self._send(cmd_set_eq_simple(0x80, eq_type=self._eq_type))
             for frame in cmd_set_eq_7band(self._eq_7band_wire):
                 self._send(frame)
-            return False
 
-        self._eq7_timer = GLib.timeout_add(100, commit)
+        self._later("eq7", 100, commit)
 
     def _on_reset_eq_clicked(self, _btn: Gtk.Button) -> None:
+        self._cancel_timers("eq7")
         self._eq_7band_wire = [6] * 7
         self._apply_eq7_sliders()
         self._send(cmd_reset_eq())

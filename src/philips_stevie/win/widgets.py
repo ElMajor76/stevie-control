@@ -10,7 +10,7 @@ from math import ceil
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import QColor, QFont, QFontInfo, QFontMetricsF, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
@@ -205,6 +205,8 @@ class PlainToolTipFilter(ToolTipFilter):
         return tip
 
     def showToolTip(self) -> None:
+        if self._tooltip is None:
+            return
         if self.isEnter:
             label = self._tooltip.label
             label.ensurePolished()
@@ -343,7 +345,8 @@ class FitText:
         return self._cut
 
     def setFont(self, font: QFont) -> None:
-        self._size = font.pixelSize()
+        size = font.pixelSize()  # -1 si la police est donnée en points
+        self._size = size if size > 0 else QFontInfo(font).pixelSize()
         super().setFont(font)
         self._fit()
 

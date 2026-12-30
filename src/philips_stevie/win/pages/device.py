@@ -24,6 +24,7 @@ from ...fota import (
     download_firmware,
     infer_version_from_filename,
     parse_strict_version,
+    read_firmware_file,
     validate_firmware_image,
 )
 from ...i18n import AUTO, LANGUAGES, N_, _, ngettext
@@ -311,8 +312,14 @@ class DevicePage(QWidget):
             dialog.yesButton.setEnabled(False)
             dialog.consent.box.toggled.connect(dialog.yesButton.setEnabled)
         dialog.prefer_cancel()  # Entrée ne doit pas lancer une mise à jour
-        dialog.finished.connect(dialog.deleteLater)
         self._dialog = dialog
+
+        def closed(_result: int) -> None:
+            if self._dialog is dialog:
+                self._dialog = None
+            dialog.deleteLater()
+
+        dialog.finished.connect(closed)
         dialog.open()
         return dialog
 
@@ -450,7 +457,7 @@ class DevicePage(QWidget):
             self._toast(_("A firmware update is already in progress."))
             return
         try:
-            check = validate_firmware_image(path.read_bytes(), official_md5)
+            check = validate_firmware_image(read_firmware_file(path), official_md5)
         except OSError as exc:
             self._toast(_("The file could not be read: {error}").format(error=exc), "error")
             return

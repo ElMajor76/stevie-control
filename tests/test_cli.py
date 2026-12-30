@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import socket
 import sys
 import tempfile
 import unittest
@@ -16,13 +17,28 @@ os.environ["STEVIE_LANG"] = "fr"  # avant tout import de philips_stevie
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from philips_stevie import __version__, cli, cli_core, config, fota, i18n  # noqa: E402
-from philips_stevie.ble_client import DiscoveredDevice  # noqa: E402
+from philips_stevie import __version__, cli_core, config, fota, i18n  # noqa: E402
 from philips_stevie.config import ConfigStore  # noqa: E402
+try:
+    from philips_stevie import ble_client, cli  # noqa: E402
+    from philips_stevie.ble_client import DiscoveredDevice  # noqa: E402
+except ImportError as exc:
+    raise unittest.SkipTest(f"PyGObject absent : {exc}") from exc
 from philips_stevie.protocol import REMOTE_KEYS, SOURCE_IDS, build_frame, parse_frame  # noqa: E402
 
 IN_PROGRESS = "g-io-error-quark: GDBus.Error:org.bluez.Error.InProgress: In Progress (36)"
 DEVICE = DiscoveredDevice("/dev/stevie", "AA:BB:CC:DD:EE:FF", "The Stevie-LE", "", None, [], False, True)
+
+
+def setUpModule() -> None:
+    """Toute connexion réelle, au réseau ou à BlueZ, est une erreur du test."""
+    def refuse(*args, **_kwargs):
+        raise AssertionError(f"Connexion réelle tentée pendant un test : {args}")
+
+    for owner, name in ((socket.socket, "connect"), (socket, "getaddrinfo"), (ble_client, "_get_bus")):
+        patcher = mock.patch.object(owner, name, refuse)
+        patcher.start()
+        unittest.addModuleCleanup(patcher.stop)
 
 
 def sys_frame(cmd: int, size: int, fields: dict[int, bytes]) -> bytes:
@@ -55,6 +71,7 @@ class FakeTurntable:
         self.pending: list[tuple[float, object]] = []
         self.sent: list[bytes] = []
         self.connects = 0
+        self.timeouts: list[tuple[float, float | None]] = []
         self.connect_errors: list[Exception] = []
         self.write_errors: list[Exception] = []
         self.disconnects: list[bool] = []
@@ -82,8 +99,9 @@ class FakeTurntable:
         self.on_packet, self.on_disconnect = on_packet, on_disconnect
         return self
 
-    def connect(self, _path: str, timeout_s: float = 20.0) -> None:
+    def connect(self, _path: str, timeout_s: float = 20.0, link_timeout_s: float | None = None) -> None:
         self.connects += 1
+        self.timeouts.append((timeout_s, link_timeout_s))
         self.was_already_connected = self.preexisting
         if self.connect_errors:
             raise self.connect_errors.pop(0)
@@ -139,6 +157,7 @@ class CliTestCase(unittest.TestCase):
             (cli, "scan_devices", self.scan),
             (cli, "find_cached_philips_device", self.cached),
             (cli_core, "ConfigStore", lambda: ConfigStore(self.config_path)),
+            (config, "CONFIG_PATH", self.config_path),  # lu par saved_language()
         ):
             patcher = mock.patch.object(module, name, value)
             patcher.start()
@@ -339,7 +358,7 @@ class ConnectionTests(CliTestCase):
     def test_other_error_is_not_retried_but_falls_back_to_scan(self) -> None:
         self.fake.connect_errors = [RuntimeError("Timeout was reached")]
         self.assertEqual(self.run_cli("vol", "12")[0], 0)
-        self.assertEqual(self.fake.connects, 2)
+        self.assertEqual(self.fake.timeouts, [(15.0, 8.0), (15.0, None)])
         self.scan.assert_called_once()
 
     def test_not_found(self) -> None:
@@ -370,8 +389,33 @@ class LinkLossTests(CliTestCase):
         self.fake.without((1, 2, 18), then=[(0.2, "disconnect")])
         self.assertIn("Liaison Bluetooth coupée", self.assert_fails("vol", "12"))
 
+    def test_partial_status_is_not_shown_after_a_disconnection(self) -> None:
+        self.fake.without((16, 3, 2), then=[(0.1, sys2()), (1.0, "disconnect")])
+        self.assertIn("Liaison Bluetooth coupée", self.assert_fails("status", "--json"))
+
 
 class FirmwareCheckTests(CliTestCase):
+    def check_with_answer(self, *frames: bytes) -> tuple[int, str, str, mock.Mock]:
+        self.fake.without((16, 1, 1), then=[(0.1, frame) for frame in frames])
+        res = mock.Mock(update_available=False, message="ok")
+        with mock.patch.object(cli_core, "check_latest_firmware", return_value=res) as called:
+            return *self.run_cli("fw-check"), called
+
+    def test_version_comes_only_from_the_firmware_field(self) -> None:
+        details = build_frame(16, 1, 81, ext=b"\x00\x00MCU V12 DSP 1.2.3\x00")
+        short = build_frame(16, 1, 81, 1, ext=b"\x00\x00000055")
+        self.assertEqual(self.check_with_answer(short)[3].call_args.kwargs["current_version"], "00.00.55")
+        code, _out, err, called = self.check_with_answer(details)
+        self.assertEqual(code, 1, err)
+        called.assert_not_called()
+
+    def test_invalid_version_is_refused(self) -> None:
+        with mock.patch.object(cli_core, "check_latest_firmware") as called:
+            code, _out, err = self.run_cli("fw-check", "--mac", DEVICE.address, "--version", "inconnue 7")
+        self.assertEqual((code, self.fake.connects), (1, 0))
+        self.assertIn("--version", err)
+        called.assert_not_called()
+
     def test_explicit_version_needs_no_connection(self) -> None:
         res = mock.Mock(update_available=False, message="ok")
         with mock.patch.object(cli_core, "check_latest_firmware", return_value=res):
@@ -387,6 +431,10 @@ class FirmwareCheckTests(CliTestCase):
             code, out, err = self.run_cli("fw-check", "--mac", DEVICE.address, "--version", "0.0.55")
         self.assertEqual((code, called.call_count, err.count("\n")), (0, 1, 1))
         self.assertNotIn("adresse Bluetooth", out)
+
+    def test_real_network_is_refused(self) -> None:
+        # Sans simulation, la recherche s'arrête sur la garde du module.
+        self.assertIn("Connexion réelle", self.run_cli("fw-check", "--mac", DEVICE.address, "--version", "0.0.55")[2])
 
     def test_absent_when_disabled(self) -> None:
         with mock.patch.object(fota, "FIRMWARE_UPDATE_ENABLED", False):
@@ -426,7 +474,7 @@ class LanguageTests(CliTestCase):
         self.config_path.write_text('{"language": "fr"}', encoding="utf-8")
         environ = {k: v for k, v in os.environ.items() if k != "STEVIE_LANG"}
         self.addCleanup(i18n.setup)
-        with mock.patch.dict(os.environ, environ, clear=True), mock.patch.object(config, "CONFIG_PATH", self.config_path):
+        with mock.patch.dict(os.environ, environ, clear=True):
             self.assertEqual(self.run_cli("vol", "12"), (0, "Volume : 12\n", ""))
 
     def test_version_and_help_exit_without_connecting(self) -> None:

@@ -95,6 +95,8 @@ def system_language() -> str:
         wanted = env.get("LANGUAGE", "").split(":") if first.split(".")[0] not in ("", "C", "POSIX") else []
         tags = [*wanted, first]
     for tag in tags:
+        if tag.split(".")[0] in ("C", "POSIX"):  # textes d'origine demandés : ne pas chercher plus loin
+            return "en"
         if tag and (found := match_language(tag)):
             return found
     return "en"
@@ -106,6 +108,8 @@ def setup(language: str = AUTO) -> str:
     wanted = os.environ.get(ENV_VAR) or language or AUTO
     code = system_language() if wanted == AUTO else (match_language(wanted) or "en")
     _translation = gettext.translation(DOMAIN, locale_dir(), [code], fallback=True)
+    if not isinstance(_translation, gettext.GNUTranslations):
+        code = "en"  # catalogue absent : l'anglais, écrit de gauche à droite
     _current = code
     return code
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import getpass
+import gzip
 import io
 import os
 from pathlib import Path
@@ -30,7 +31,7 @@ PRIVATE_WORDS = ROOT / "scripts" / "release_private_words.txt"
 
 REQUIRED = (
     "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md", "README.fr.md", "CONTRIBUTING.md", "pyproject.toml",
-    ".gitignore", "philips-stevie", "stevie-ctl", "docs/protocol.md", "docs/alternative-icons/README.md",
+    "setup.py", ".gitignore", "philips-stevie", "stevie-ctl", "docs/protocol.md", "docs/alternative-icons/README.md",
     "assets/auracast-symbolic.svg", "assets/io.github.philips_stevie.Control.png",
     "scripts/i18n.py", "scripts/make_release.py", "scripts/collect_licenses.py", "po/philips-stevie.pot",
 )
@@ -49,7 +50,10 @@ MAC = re.compile(r"(?<![0-9A-Za-z:_-])(?:[0-9A-Fa-f]{2}([:_-]))(?:[0-9A-Fa-f]{2}
 DEV_PATH_MAC = re.compile(r"dev_((?:[0-9A-Fa-f]{2}_){5}[0-9A-Fa-f]{2})")
 # Adresses d'exemple : 02:00:00:…, AA:BB:CC:…, suites évidentes ou octet répété.
 EXAMPLE_MAC = re.compile(r"02:00:00:.*|AA:BB:CC:.*|11:22:33:44:55:66|00:11:22:33:44:55|(..)(:\1){5}")
-ALLOWED = {"LL@li.org"}  # équipe fictive de l'en-tête gettext
+ALLOWED = {
+    "LL@li.org",  # équipe fictive de l'en-tête gettext
+    "109105025+ElMajor76@users.noreply.github.com",  # adresse masquée de GitHub, champ Maintainer du .deb
+}
 SENSITIVE = {
     "chemin personnel": re.compile(r"/home/[A-Za-z0-9._]+|/Users/[A-Za-z0-9._]+|[A-Z]:\\+Users\\+[A-Za-z0-9._]+"),
     "adresse électronique": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"),
@@ -59,7 +63,9 @@ SENSITIVE = {
     ),
     "machine virtuelle": re.compile(r"\bvirsh\b|qemu|libvirt", re.I),
     "code d'origine": re.compile(r"\bDEV_FEATURE_|\bjadx\b|\bPlayFi|\bBleApi\b|com\.tpvision|\w+\.java\b"),
+    "dossier privé": re.compile(r"\breverse/"),
 }
+IGNORED_LINES = {(".gitignore", "reverse/")}  # règle qui empêche justement de publier ce dossier
 
 
 def collect() -> tuple[list[str], list[str]]:
@@ -96,7 +102,8 @@ def scan(name: str, data: bytes, words: list[str]) -> list[str]:
                 ("adresse Bluetooth", mac) for mac in macs
                 if not EXAMPLE_MAC.fullmatch(mac.upper().replace("_", ":").replace("-", ":"))
             ]
-            hits += [(kind, m[0]) for kind, regex in SENSITIVE.items() for m in regex.finditer(line) if m[0] not in ALLOWED]
+            hits += [(kind, m[0]) for kind, regex in SENSITIVE.items() for m in regex.finditer(line)
+                     if m[0] not in ALLOWED and (name, line) not in IGNORED_LINES]
         found += [f"{name}:{number} : {kind} : {value}" for kind, value in hits]
     return found
 
@@ -146,7 +153,12 @@ def main() -> int:
         shutil.rmtree(folder)
     stamp = int(os.environ.get("SOURCE_DATE_EPOCH") or time.time())
     folder.mkdir(parents=True)
-    with tarfile.open(archive, "w:gz") as tar:
+    # En-tête gzip sans nom ni heure de fabrication : même archive pour un même SOURCE_DATE_EPOCH.
+    with (
+        archive.open("wb") as fh,
+        gzip.GzipFile(filename="", mode="wb", fileobj=fh, mtime=stamp) as gz,
+        tarfile.open(fileobj=gz, mode="w") as tar,
+    ):
         for name, data in contents.items():
             mode = 0o755 if name in EXECUTABLE else 0o644
             target = folder / name

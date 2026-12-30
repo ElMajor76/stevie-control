@@ -8,7 +8,7 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, GLib, Gtk, Pango  # noqa: E402
+from gi.repository import Adw, Gtk, Pango  # noqa: E402
 
 from ..protocol import (
     AURACAST_TX_STOP_GUARD_S,
@@ -109,7 +109,8 @@ class BroadcastPageMixin:
         self.aura_private_btn = _toggle(_("Private"))
         self.aura_private_btn.set_group(self.aura_public_btn)
         self.aura_public_btn.set_active(True)
-        self.aura_public_btn.connect("toggled", self._on_auracast_mode_toggled)
+        for btn in (self.aura_public_btn, self.aura_private_btn):
+            btn.connect("toggled", self._on_auracast_mode_toggled)
         mode_box.append(self.aura_public_btn)
         mode_box.append(self.aura_private_btn)
         mode_row = _choice_row(_("Broadcast privacy"), mode_box)
@@ -209,7 +210,7 @@ class BroadcastPageMixin:
 
         if not devices:
             empty = Adw.ActionRow(
-                title=_("No paired devices") if paired else _("No devices found")
+                title=_("No paired devices") if paired else _("No devices found"), use_markup=False
             )
             empty.add_css_class("dim-label")
             group.add(empty)
@@ -327,7 +328,7 @@ class BroadcastPageMixin:
         self._bt_out_enabled = enabled
         self._send(cmd_set_bt_out_ctrl(enabled))
         if enabled:
-            GLib.timeout_add(400, lambda: (self._send(cmd_get_bt_out_paired()), False)[1])
+            self._later("bt_paired_read", 400, lambda: self._send(cmd_get_bt_out_paired()))
 
     def _on_bt_out_scan_clicked(self, _btn: Gtk.Button) -> None:
         self._send(cmd_get_bt_out_discover())
@@ -372,13 +373,12 @@ class BroadcastPageMixin:
         self._send(cmd_set_auracast_tx_start_stop(start))
         if not start:
             for delay in (2000, 9000):  # la platine a pu perdre l'arrêt
-                GLib.timeout_add(delay, self._reread_auracast_tx)
+                self._later(f"auracast_read_{delay}", delay, self._reread_auracast_tx)
         self._update_dynamic_sensitivity()
 
-    def _reread_auracast_tx(self) -> bool:
+    def _reread_auracast_tx(self) -> None:
         if self.client.is_connected and not self.ota.is_active:
             self._send(cmd_get_auracast_tx_mode())
-        return GLib.SOURCE_REMOVE
 
     def _resend_lost_auracast_stop(self) -> bool:
         """Renvoie une fois l'arrêt si la diffusion redevient active juste après."""
@@ -386,13 +386,14 @@ class BroadcastPageMixin:
         if stopped_at is None or time.monotonic() - stopped_at >= AURACAST_TX_STOP_GUARD_S:
             return False
         self._send(cmd_set_auracast_tx_start_stop(False))
-        GLib.timeout_add(2000, self._reread_auracast_tx)
+        self._later("auracast_read_2000", 2000, self._reread_auracast_tx)
         return True
 
-    def _on_auracast_mode_toggled(self, _btn: Gtk.ToggleButton) -> None:
-        if self._updating_ui:
+    def _on_auracast_mode_toggled(self, btn: Gtk.ToggleButton) -> None:
+        # GTK désactive l'ancien bouton avant d'activer le nouveau : seul le second signal compte.
+        if self._updating_ui or not btn.get_active():
             return
-        private = self.aura_private_btn.get_active()
+        private = btn is self.aura_private_btn
         self._auracast_private = private
         self._send(cmd_set_auracast_tx_mode(private))
 

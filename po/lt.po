@@ -8,7 +8,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: src/philips_stevie/app.py src/philips_stevie/win/app.py
+#: src/philips_stevie/app.py src/philips_stevie/ui/device.py
+#: src/philips_stevie/win/app.py
 msgid "A firmware update is in progress. Please wait or cancel it."
 msgstr "Naujinama programinė aparatinė įranga. Palaukite arba atšaukite."
 
@@ -34,16 +35,16 @@ msgid "Characteristic {characteristic} (service {service}) not found on {device}
 msgstr "Charakteristika {characteristic} (paslauga {service}) įrenginyje {device} nerasta."
 
 #: src/philips_stevie/ble_client.py
+msgid "Could not connect."
+msgstr "Nepavyko prisijungti."
+
+#: src/philips_stevie/ble_client.py
 msgid "Bluetooth connection lost while reading the Bluetooth LE services."
 msgstr "Skaitant „Bluetooth LE“ paslaugas nutrūko „Bluetooth“ ryšys."
 
 #: src/philips_stevie/ble_client.py
 msgid "Timed out while reading the Bluetooth LE services."
 msgstr "Baigėsi „Bluetooth LE“ paslaugų skaitymo laikas."
-
-#: src/philips_stevie/ble_client.py
-msgid "Could not connect."
-msgstr "Nepavyko prisijungti."
 
 #: src/philips_stevie/ble_client.py src/philips_stevie/win/ble.py
 msgid "Bluetooth connection lost during setup."
@@ -246,7 +247,7 @@ msgstr "Nepavyko nuskaityti dabartinio garsumo: jokia komanda neišsiųsta."
 msgid "Volume: {level} / {maximum}"
 msgstr "Garsumas: {level} / {maximum}"
 
-#: src/philips_stevie/cli_core.py
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "Invalid value for {command} (choices: {choices})."
 msgstr "Netinkama komandos {command} reikšmė (galimos: {choices})."
@@ -524,13 +525,13 @@ msgstr "Programinės aparatinės įrangos naujinimai šioje programoje išjungti
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
-msgstr "Netinkama MD5 kontrolinė suma (turi būti: {expected}, gauta: {received})."
+msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
+msgstr "Netinkamas programinės aparatinės įrangos dydis ({size} B; turi būti nuo {minimum} iki {maximum})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
-msgid "Invalid firmware size ({size} bytes; expected between {minimum} and {maximum})."
-msgstr "Netinkamas programinės aparatinės įrangos dydis ({size} B; turi būti nuo {minimum} iki {maximum})."
+msgid "Invalid MD5 checksum (expected: {expected}, received: {received})."
+msgstr "Netinkama MD5 kontrolinė suma (turi būti: {expected}, gauta: {received})."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
@@ -556,6 +557,11 @@ msgstr "Programinės aparatinės įrangos failas netinkamas."
 
 #: src/philips_stevie/fota.py
 #, python-brace-format
+msgid "The firmware check failed (code {code}): {error}"
+msgstr "Nepavyko patikrinti programinės aparatinės įrangos (kodas {code}): {error}"
+
+#: src/philips_stevie/fota.py
+#, python-brace-format
 msgid "HTTP error {code} from the firmware server: {error}"
 msgstr "HTTP klaida {code} iš programinės aparatinės įrangos serverio: {error}"
 
@@ -578,11 +584,6 @@ msgid "An update is available."
 msgstr "Yra naujinimas."
 
 #: src/philips_stevie/fota.py
-#, python-brace-format
-msgid "The firmware check failed (code {code}): {error}"
-msgstr "Nepavyko patikrinti programinės aparatinės įrangos (kodas {code}): {error}"
-
-#: src/philips_stevie/fota.py
 msgid "Download refused: the firmware address does not use HTTPS."
 msgstr "Atsisiuntimas atmestas: programinės aparatinės įrangos adresas nenaudoja HTTPS."
 
@@ -603,7 +604,7 @@ msgstr "Programinės aparatinės įrangos failas po patvirtinimo pasikeitė."
 msgid "Unknown firmware version: the file name must contain it (for example “_V55_” or “0.0.55”)."
 msgstr "Nežinoma programinės aparatinės įrangos versija: ji turi būti nurodyta failo pavadinime (pavyzdžiui, „_V55_“ arba „0.0.55“)."
 
-#: src/philips_stevie/fota.py
+#: src/philips_stevie/fota.py src/philips_stevie/ui/device.py
 msgid "The previous update is still being verified."
 msgstr "Ankstesnis naujinimas dar tikrinamas."
 
@@ -1171,8 +1172,12 @@ msgstr "Patefonas nerastas / reikia susieti"
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
 #, python-brace-format
-msgid "1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
-msgstr "1. Patikrinkite, ar patefonas įjungtas (po 15 minučių jis pereina į budėjimo režimą) ir atjungtas nuo mobiliosios programėlės.\n2. Kad susietumėte patefoną su šia programa, paspauskite patefono leidimo / pristabdymo mygtuką ({key})."
+msgid ""
+"1. Check that the turntable is on (it goes into standby after 15 minutes) and disconnected from the mobile app.\n"
+"2. To pair the turntable with this app, press the Play/Pause button ({key}) on the turntable."
+msgstr ""
+"1. Patikrinkite, ar patefonas įjungtas (po 15 minučių jis pereina į budėjimo režimą) ir atjungtas nuo mobiliosios programėlės.\n"
+"2. Kad susietumėte patefoną su šia programa, paspauskite patefono leidimo / pristabdymo mygtuką ({key})."
 
 #: src/philips_stevie/ui/connection.py src/philips_stevie/ui/device.py
 #: src/philips_stevie/win/app.py src/philips_stevie/win/pages/device.py
@@ -1371,6 +1376,10 @@ msgstr "Prieš pradėdami naujinimą prijunkite patefoną."
 msgid "Choose a Philips firmware file (.bin / .ufw)"
 msgstr "Pasirinkite „Philips“ programinės aparatinės įrangos failą (.bin / .ufw)"
 
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Philips firmware"
+msgstr "„Philips“ programinė aparatinė įranga"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #: src/philips_stevie/win/pages/device.py
 msgid "Turntable disconnected."
@@ -1440,8 +1449,14 @@ msgstr "Programinė aparatinė įranga atmesta"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
-msgid "{reason}\n\nNothing was sent to the turntable."
-msgstr "{reason}\n\nĮ patefoną nieko neišsiųsta."
+msgid ""
+"{reason}\n"
+"\n"
+"Nothing was sent to the turntable."
+msgstr ""
+"{reason}\n"
+"\n"
+"Į patefoną nieko neišsiųsta."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
 #, python-brace-format
@@ -2084,6 +2099,10 @@ msgid "Also write the report in JSON format"
 msgstr "Taip pat įrašyti ataskaitą JSON formatu"
 
 #: src/philips_stevie/win/diag.py
+msgid "Hide Bluetooth addresses in the report"
+msgstr "Slėpti „Bluetooth“ adresus ataskaitoje"
+
+#: src/philips_stevie/win/diag.py
 #, python-brace-format
 msgid "JSON report: {path}"
 msgstr "JSON ataskaita: {path}"
@@ -2166,10 +2185,6 @@ msgstr "GNU GPL 3.0 arba naujesnė"
 #: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Atsisiuntimas"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "Philips firmware"
-msgstr "„Philips“ programinė aparatinė įranga"
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Update in progress"

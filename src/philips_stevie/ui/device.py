@@ -47,6 +47,9 @@ class DevicePageMixin:
     _ota_verify_attempts = 0
     _ota_verify_linked_ticks = 0
     _ota_verify_link_lost = False
+    _ota_inhibit_cookie = 0
+    _fota_checking = False
+    _fota_downloading = False
 
     def _build_device_page(self) -> Gtk.Widget:
         self.ota.set_verify_handler(self._on_ota_verify_needed, lambda: self._connected_mac)
@@ -217,7 +220,19 @@ class DevicePageMixin:
         dlg.connect("response", on_resp)
         dlg.present(self)
 
+    def _update_firmware_buttons(self, allow: bool) -> None:
+        """`allow` : platine connectée et aucun transfert en cours."""
+        if self.fw_group is None:
+            return
+        allow = allow and not self.ota.is_verifying
+        self.local_fw_btn.set_sensitive(allow)
+        self.fota_install_btn.set_sensitive(allow and not self._fota_downloading)
+        self.fw_check_btn.set_sensitive(not self.ota.is_active and not self._fota_checking)
+
     def _check_firmware(self, mac: str, ver: str) -> None:
+        if self._fota_checking:
+            return
+        self._fota_checking = True
         self.fw_check_btn.set_sensitive(False)
         self.fota_status_row.set_subtitle(_("Contacting the official Philips server…"))
         self.fota_notes_row.set_visible(False)
@@ -232,6 +247,7 @@ class DevicePageMixin:
         threading.Thread(target=worker, daemon=True).start()
 
     def _on_fw_check_done(self, res: FotaCheckResult | None, exc: Exception | None) -> None:
+        self._fota_checking = False
         self.fw_check_btn.set_sensitive(not self.ota.is_active)
         if exc is not None or res is None:
             self.fota_status_row.set_subtitle(_("Error: {error}").format(error=exc))
@@ -253,8 +269,9 @@ class DevicePageMixin:
 
     def _on_fota_download_install_clicked(self, _btn: Gtk.Button) -> None:
         res = self._last_fota_result
-        if not res or not res.download_url or self.ota.is_active:
+        if not res or not res.download_url or self._fota_downloading or self._ota_in_progress():
             return
+        self._fota_downloading = True
         self.ota_box.set_visible(True)
         self.ota_cancel_btn.set_visible(False)
         self.ota_status_label.set_label(_("Downloading the official firmware…"))
@@ -279,7 +296,7 @@ class DevicePageMixin:
         threading.Thread(target=worker, daemon=True).start()
 
     def _update_dl_progress_ui(self, pct: int) -> None:
-        if self.ota.is_active:  # la barre montre alors le transfert vers la platine
+        if self._ota_in_progress():  # la barre montre alors le transfert vers la platine
             return
         self.ota_progress.set_fraction(max(0.0, min(1.0, pct / 100.0)))
         self.ota_progress.set_text(_format_percent(pct))
@@ -287,11 +304,12 @@ class DevicePageMixin:
     def _on_fota_download_done(
         self, path: Path | None, version: str | None, exc: Exception | None, official_md5: str | None = None
     ) -> None:
-        if self.ota.is_active:
+        self._fota_downloading = False
+        if self._ota_in_progress():
             self._toast(_("Download finished. An update is already in progress; start the installation again afterwards."), 5)
             return
         self.ota_box.set_visible(False)
-        self.fota_install_btn.set_sensitive(self.client.is_connected and not self.ota.is_active)
+        self.fota_install_btn.set_sensitive(self.client.is_connected)
         if exc is not None or path is None:
             self._toast(_("Download failed: {error}").format(error=exc), timeout=5)
             return
@@ -303,7 +321,7 @@ class DevicePageMixin:
             return
         dialog = Gtk.FileDialog(title=_("Choose a Philips firmware file (.bin / .ufw)"))
         filt = Gtk.FileFilter()
-        filt.set_name("Firmware Philips (*.bin, *.ufw)")
+        filt.set_name(_("Philips firmware") + " (*.bin, *.ufw)")
         filt.add_pattern("*.bin")
         filt.add_pattern("*.ufw")
         dialog.set_filters(Gio_ListStore_filter(filt))
@@ -324,11 +342,11 @@ class DevicePageMixin:
         if not self.client.is_connected:
             self._toast(_("Turntable disconnected."))
             return
-        if self.ota.is_active:
-            self._toast(_("A firmware update is already in progress."))
+        if self._ota_in_progress():
+            self._toast(self._ota_in_progress_text())
             return
         try:
-            check = validate_firmware_image(fw_path.read_bytes(), official_md5)
+            check = validate_firmware_image(fota.read_firmware_file(fw_path), official_md5)
         except OSError as exc:
             self._toast(_("The file could not be read: {error}").format(error=exc))
             return
@@ -391,8 +409,8 @@ class DevicePageMixin:
     ) -> None:
         if self.fw_group is None:
             return
-        if self.ota.is_active:  # deux confirmations ouvertes : ne pas toucher au transfert en cours
-            self._toast(_("A firmware update is already in progress."))
+        if self._ota_in_progress():  # deux confirmations ouvertes : ne pas toucher à la mise à jour en cours
+            self._toast(self._ota_in_progress_text())
             return
         if self._busy or not self.client.is_connected:
             self._toast(_("Turntable disconnected."))
@@ -416,9 +434,32 @@ class DevicePageMixin:
             self.ota_box.set_visible(False)
             self._toast(_("The update could not be started: {error}").format(error=exc), timeout=5)
             return
+        app = self.get_application()
+        if app is not None:
+            self._ota_inhibit_cookie = app.inhibit(
+                self,
+                Gtk.ApplicationInhibitFlags.SUSPEND | Gtk.ApplicationInhibitFlags.LOGOUT,
+                _("A firmware update is in progress. Please wait or cancel it."),
+            )
         self._set_controls_sensitive(False)
         self.connect_btn.set_sensitive(False)
         self.compact_connect_btn.set_sensitive(False)
+
+    def _ota_in_progress(self) -> bool:
+        """Transfert ou vérification après redémarrage."""
+        return self.ota.is_active or self.ota.is_verifying
+
+    def _ota_in_progress_text(self) -> str:
+        if self.ota.is_verifying:
+            return _("The previous update is still being verified.")
+        return _("A firmware update is already in progress.")
+
+    def _release_ota_inhibit(self) -> None:
+        """Rend la mise en veille et la fermeture de session possibles ; sans effet la seconde fois."""
+        cookie, self._ota_inhibit_cookie = self._ota_inhibit_cookie, 0
+        app = self.get_application()
+        if cookie and app is not None:
+            app.uninhibit(cookie)
 
     def _ota_write_sync(self, frame: bytes) -> None:
         self.client.write(frame)
@@ -436,8 +477,13 @@ class DevicePageMixin:
     def _on_ota_complete_thread(self, success: bool, message: str) -> None:
         GLib.idle_add(self._on_ota_complete_ui, success, message)
 
-    def _on_ota_complete_ui(self, _success: bool, message: str) -> None:
+    def _on_ota_complete_ui(self, success: bool, message: str) -> None:
+        self._release_ota_inhibit()
         self._stop_ota_verify_timer()
+        if success:  # l'annonce de cette mise à jour n'est plus vraie
+            self._last_fota_result = None
+            self.fota_notes_row.set_visible(False)
+            self.fota_status_row.set_subtitle(_("Click “Check” to look for updates."))
         self.client.set_queue_paused(False)
         self.ota_cancel_btn.set_visible(False)
         self.ota_status_label.set_label(message)
@@ -459,6 +505,7 @@ class DevicePageMixin:
     # ---------------- Vérification après redémarrage ----------------
 
     def _on_ota_verify_needed(self, link_lost: bool) -> None:
+        self._release_ota_inhibit()  # plus rien n'est envoyé
         self.client.set_queue_paused(False)
         self.ota_cancel_btn.set_visible(False)
         self._ota_verify_link_lost = link_lost
@@ -500,8 +547,3 @@ class DevicePageMixin:
         )
         self._start_connect_flow()
         return True
-
-    def _show_pairing_help_dialog(self, *args, **kwargs) -> None:
-        # Pendant le redémarrage, une platine introuvable est normale : pas de dialogue à chaque essai.
-        if not self.ota.is_verifying:
-            super()._show_pairing_help_dialog(*args, **kwargs)

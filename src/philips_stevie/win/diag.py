@@ -10,8 +10,10 @@ from __future__ import annotations
 import argparse
 from datetime import datetime
 import json
+import math
 from pathlib import Path
 import platform
+import re
 import sys
 import threading
 import time
@@ -42,6 +44,41 @@ READS: tuple[tuple[str, bytes], ...] = (
     ("fw_short_version", cmd_get_fw_version()),
 )
 READ_TIMEOUT_S = 3.0
+
+
+class Redactor:
+    """Masque les adresses Bluetooth, celles de la platine comme celle du PC."""
+
+    MASK = "XX:XX:XX:XX:XX:XX"
+    # Aussi dans un identifiant Windows, « BluetoothLE#BluetoothLE02:00:…-02:00:… ».
+    SEPARATED = re.compile(r"[0-9a-f]{2}(?:[:_-][0-9a-f]{2}){5}", re.I)
+    COMPACT = re.compile(r"(?<![0-9a-z])(?:0x)?[0-9a-f]{12}(?![0-9a-z])", re.I)
+
+    def __init__(self) -> None:
+        self._known: set[str] = set()
+
+    def add(self, address: str | None) -> None:
+        """Retient une adresse, pour la reconnaître même sans séparateur, à l'envers ou en décimal."""
+        digits = re.sub(r"[^0-9a-f]", "", (address or "").lower())
+        if len(digits) == 12:
+            swapped = bytes.fromhex(digits)[::-1].hex()  # ordre des octets dans une trame
+            self._known |= {digits, swapped, str(int(digits, 16))}
+
+    def text(self, value: str) -> str:
+        value = self.SEPARATED.sub(self.MASK, value)
+        for known in self._known:
+            value = re.sub(known, self.MASK, value, flags=re.I)
+        return self.COMPACT.sub(self.MASK, value)
+
+    def apply(self, value: Any) -> Any:
+        """Copie du rapport, masquée partout, clés comprises."""
+        if isinstance(value, str):
+            return self.text(value)
+        if isinstance(value, dict):
+            return {self.apply(key): self.apply(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [self.apply(item) for item in value]
+        return value
 
 
 class Probe:
@@ -175,8 +212,24 @@ def diagnose(
     config_path: Path = CONFIG_PATH,
 ) -> dict:
     """Exécute le diagnostic et renvoie le rapport ; ``ok`` y résume le résultat."""
+    redactor = Redactor()
+    if not args.redact:
+        return _diagnose(args, say, make_client, config_path, redactor)
+    report = _diagnose(args, lambda text: say(redactor.text(text)), make_client, config_path, redactor)
+    return redactor.apply(report)
+
+
+def _diagnose(
+    args: argparse.Namespace,
+    say: Callable[[str], None],
+    make_client: Callable[..., Any],
+    config_path: Path,
+    redactor: Redactor,
+) -> dict:
     device_id, saved_mac = _saved_identity(config_path)
     mac = args.mac or saved_mac
+    redactor.add(args.mac)
+    redactor.add(saved_mac)
     report: dict[str, Any] = {
         "date": datetime.now().astimezone().isoformat(timespec="seconds"),
         "system": platform.platform(),
@@ -200,6 +253,8 @@ def diagnose(
             devices = []
         else:
             matches = [d for d in devices if d.is_philips_match]
+            for d in matches:
+                redactor.add(d.address)
             report["scan"] = {
                 "ok": True,
                 "duration_s": round(time.monotonic() - start, 3),
@@ -228,6 +283,7 @@ def diagnose(
                 say("  " + _("No Philips turntable among them (off, in standby or already connected elsewhere?)"))
 
         report["connect"] = first = _connect(client, mac)
+        redactor.add(first.get("mac"))
         for a in first["attempts"]:
             say(
                 "  "
@@ -303,6 +359,7 @@ def diagnose(
                 say(f"  {count} × {text}")
         report["ok"] = (
             all(r["ok"] for r in report["reads"].values())
+            and report["disconnect"]["ok"]
             and not probe.lost
             and not total["cycles_failed"]
             and not total["disconnects_failed"]
@@ -326,7 +383,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--mac", default=None, help=_("Address to try first (otherwise the saved one)"))
     parser.add_argument("--scan-each", action="store_true", help=_("Scan again at each cycle, without the saved address"))
     parser.add_argument("--json", type=Path, default=None, metavar="FILE", help=_("Also write the report in JSON format"))
+    parser.add_argument("--redact", action="store_true", help=_("Hide Bluetooth addresses in the report"))
     args = parser.parse_args(argv)
+    for name, value, valid, allowed in (
+        ("--cycles", args.cycles, args.cycles >= 0, ">= 0"),
+        ("--scan", args.scan, args.scan > 0, "> 0"),
+        ("--pause", args.pause, args.pause >= 0, ">= 0"),
+    ):
+        if not valid or not math.isfinite(value):
+            parser.error(_("Invalid value for {command} (choices: {choices}).").format(command=name, choices=allowed))
     try:
         report = diagnose(args, lambda text: print(text, flush=True))
     except KeyboardInterrupt:

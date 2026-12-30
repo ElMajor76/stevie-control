@@ -6,6 +6,10 @@ ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../.." && pwd)"
 VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' "$ROOT/pyproject.toml")"
 ID=io.github.philips_stevie.Control
 GNOME=51
+# Traductions : les .mo doivent correspondre aux .po, et tout texte doit être traduit.
+python3 "$ROOT/scripts/i18n.py" compile
+python3 "$ROOT/scripts/i18n.py" check
+
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 STAGE="$WORK/stage"
@@ -41,7 +45,7 @@ Version: $VERSION
 Section: sound
 Priority: optional
 Architecture: all
-Maintainer: Stevie Control contributors <https://github.com/ElMajor76/stevie-control/issues>
+Maintainer: Stevie Control contributors <109105025+ElMajor76@users.noreply.github.com>
 Homepage: https://github.com/ElMajor76/stevie-control
 Depends: python3 (>= 3.11), python3-gi, python3-gi-cairo, gir1.2-gtk-4.0, gir1.2-adw-1 (>= 1.4), bluez, hicolor-icon-theme
 Description: Unofficial app for the Philips TAV3000 turntable
@@ -62,7 +66,7 @@ if command -v flatpak >/dev/null && flatpak info org.gnome.Platform//$GNOME >/de
     --socket=fallback-x11 --device=dri --system-talk-name=org.bluez >/dev/null
   flatpak build-export --no-update-summary "$WORK/repo" "$FP" stable >/dev/null
   flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-    "$WORK/repo" "$WORK/out/stevie-control-$VERSION.flatpak" "$ID" stable
+    "$WORK/repo" "$WORK/out/stevie-control-$VERSION-$(flatpak --default-arch).flatpak" "$ID" stable
 else
   echo "Flatpak non fabriqué : il faut flatpak et org.gnome.Platform//$GNOME." >&2
 fi

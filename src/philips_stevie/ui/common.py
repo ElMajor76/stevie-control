@@ -81,7 +81,7 @@ button.remote-disc:disabled {
     background-color: alpha(@window_fg_color, 0.05);
 }
 button.remote-power-btn {
-    color: #c8102e;
+    color: @error_color;
 }
 .remote-disc-label {
     font-size: 10.5px;

@@ -82,7 +82,7 @@ def compile_all(out: Path = SRC / "philips_stevie" / "locale") -> None:
 
 
 def entries(po: Path) -> list[tuple[str, list[str], bool]]:
-    """(texte anglais, traductions, douteux) pour chaque texte utilisé d'un fichier .po."""
+    """(contexte et texte anglais, traductions, douteux) pour chaque texte utilisé d'un fichier .po."""
     result = []
     for block in re.split(r"\n\s*\n", po.read_text(encoding="utf-8")):
         fields: list[list[str]] = []
@@ -93,6 +93,8 @@ def entries(po: Path) -> list[tuple[str, list[str], bool]]:
                 fields[-1][1] += m[1]
         source = "\n".join(v for k, v in fields if k.startswith("msgid"))
         if source:
+            # Même séparateur que gettext : un texte anglais peut exister dans plusieurs contextes.
+            source = "".join(f"{v}\x04" for k, v in fields if k == "msgctxt") + source
             result.append((source, [v for k, v in fields if k.startswith("msgstr")], ", fuzzy" in block))
     return result
 

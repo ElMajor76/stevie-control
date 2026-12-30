@@ -231,7 +231,7 @@ class EventsMixin:
                 txt = f"{self._current_volume} / {self._volume_max}"
                 self.vol_value_label.set_label(txt)
                 self.compact_vol_label.set_label(txt)
-            if "mute" in st:
+            if st.get("mute") is not None:  # valeur inconnue : garder l'état affiché
                 muted = bool(st["mute"])
                 self._muted = muted
                 icon = "audio-volume-muted-symbolic" if muted else "audio-volume-high-symbolic"

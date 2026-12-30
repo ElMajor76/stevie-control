@@ -17,6 +17,7 @@ import tempfile
 import tomllib
 import unittest
 from unittest import mock
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "philips_stevie"
@@ -27,6 +28,7 @@ import philips_stevie  # noqa: E402
 from philips_stevie import cli_core, config, fota, i18n, protocol  # noqa: E402
 
 LOCALE_VARS = ("LC_ALL", "LC_MESSAGES", "LANG", "LANGUAGE", "STEVIE_LANG")
+METAINFO = ROOT / "packaging" / "linux" / "io.github.philips_stevie.Control.metainfo.xml"
 OTHERS = [code for code in i18n.LANGUAGES if code != "en"]
 
 
@@ -55,6 +57,9 @@ class DetectionTests(LanguageTestCase):
             ({"LANG": "de_DE.UTF-8", "LC_ALL": "es_ES.UTF-8"}, "es"),
             ({"LANG": "fr_FR.UTF-8", "LANGUAGE": "eo:sv:fr"}, "sv"),
             ({"LANG": "eo_XX.UTF-8"}, "en"),
+            ({"LANG": "fr_FR.UTF-8", "LANGUAGE": "C"}, "en"),
+            ({"LANG": "fr_FR.UTF-8", "LANGUAGE": "eo:POSIX:de"}, "en"),
+            ({"LANG": "fr_FR.UTF-8", "LANGUAGE": "de:C"}, "de"),
         ):
             with self.subTest(env):
                 self.assertEqual(self.detect(**env), expected)
@@ -92,9 +97,16 @@ class TranslationTests(LanguageTestCase):
             i18n.setup("de")
             self.assertEqual(i18n._("Optical"), "Optical")
             self.assertEqual(i18n.ngettext("one", "many", 2), "many")
+            # Sans catalogue, l'anglais affiché ne doit pas passer de droite à gauche.
+            self.assertEqual((i18n.setup("ar"), i18n.current_language(), i18n.is_rtl()), ("en", "en", False))
         i18n.setup("fr")
         self.assertEqual(i18n._("No such text"), "No such text")
         self.assertEqual(i18n._(""), "")  # et non l'en-tête du catalogue
+
+    def test_french_singular(self) -> None:
+        i18n.setup("fr")
+        texts = [i18n.ngettext("Size: {size} byte", "Size: {size} bytes", n).format(size=n) for n in (1, 2)]
+        self.assertEqual(texts, ["Taille : 1 octet", "Taille : 2 octets"])
 
     def test_marked_constants_follow_the_language(self) -> None:
         texts = []
@@ -200,15 +212,31 @@ class VersionTests(unittest.TestCase):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         self.assertEqual(project["version"], philips_stevie.__version__)
 
+    @unittest.skipUnless(METAINFO.exists(), "metainfo absent")
+    def test_metainfo_announces_this_version_first(self) -> None:
+        releases = ElementTree.parse(METAINFO).getroot().findall("releases/release")
+        self.assertEqual(releases[0].get("version"), philips_stevie.__version__)
+
 
 @unittest.skipUnless((ROOT / "po").is_dir() and (ROOT / "scripts" / "i18n.py").exists(), "sources des traductions absentes")
 class CatalogTests(unittest.TestCase):
-    @unittest.skipUnless(shutil.which("xgettext"), "xgettext absent")
-    def test_complete_with_the_same_variables(self) -> None:
+    def load_script(self):
         spec = importlib.util.spec_from_file_location("stevie_i18n_script", ROOT / "scripts" / "i18n.py")
         script = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(script)
-        problems = script.check(OTHERS)
+        return script
+
+    def test_same_text_in_two_contexts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            po = Path(tmp) / "x.po"
+            po.write_text('msgctxt "mute"\nmsgid "off"\nmsgstr "a"\n\nmsgctxt "Sonic mode"\nmsgid "off"\nmsgstr "b"\n\n'
+                          'msgid "off"\nmsgstr "c"\n', encoding="utf-8")
+            sources = [source for source, _t, _f in self.load_script().entries(po)]
+        self.assertEqual(sources, ["mute\x04off", "Sonic mode\x04off", "off"])
+
+    @unittest.skipUnless(shutil.which("xgettext"), "xgettext absent")
+    def test_complete_with_the_same_variables(self) -> None:
+        problems = self.load_script().check(OTHERS)
         self.assertFalse(problems, "\n".join([f"{len(problems)} problèmes", *problems[:30]]))
 
     @unittest.skipUnless(shutil.which("msgfmt"), "msgfmt absent")

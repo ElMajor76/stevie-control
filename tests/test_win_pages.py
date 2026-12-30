@@ -8,6 +8,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 os.environ["STEVIE_LANG"] = "fr"
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -15,16 +16,20 @@ if sys.platform == "win32" and os.environ["QT_QPA_PLATFORM"] == "offscreen":
     # Sans polices, Qt offscreen dessine des rectangles bien plus larges que les vrais textes.
     os.environ.setdefault("QT_QPA_FONTDIR", os.path.join(os.environ["SystemRoot"], "Fonts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 try:
     from PySide6.QtCore import QPoint, Qt
+    from PySide6.QtGui import QFont, QFontInfo
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QAbstractButton, QApplication, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QAbstractButton, QApplication, QPushButton, QVBoxLayout, QWidget
     from qfluentwidgets import Theme, setTheme
 except ImportError:
     raise unittest.SkipTest("PySide6 et qfluentwidgets ne sont installés que sous Windows")
 
-from philips_stevie import protocol as p
+from test_win_reseau import setUpModule, tearDownModule  # noqa: E402, F401
+
+from philips_stevie import fota, protocol as p
 from philips_stevie.config import ConfigStore
 from philips_stevie.win import widgets as w
 from philips_stevie.win.compact import CompactView
@@ -109,6 +114,10 @@ class PagesCase(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.config_path = Path(self._tmp.name) / "config.json"
+        # Jamais la reprise de transfert de l'utilisateur.
+        patcher = mock.patch.object(fota, "RESUME_STATE_PATH", Path(self._tmp.name) / "ota_resume.json")
+        patcher.start()
+        self.addCleanup(patcher.stop)
         self.windows: list[QWidget] = []
         self.toasts: list[str] = []
         self.make_controller()
@@ -300,6 +309,28 @@ class CommonTests(PagesCase):
         for page, old in zip(pages, before):
             self.assertNotEqual(page.grab().toImage(), old, type(page).__name__)
         self.assertEqual(self.sent(), [])
+
+    def test_font_given_in_points(self) -> None:
+        button = w.TextButton("Un texte plutôt long")
+        self.addCleanup(button.deleteLater)
+        font = QFont(button.font())
+        font.setPointSize(12)
+        self.assertEqual(font.pixelSize(), -1)
+        button.setFont(font)
+        self.assertEqual(button._size, QFontInfo(font).pixelSize())
+        self.assertGreater(button.font().pixelSize(), 0)
+        self.assertGreater(button.text_width(), 60)
+
+    def test_tooltip_not_created_yet(self) -> None:
+        button = QPushButton("essai")
+        self.addCleanup(button.deleteLater)
+        tip = w.PlainToolTipFilter(button, 500)
+        tip.isEnter = True  # survol commencé alors que le bouton était désactivé
+        tip.showToolTip()
+        self.assertIsNone(tip._tooltip)
+
+    def test_resume_file_is_isolated(self) -> None:
+        self.assertEqual(self.ctl.ota._resume.path.parent, self.config_path.parent)
 
     def test_assets_in_bundle(self) -> None:
         self.assertTrue(w.asset_path("auracast-symbolic.svg").is_file())

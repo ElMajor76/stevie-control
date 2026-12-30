@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "philips-stevie"
-version = "1.0.1"
+version = "1.0.2"
 description = "Stevie Control: unofficial Linux and Windows app for the Philips TAV3000 “The Stevie” turntable"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,17 +27,18 @@ classifiers = [
 dependencies = []
 
 [project.optional-dependencies]
-windows = ["bleak", "PySide6", "PySide6-Fluent-Widgets"]
+# Mêmes bornes que packaging/requirements-windows.txt.
+windows = ["bleak>=3.1,<4", "PySide6>=6.12.1,<7", "PySide6-Fluent-Widgets>=1.11.3,<2"]
 
 [project.scripts]
-stevie-ctl = "philips_stevie.cli:main"
+stevie-ctl = "philips_stevie.entry:ctl"
 
 [project.urls]
 Homepage = "https://github.com/ElMajor76/stevie-control"
 Issues = "https://github.com/ElMajor76/stevie-control/issues"
 
 [project.gui-scripts]
-philips-stevie = "philips_stevie.app:main"
+philips-stevie = "philips_stevie.entry:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -45,9 +46,3 @@ include = ["philips_stevie*"]
 
 [tool.setuptools.package-data]
 philips_stevie = ["locale/*/LC_MESSAGES/*.mo"]
-
-[tool.setuptools.data-files]
-"share/philips-stevie/assets" = ["assets/*"]
-"share/applications" = ["packaging/linux/io.github.philips_stevie.Control.desktop"]
-"share/metainfo" = ["packaging/linux/io.github.philips_stevie.Control.metainfo.xml"]
-"share/icons/hicolor/512x512/apps" = ["assets/io.github.philips_stevie.Control.png"]
