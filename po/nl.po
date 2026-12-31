@@ -54,6 +54,34 @@ msgstr "Bluetooth-verbinding verbroken tijdens het instellen."
 msgid "Not connected to the turntable."
 msgstr "Niet verbonden met de platenspeler."
 
+#: src/philips_stevie/ble_errors.py
+msgid "Connected, but the turntable did not finish setting up. Another device — such as the Philips mobile app — may still be connected to it. Disconnect that device, then try again."
+msgstr "Verbonden, maar de platenspeler heeft het instellen niet voltooid. Mogelijk is er nog een ander apparaat — zoals de mobiele Philips-app — mee verbonden. Verbreek de verbinding met dat apparaat en probeer het opnieuw."
+
+#: src/philips_stevie/ble_errors.py
+msgid "Bluetooth error. Check that the turntable is on and that no other device — such as the Philips mobile app — is connected."
+msgstr "Bluetooth-fout. Controleer of de platenspeler aanstaat en of er geen ander apparaat — zoals de mobiele Philips-app — verbonden is."
+
+#: src/philips_stevie/ble_errors.py
+msgid "A Bluetooth operation is already in progress. Please wait a moment and try again."
+msgstr "Er is al een Bluetooth-bewerking bezig. Wacht even en probeer het opnieuw."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable is already connected."
+msgstr "De platenspeler is al verbonden."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable refused access. Press Play/Pause on it to allow this computer, and check that no other device is connected."
+msgstr "De platenspeler heeft toegang geweigerd. Druk op Afspelen/Pauzeren op de platenspeler om deze computer toe te staan en controleer of er geen ander apparaat verbonden is."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable did not answer in time. Check that it is on and nearby."
+msgstr "De platenspeler antwoordde niet op tijd. Controleer of deze aanstaat en in de buurt is."
+
+#: src/philips_stevie/ble_errors.py
+msgid "No Bluetooth adapter is available. Check that Bluetooth is turned on."
+msgstr "Er is geen Bluetooth-adapter beschikbaar. Controleer of Bluetooth is ingeschakeld."
+
 #: src/philips_stevie/cli.py
 msgid "Bluetooth is busy with another connection. Try again in a few seconds."
 msgstr "Bluetooth is bezet door een andere verbinding. Probeer het over enkele seconden opnieuw."
@@ -187,10 +215,24 @@ msgstr "{volume} / {maximum}"
 msgid "{volume} / {maximum} [MUTED]"
 msgstr "{volume} / {maximum} [GEDEMPT]"
 
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+msgid "Standby"
+msgstr "Stand-by"
+
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
 #: src/philips_stevie/win/app.py
 msgid "Turntable"
 msgstr "Platenspeler"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Aan"
+
+#. TRANSLATORS: power state of the turntable, as opposed to standby
+#: src/philips_stevie/cli_core.py
+msgid "Power"
+msgstr "Voeding"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
 #: src/philips_stevie/win/pages/sound.py
@@ -508,8 +550,8 @@ msgid "The preset name cannot be empty."
 msgstr "De naam van de preset mag niet leeg zijn."
 
 #: src/philips_stevie/fota.py
-msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
-msgstr "Het installeren van firmware met deze app is nog nooit op een echte platenspeler getest. Door een mislukte update kan de platenspeler permanent onbruikbaar worden. De officiële Philips-app is de veiligere keuze."
+msgid "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not made or approved by Philips, and the official Philips app remains available."
+msgstr "Het bijwerken van de firmware is een gevoelige handeling. Een onderbreking of fout tijdens de overdracht kan de platenspeler permanent beschadigen. Schakel deze niet uit en schakel Bluetooth niet uit terwijl de update bezig is. Deze app is niet gemaakt of goedgekeurd door Philips, en de officiële Philips-app blijft beschikbaar."
 
 #: src/philips_stevie/fota.py
 msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
@@ -1208,16 +1250,6 @@ msgstr "Kan geen verbinding maken"
 msgid "Searching…"
 msgstr "Zoeken…"
 
-#: src/philips_stevie/ui/connection.py
-#, python-brace-format
-msgid "Bluetooth error: {error}"
-msgstr "Bluetooth-fout: {error}"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Connection failed: {error}"
-msgstr "Verbinding mislukt: {error}"
-
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
 #, python-brace-format
 msgid "Connected to {name}"
@@ -1233,11 +1265,6 @@ msgstr "Bluetooth-verbinding verbroken."
 #: src/philips_stevie/win/pages/device.py
 msgid "Not connected"
 msgstr "Niet verbonden"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Could not send the command over Bluetooth: {error}"
-msgstr "Kan de opdracht niet via Bluetooth verzenden: {error}"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
@@ -1269,36 +1296,8 @@ msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Druk op Afspelen/Pauzeren ({key}) op de platenspeler."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "App"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Dit is een onafhankelijk project. Het is niet gemaakt, goedgekeurd of ondersteund door Philips of TP Vision."
-
-#: src/philips_stevie/ui/device.py
-msgid "About"
-msgstr "Over"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Language"
-msgstr "Taal"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Applies after restart"
-msgstr "Wordt toegepast na opnieuw opstarten"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Automatic (system)"
-msgstr "Automatisch (systeem)"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The language could not be saved."
-msgstr "De taal kan niet worden opgeslagen."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The new language will be used the next time you start the app."
-msgstr "De nieuwe taal wordt gebruikt wanneer u de app de volgende keer start."
 
 #: src/philips_stevie/ui/device.py
 msgid "Firmware updates"
@@ -1441,10 +1440,6 @@ msgstr "Waarschuwing: {message}"
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
 msgstr "Deze versie is al geïnstalleerd, dus een vergelijking van de versies kan niet bewijzen dat de update is geslaagd."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
-msgstr "Schakel de platenspeler en Bluetooth NIET uit totdat de overdracht is voltooid."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Install this firmware update?"
@@ -1646,10 +1641,42 @@ msgstr "Status vernieuwen (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Minimodus (Ctrl+M)"
 
+#: src/philips_stevie/ui/shell.py
+msgid "Main menu"
+msgstr "Hoofdmenu"
+
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Stand-by / Aan/uit"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Language…"
+msgstr "Taal…"
+
+#: src/philips_stevie/ui/shell.py
+msgid "About Stevie Control"
+msgstr "Over Stevie Control"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Taal"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "Wordt toegepast na opnieuw opstarten"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Automatisch (systeem)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "De taal kan niet worden opgeslagen."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "De nieuwe taal wordt gebruikt wanneer u de app de volgende keer start."
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #, python-brace-format
@@ -1659,6 +1686,14 @@ msgstr "Koppeling vereist: druk op de knop Afspelen/Pauzeren ({key}) van de plat
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "I pressed it"
 msgstr "Ik heb gedrukt"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "The turntable is in standby."
+msgstr "De platenspeler staat in stand-by."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Wake"
+msgstr "Activeren"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
 msgid "Full view (Ctrl+M)"
@@ -1793,10 +1828,6 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Minimodus"
-
-#: src/philips_stevie/win/app.py
-msgid "Standby"
-msgstr "Stand-by"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2184,6 +2215,10 @@ msgid "Firmware update"
 msgstr "Firmware-update"
 
 #: src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "App"
+
+#: src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "Versie {version}"
@@ -2262,10 +2297,6 @@ msgid "The preset could not be deleted."
 msgstr "De preset kan niet worden verwijderd."
 
 #: src/philips_stevie/win/widgets.py
-msgid "On"
-msgstr "Aan"
-
-#: src/philips_stevie/win/widgets.py
 msgid "Off"
 msgstr "Uit"
 
@@ -2281,3 +2312,24 @@ msgstr "Volume omhoog"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Equalizercurve: {values}"
+
+#~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+#~ msgstr "Schakel de platenspeler en Bluetooth NIET uit totdat de overdracht is voltooid."
+
+#~ msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+#~ msgstr "Het installeren van firmware met deze app is nog nooit op een echte platenspeler getest. Door een mislukte update kan de platenspeler permanent onbruikbaar worden. De officiële Philips-app is de veiligere keuze."
+
+#~ msgid "About"
+#~ msgstr "Over"
+
+#, python-brace-format
+#~ msgid "Bluetooth error: {error}"
+#~ msgstr "Bluetooth-fout: {error}"
+
+#, python-brace-format
+#~ msgid "Connection failed: {error}"
+#~ msgstr "Verbinding mislukt: {error}"
+
+#, python-brace-format
+#~ msgid "Could not send the command over Bluetooth: {error}"
+#~ msgstr "Kan de opdracht niet via Bluetooth verzenden: {error}"

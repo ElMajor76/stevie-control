@@ -54,6 +54,34 @@ msgstr "初期設定中に Bluetooth 接続が切れました。"
 msgid "Not connected to the turntable."
 msgstr "ターンテーブルに接続していません。"
 
+#: src/philips_stevie/ble_errors.py
+msgid "Connected, but the turntable did not finish setting up. Another device — such as the Philips mobile app — may still be connected to it. Disconnect that device, then try again."
+msgstr "接続しましたが、ターンテーブルのセットアップが完了していません。別の機器（Philips モバイルアプリなど）がまだ接続されている可能性があります。その機器の接続を解除してから、もう一度お試しください。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "Bluetooth error. Check that the turntable is on and that no other device — such as the Philips mobile app — is connected."
+msgstr "Bluetooth エラーです。ターンテーブルの電源が入っていること、ほかの機器（Philips モバイルアプリなど）が接続されていないことを確認してください。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "A Bluetooth operation is already in progress. Please wait a moment and try again."
+msgstr "Bluetooth の処理がすでに実行中です。少し待ってからもう一度お試しください。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable is already connected."
+msgstr "ターンテーブルはすでに接続されています。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable refused access. Press Play/Pause on it to allow this computer, and check that no other device is connected."
+msgstr "ターンテーブルがアクセスを拒否しました。このパソコンを許可するにはターンテーブルの再生/一時停止を押し、ほかの機器が接続されていないことを確認してください。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable did not answer in time. Check that it is on and nearby."
+msgstr "ターンテーブルから時間内に応答がありませんでした。電源が入っていて近くにあることを確認してください。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "No Bluetooth adapter is available. Check that Bluetooth is turned on."
+msgstr "使用できる Bluetooth アダプターがありません。Bluetooth がオンになっていることを確認してください。"
+
 #: src/philips_stevie/cli.py
 msgid "Bluetooth is busy with another connection. Try again in a few seconds."
 msgstr "Bluetooth は別の接続で使用中です。数秒待ってからもう一度お試しください。"
@@ -187,10 +215,24 @@ msgstr "{volume} / {maximum}"
 msgid "{volume} / {maximum} [MUTED]"
 msgstr "{volume} / {maximum} [ミュート中]"
 
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+msgid "Standby"
+msgstr "スタンバイ"
+
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
 #: src/philips_stevie/win/app.py
 msgid "Turntable"
 msgstr "ターンテーブル"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "オン"
+
+#. TRANSLATORS: power state of the turntable, as opposed to standby
+#: src/philips_stevie/cli_core.py
+msgid "Power"
+msgstr "電源"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
 #: src/philips_stevie/win/pages/sound.py
@@ -508,8 +550,8 @@ msgid "The preset name cannot be empty."
 msgstr "プリセット名を空にすることはできません。"
 
 #: src/philips_stevie/fota.py
-msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
-msgstr "このアプリによるファームウェアのインストールは、実際のターンテーブルで一度もテストされていません。更新に失敗すると、ターンテーブルが永久に使用できなくなるおそれがあります。Philips 公式アプリを使用するほうが安全です。"
+msgid "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not made or approved by Philips, and the official Philips app remains available."
+msgstr "ファームウェアの更新は慎重な操作です。転送中に中断やエラーが発生すると、ターンテーブルが修復不能な損傷を受ける可能性があります。更新中は電源を切ったり Bluetooth を無効にしたりしないでください。このアプリは Philips が製造または承認したものではなく、公式の Philips アプリは引き続き利用できます。"
 
 #: src/philips_stevie/fota.py
 msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
@@ -1208,16 +1250,6 @@ msgstr "接続できません"
 msgid "Searching…"
 msgstr "検索しています…"
 
-#: src/philips_stevie/ui/connection.py
-#, python-brace-format
-msgid "Bluetooth error: {error}"
-msgstr "Bluetooth エラー: {error}"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Connection failed: {error}"
-msgstr "接続に失敗しました: {error}"
-
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
 #, python-brace-format
 msgid "Connected to {name}"
@@ -1233,11 +1265,6 @@ msgstr "Bluetooth 接続が切れました。"
 #: src/philips_stevie/win/pages/device.py
 msgid "Not connected"
 msgstr "未接続"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Could not send the command over Bluetooth: {error}"
-msgstr "Bluetooth でコマンドを送信できませんでした: {error}"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
@@ -1269,36 +1296,8 @@ msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "ターンテーブルの再生/一時停止 ({key}) を押してください。"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "アプリ"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "これは独立したプロジェクトです。Philips や TP Vision が作成、承認、サポートしているものではありません。"
-
-#: src/philips_stevie/ui/device.py
-msgid "About"
-msgstr "このアプリについて"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Language"
-msgstr "言語"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Applies after restart"
-msgstr "再起動後に適用されます"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Automatic (system)"
-msgstr "自動 (システム)"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The language could not be saved."
-msgstr "言語を保存できませんでした。"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The new language will be used the next time you start the app."
-msgstr "新しい言語は、次回アプリを起動したときに適用されます。"
 
 #: src/philips_stevie/ui/device.py
 msgid "Firmware updates"
@@ -1440,10 +1439,6 @@ msgstr "警告: {message}"
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
 msgstr "このバージョンはすでにインストールされているため、バージョンの比較では更新が成功したことを証明できません。"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
-msgstr "転送が完了するまで、ターンテーブルの電源や Bluetooth を絶対に切らないでください。"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Install this firmware update?"
@@ -1645,10 +1640,42 @@ msgstr "状態を再読み込み (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "ミニモード (Ctrl+M)"
 
+#: src/philips_stevie/ui/shell.py
+msgid "Main menu"
+msgstr "メインメニュー"
+
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "スタンバイ / 電源"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Language…"
+msgstr "言語…"
+
+#: src/philips_stevie/ui/shell.py
+msgid "About Stevie Control"
+msgstr "Stevie Control について"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "言語"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "再起動後に適用されます"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "自動 (システム)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "言語を保存できませんでした。"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "新しい言語は、次回アプリを起動したときに適用されます。"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #, python-brace-format
@@ -1658,6 +1685,14 @@ msgstr "ペアリングが必要です。このコンピューターを許可す
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "I pressed it"
 msgstr "押しました"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "The turntable is in standby."
+msgstr "ターンテーブルはスタンバイ中です。"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Wake"
+msgstr "起動"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
 msgid "Full view (Ctrl+M)"
@@ -1792,10 +1827,6 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "ミニモード"
-
-#: src/philips_stevie/win/app.py
-msgid "Standby"
-msgstr "スタンバイ"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2178,6 +2209,10 @@ msgid "Firmware update"
 msgstr "ファームウェアの更新"
 
 #: src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "アプリ"
+
+#: src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "バージョン {version}"
@@ -2256,10 +2291,6 @@ msgid "The preset could not be deleted."
 msgstr "プリセットを削除できませんでした。"
 
 #: src/philips_stevie/win/widgets.py
-msgid "On"
-msgstr "オン"
-
-#: src/philips_stevie/win/widgets.py
 msgid "Off"
 msgstr "オフ"
 
@@ -2275,3 +2306,24 @@ msgstr "音量を上げる"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "イコライザーカーブ: {values}"
+
+#~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+#~ msgstr "転送が完了するまで、ターンテーブルの電源や Bluetooth を絶対に切らないでください。"
+
+#~ msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+#~ msgstr "このアプリによるファームウェアのインストールは、実際のターンテーブルで一度もテストされていません。更新に失敗すると、ターンテーブルが永久に使用できなくなるおそれがあります。Philips 公式アプリを使用するほうが安全です。"
+
+#~ msgid "About"
+#~ msgstr "このアプリについて"
+
+#, python-brace-format
+#~ msgid "Bluetooth error: {error}"
+#~ msgstr "Bluetooth エラー: {error}"
+
+#, python-brace-format
+#~ msgid "Connection failed: {error}"
+#~ msgstr "接続に失敗しました: {error}"
+
+#, python-brace-format
+#~ msgid "Could not send the command over Bluetooth: {error}"
+#~ msgstr "Bluetooth でコマンドを送信できませんでした: {error}"

@@ -17,6 +17,7 @@ from ..ble_client import (
     find_cached_philips_device,
     scan_async,
 )
+from ..ble_errors import format_ble_error
 from ..protocol import (
     cmd_auracast_rx_cur_name,
     cmd_auracast_rx_list,
@@ -49,6 +50,9 @@ class ConnectionMixin:
 
     # Vrai de _start_connect_flow()/_start_scan_flow() jusqu'au succès ou à l'échec final.
     _connect_flow_active = False
+    # Dernière erreur D-Bus de connexion rapide, pour l'afficher si le scan de repli
+    # échoue aussi (platine déjà connectée à un autre appareil, p. ex. l'app mobile).
+    _last_connect_error: Exception | None = None
 
     def _later(self, name: str, delay_ms: int, action: Callable[[], object]) -> None:
         """Exécute `action` une fois après le délai ; remplace l'attente de même nom."""
@@ -105,6 +109,7 @@ class ConnectionMixin:
             return
         self._connect_flow_active = True
         self._tried_scan_fallback = False
+        self._last_connect_error = None
         self._set_busy(True, _("Connecting…"))
         try:
             cached = find_cached_philips_device(self.config.last_mac)
@@ -145,6 +150,10 @@ class ConnectionMixin:
         dlg.present(self)
 
     def _on_fast_connect_error(self, _exc: Exception) -> None:
+        # On garde l'erreur réelle : si le scan de repli ne retrouve pas la platine
+        # (typiquement parce qu'elle est déjà connectée à l'app mobile), on l'affichera
+        # au lieu d'un trompeur « platine introuvable ».
+        self._last_connect_error = _exc
         if not self._tried_scan_fallback:
             self._tried_scan_fallback = True
             self._start_scan_flow()
@@ -166,14 +175,20 @@ class ConnectionMixin:
     def _on_scan_error(self, exc: Exception) -> None:
         self._connect_flow_active = False
         self._set_busy(False)
-        self._toast(_("Bluetooth error: {error}").format(error=exc), timeout=5)
+        self._toast(format_ble_error(exc), timeout=6)
 
     def _on_scan_done(self, devices: list[DiscoveredDevice]) -> None:
         matches = [d for d in devices if d.is_philips_match]
         if not matches:
             self._connect_flow_active = False
             self._set_busy(False)
-            self._show_pairing_help_dialog()
+            # La platine n'a pas été vue au scan alors que la connexion rapide avait échoué :
+            # c'est souvent qu'elle est déjà connectée ailleurs (app mobile). On montre la
+            # vraie cause plutôt qu'un « introuvable » trompeur.
+            if self._last_connect_error is not None:
+                self._toast(format_ble_error(self._last_connect_error), timeout=6)
+            else:
+                self._show_pairing_help_dialog()
             return
         target = matches[0]
         self._connected_name = target.display_name
@@ -188,10 +203,11 @@ class ConnectionMixin:
     def _on_connect_error(self, exc: Exception) -> None:
         self._connect_flow_active = False
         self._set_busy(False)
-        self._toast(_("Connection failed: {error}").format(error=exc), timeout=5)
+        self._toast(format_ble_error(exc), timeout=6)
 
     def _on_connected(self) -> None:
         self._connect_flow_active = False
+        self._last_connect_error = None
         self.connect_btn.remove_css_class("suggested-action")
         self._set_busy(False)
         self.info_model_row.set_subtitle(self._connected_name or "Philips TAV3000 (The Stevie)")
@@ -213,14 +229,16 @@ class ConnectionMixin:
         if self.ota.handle_disconnect():
             return
         self._set_controls_sensitive(False)
+        self._standby = False
         self.banner.set_revealed(False)
+        self.standby_banner.set_revealed(False)
         self.connect_btn.add_css_class("suggested-action")
         self._set_busy(False)
         self.info_mac_row.set_subtitle(_("Not connected"))
         self._toast(msg)
 
     def _on_write_error(self, exc: Exception) -> None:
-        self._toast(_("Could not send the command over Bluetooth: {error}").format(error=exc))
+        self._toast(format_ble_error(exc), timeout=6)
 
     def _on_banner_clicked(self, _banner: Adw.Banner) -> None:
         self._send(cmd_connect_permit())

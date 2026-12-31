@@ -2,4 +2,4 @@
 
 __all__ = ["protocol", "ble_client"]
 
-__version__ = "1.0.3"  # même valeur que dans pyproject.toml
+__version__ = "1.0.4"  # même valeur que dans pyproject.toml

@@ -276,7 +276,14 @@ class EventsMixin:
                 if ordered != self._available_sources:
                     self._available_sources = ordered
                     self._rebuild_source_buttons(ordered)
-            if "src_current" in st:
+            if "standby" in st:
+                self._standby = bool(st["standby"])
+            if self._standby:
+                # En veille : aucune source active, on décoche tous les boutons.
+                for bmap in (self._source_buttons, self._compact_source_buttons):
+                    for btn in bmap.values():
+                        btn.set_active(False)
+            elif "src_current" in st:
                 res = self._source_switch.on_reported_source(st["src_current"], time.monotonic())
                 if res == "confirmed":
                     self._cancel_timers("source_poll")

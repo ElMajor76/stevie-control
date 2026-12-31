@@ -54,6 +54,34 @@ msgstr "初始設定期間藍牙連線中斷。"
 msgid "Not connected to the turntable."
 msgstr "未連線到唱盤。"
 
+#: src/philips_stevie/ble_errors.py
+msgid "Connected, but the turntable did not finish setting up. Another device — such as the Philips mobile app — may still be connected to it. Disconnect that device, then try again."
+msgstr "已連線，但唱盤尚未完成設定。可能仍有其他裝置（例如 Philips 手機應用程式）與其連線。請中斷該裝置，然後再試一次。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "Bluetooth error. Check that the turntable is on and that no other device — such as the Philips mobile app — is connected."
+msgstr "藍牙錯誤。請確認唱盤已開機，且沒有其他裝置（例如 Philips 手機應用程式）已連線。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "A Bluetooth operation is already in progress. Please wait a moment and try again."
+msgstr "藍牙操作正在進行中。請稍候再試一次。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable is already connected."
+msgstr "唱盤已連線。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable refused access. Press Play/Pause on it to allow this computer, and check that no other device is connected."
+msgstr "唱盤拒絕了存取。請按唱盤上的播放/暫停以允許這部電腦，並確認沒有其他裝置已連線。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable did not answer in time. Check that it is on and nearby."
+msgstr "唱盤未及時回應。請確認其已開機且在附近。"
+
+#: src/philips_stevie/ble_errors.py
+msgid "No Bluetooth adapter is available. Check that Bluetooth is turned on."
+msgstr "沒有可用的藍牙介面卡。請確認藍牙已開啟。"
+
 #: src/philips_stevie/cli.py
 msgid "Bluetooth is busy with another connection. Try again in a few seconds."
 msgstr "藍牙正由其他連線使用中。請稍候幾秒再試一次。"
@@ -187,10 +215,24 @@ msgstr "{volume} / {maximum}"
 msgid "{volume} / {maximum} [MUTED]"
 msgstr "{volume} / {maximum} [已靜音]"
 
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+msgid "Standby"
+msgstr "待機"
+
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
 #: src/philips_stevie/win/app.py
 msgid "Turntable"
 msgstr "唱盤"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "開啟"
+
+#. TRANSLATORS: power state of the turntable, as opposed to standby
+#: src/philips_stevie/cli_core.py
+msgid "Power"
+msgstr "電源"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
 #: src/philips_stevie/win/pages/sound.py
@@ -508,8 +550,8 @@ msgid "The preset name cannot be empty."
 msgstr "預設集名稱不能空白。"
 
 #: src/philips_stevie/fota.py
-msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
-msgstr "從未在實際的唱盤上測試過以此應用程式安裝韌體。更新失敗可能導致唱盤永久無法使用。使用 Philips 官方應用程式是較安全的選擇。"
+msgid "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not made or approved by Philips, and the official Philips app remains available."
+msgstr "更新韌體是一項敏感的操作。傳輸過程中的中斷或錯誤可能永久損壞唱盤。更新進行期間請勿關機或關閉藍牙。本應用程式並非由 Philips 製作或核准，官方 Philips 應用程式仍可使用。"
 
 #: src/philips_stevie/fota.py
 msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
@@ -1208,16 +1250,6 @@ msgstr "無法連線"
 msgid "Searching…"
 msgstr "正在搜尋…"
 
-#: src/philips_stevie/ui/connection.py
-#, python-brace-format
-msgid "Bluetooth error: {error}"
-msgstr "藍牙錯誤：{error}"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Connection failed: {error}"
-msgstr "連線失敗：{error}"
-
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
 #, python-brace-format
 msgid "Connected to {name}"
@@ -1233,11 +1265,6 @@ msgstr "藍牙連線已中斷。"
 #: src/philips_stevie/win/pages/device.py
 msgid "Not connected"
 msgstr "未連線"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Could not send the command over Bluetooth: {error}"
-msgstr "無法透過藍牙傳送命令：{error}"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
@@ -1269,36 +1296,8 @@ msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "請按下唱盤上的播放/暫停鍵 ({key})。"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "應用程式"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "這是獨立專案，並非由 Philips 或 TP Vision 製作，也未獲得其核可或支援。"
-
-#: src/philips_stevie/ui/device.py
-msgid "About"
-msgstr "關於"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Language"
-msgstr "語言"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Applies after restart"
-msgstr "重新啟動後生效"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Automatic (system)"
-msgstr "自動（系統）"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The language could not be saved."
-msgstr "無法儲存語言設定。"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The new language will be used the next time you start the app."
-msgstr "新語言會在下次啟動應用程式時生效。"
 
 #: src/philips_stevie/ui/device.py
 msgid "Firmware updates"
@@ -1440,10 +1439,6 @@ msgstr "警告：{message}"
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
 msgstr "此版本已安裝，因此比較版本無法證明更新成功。"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
-msgstr "傳輸完成之前，切勿關閉唱盤或藍牙。"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Install this firmware update?"
@@ -1645,10 +1640,42 @@ msgstr "重新整理狀態 (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "迷你模式 (Ctrl+M)"
 
+#: src/philips_stevie/ui/shell.py
+msgid "Main menu"
+msgstr "主選單"
+
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "待機 / 電源"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Language…"
+msgstr "語言…"
+
+#: src/philips_stevie/ui/shell.py
+msgid "About Stevie Control"
+msgstr "關於 Stevie Control"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "語言"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "重新啟動後生效"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "自動（系統）"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "無法儲存語言設定。"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "新語言會在下次啟動應用程式時生效。"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #, python-brace-format
@@ -1658,6 +1685,14 @@ msgstr "需要配對：請按下唱盤上的播放/暫停鍵 ({key}) 以允許�
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "I pressed it"
 msgstr "我已按下"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "The turntable is in standby."
+msgstr "唱盤處於待機狀態。"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Wake"
+msgstr "喚醒"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
 msgid "Full view (Ctrl+M)"
@@ -1792,10 +1827,6 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "迷你模式"
-
-#: src/philips_stevie/win/app.py
-msgid "Standby"
-msgstr "待機"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2178,6 +2209,10 @@ msgid "Firmware update"
 msgstr "韌體更新"
 
 #: src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "應用程式"
+
+#: src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "版本 {version}"
@@ -2256,10 +2291,6 @@ msgid "The preset could not be deleted."
 msgstr "無法刪除預設集。"
 
 #: src/philips_stevie/win/widgets.py
-msgid "On"
-msgstr "開啟"
-
-#: src/philips_stevie/win/widgets.py
 msgid "Off"
 msgstr "關閉"
 
@@ -2275,3 +2306,24 @@ msgstr "提高音量"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "等化器曲線：{values}"
+
+#~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+#~ msgstr "傳輸完成之前，切勿關閉唱盤或藍牙。"
+
+#~ msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+#~ msgstr "從未在實際的唱盤上測試過以此應用程式安裝韌體。更新失敗可能導致唱盤永久無法使用。使用 Philips 官方應用程式是較安全的選擇。"
+
+#~ msgid "About"
+#~ msgstr "關於"
+
+#, python-brace-format
+#~ msgid "Bluetooth error: {error}"
+#~ msgstr "藍牙錯誤：{error}"
+
+#, python-brace-format
+#~ msgid "Connection failed: {error}"
+#~ msgstr "連線失敗：{error}"
+
+#, python-brace-format
+#~ msgid "Could not send the command over Bluetooth: {error}"
+#~ msgstr "無法透過藍牙傳送命令：{error}"

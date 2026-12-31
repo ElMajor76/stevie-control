@@ -313,6 +313,32 @@ class PairingBanner(QFrame):
         )
 
 
+class StandbyBanner(QFrame):
+    """Bandeau discret indiquant que la platine est en veille, avec un bouton « Réveiller »."""
+
+    def __init__(self, controller: Controller, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("standbyBanner")
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setSpacing(10)
+        icon = IconWidget(InfoBarIcon.INFORMATION)
+        icon.setFixedSize(16, 16)
+        layout.addWidget(icon)
+        self.label = WrapLabel(_("The turntable is in standby."))
+        layout.addWidget(self.label, 1)
+        self.button = TextButton(_("Wake"))
+        self.button.clicked.connect(lambda: controller.remote_key("POWER"))
+        layout.addWidget(self.button)
+        self.hide()
+
+    def apply_theme(self, dark: bool) -> None:
+        colors = ("#1d3344", "#2a4a63") if dark else ("#e5f1fb", "#c2ddf5")
+        self.setStyleSheet(
+            f"#standbyBanner {{ background: {colors[0]}; border: 1px solid {colors[1]}; border-radius: 6px; }}"
+        )
+
+
 class MainWindow(FluentWidget):
     """Fenêtre principale : barre latérale, sections, mode Mini et raccourcis."""
 
@@ -361,6 +387,8 @@ class MainWindow(FluentWidget):
         banner_box.setContentsMargins(8, 0, 8, 0)
         self.banner = PairingBanner(self.controller)
         banner_box.addWidget(self.banner)
+        self.standby_banner = StandbyBanner(self.controller)
+        banner_box.addWidget(self.standby_banner)
         root.addLayout(banner_box)
 
         self.root_stack = QStackedWidget()
@@ -462,6 +490,7 @@ class MainWindow(FluentWidget):
     def _apply_theme(self) -> None:
         dark = isDarkTheme()
         self.banner.apply_theme(dark)
+        self.standby_banner.apply_theme(dark)
         fill, line = ("rgba(255,255,255,0.04)", "rgba(255,255,255,0.08)") if dark else (
             "rgba(255,255,255,0.55)", "rgba(0,0,0,0.08)")
         self.content.setStyleSheet(
@@ -502,17 +531,26 @@ class MainWindow(FluentWidget):
             self._fit_compact()
 
     def _fit_compact(self) -> None:
-        """Taille du mode Mini, agrandie de la hauteur du bandeau s'il est affiché."""
-        extra = self.banner.heightForWidth(COMPACT_SIZE.width() - 16) if self.controller.pairing else 0
+        """Taille du mode Mini, agrandie de la hauteur du ou des bandeaux affichés."""
+        width = COMPACT_SIZE.width() - 16
+        extra = 0
+        if self.controller.pairing:
+            extra += self.banner.heightForWidth(width)
+        if self.standby_banner.isVisible():
+            extra += self.standby_banner.heightForWidth(width)
         self.resize(COMPACT_SIZE.width(), COMPACT_SIZE.height() + max(0, extra))
 
     def _update_titles(self) -> None:
         st = self.controller.state
         if self.controller.connected:
-            text = f"{isolate(st.name or 'The Stevie')} • {isolate(source_label(st.source))}"
+            label = _("Standby") if st.standby else source_label(st.source)
+            text = f"{isolate(st.name or 'The Stevie')} • {isolate(label)}"
         else:
             text = _("Not connected")
         self.subtitle_label.setText(text)
+        self.standby_banner.setVisible(self.controller.connected and st.standby and not self.controller.ota.is_active)
+        if self._compact:
+            self._fit_compact()
 
     def select_section(self, key: str) -> None:
         if key not in self.pages:

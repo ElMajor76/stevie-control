@@ -794,10 +794,24 @@ class ConnectionFlowTest(BleTestCase):
         self.assertEqual(self.bus.calls.count("StartDiscovery"), 1)
         self.assertFalse(self.win._connect_flow_active or self.win._busy)
 
-    def test_nothing_found_shows_help_and_allows_retry(self) -> None:
+    def test_connect_error_is_shown_when_scan_finds_nothing(self) -> None:
+        # La connexion rapide échoue, puis le scan ne retrouve pas la platine : on affiche
+        # la vraie cause (erreur Bluetooth), pas un trompeur « introuvable ».
         self.bus.fail("Connect", "Failed")
         with mock.patch("philips_stevie.ui.connection.scan_async") as scan:
             self.win._start_connect_flow()
+            self.assertTrue(self.pump(lambda: scan.called))
+            scan.call_args.kwargs["on_done"]([])
+        self.help.assert_not_called()
+        self.win._toast.assert_called_once()
+        self.assertFalse(self.win._connect_flow_active or self.win._busy)
+
+    def test_nothing_found_without_prior_error_shows_help(self) -> None:
+        # Sans erreur de connexion préalable (aucun appareil en cache), une platine
+        # introuvable reste traitée par l'aide à l'association.
+        self.win._last_connect_error = None
+        with mock.patch("philips_stevie.ui.connection.scan_async") as scan:
+            self.win._start_scan_flow()
             self.assertTrue(self.pump(lambda: scan.called))
             scan.call_args.kwargs["on_done"]([])
         self.help.assert_called_once()

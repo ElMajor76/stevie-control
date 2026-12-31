@@ -88,7 +88,7 @@ class CompactView(PageBase):
 
     def sync(self) -> None:
         ctl = self.controller
-        source = source_label(ctl.state.source)
+        source = _("Standby") if ctl.state.standby else source_label(ctl.state.source)
         subtitle, action = {
             "connected": (source, _("Disconnect")),
             "connecting": (_("Connecting…"), _("Cancel connection")),

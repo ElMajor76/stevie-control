@@ -767,7 +767,9 @@ class SourcePills(ChoicePills):
     def sync(self) -> None:
         state = self._controller.state
         self.set_options([(s, source_label(s)) for s in state.sources if s in SOURCE_IDS])
-        self.set_current(state.source)
+        # En veille : aucune source active, on ne coche aucune pastille (les sources restent
+        # cliquables et réveillent la platine sur la source choisie).
+        self.set_current(None if state.standby else state.source)
         self.setEnabled(self._controller.controls_allowed and not self._controller.source_switching)
 
     def _on_picked(self, name: object) -> None:

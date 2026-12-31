@@ -274,10 +274,14 @@ class DevicePageTest(WindowCase):
         dialog.consent.box.click()
         dialog.yesButton.click()
 
-    def test_warning_is_always_visible(self) -> None:
-        self.assertEqual(self.page.warning_label.text(), _(fota.FIRMWARE_WARNING))
-        self.client.lose_link()
-        self.assertTrue(self.page.warning_label.isVisible())
+    def test_warning_is_shown_in_the_confirmation_popup(self) -> None:
+        # L'avertissement n'est plus un bloc permanent, mais apparaît dans le pop-up de confirmation.
+        self.assertFalse(hasattr(self.page, "warning_label"))
+        path = self.tmp / "TAV3000_V56_.bin"
+        path.write_bytes(make_image())
+        self.page.confirm_and_start(path, None)
+        self.assertIn(_(fota.FIRMWARE_WARNING), self.page._dialog.content)
+        self.page._dialog.reject()
 
     def test_check_asks_once_per_session(self) -> None:
         self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.55"})
@@ -444,7 +448,7 @@ class FirmwareOffTest(WindowCase):
         self.connect()
         self.win.select_section("device")
         page = self.win.pages["device"]
-        for name in ("check_btn", "install_btn", "local_btn", "warning_label", "ota_box"):
+        for name in ("check_btn", "install_btn", "local_btn", "ota_box"):
             self.assertFalse(hasattr(page, name), name)
         self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.55"})
         self.assertEqual(page.fw_short_label.text(), "00.00.55")

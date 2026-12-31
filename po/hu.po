@@ -54,6 +54,34 @@ msgstr "A Bluetooth-kapcsolat megszakadt a beállítás közben."
 msgid "Not connected to the turntable."
 msgstr "Nincs kapcsolat a lemezjátszóval."
 
+#: src/philips_stevie/ble_errors.py
+msgid "Connected, but the turntable did not finish setting up. Another device — such as the Philips mobile app — may still be connected to it. Disconnect that device, then try again."
+msgstr "Csatlakoztatva, de a lemezjátszó nem fejezte be a beállítást. Lehet, hogy egy másik eszköz — például a Philips mobilalkalmazás — még csatlakozik hozzá. Válassza le azt az eszközt, majd próbálja újra."
+
+#: src/philips_stevie/ble_errors.py
+msgid "Bluetooth error. Check that the turntable is on and that no other device — such as the Philips mobile app — is connected."
+msgstr "Bluetooth-hiba. Ellenőrizze, hogy a lemezjátszó be van-e kapcsolva, és hogy nincs-e másik eszköz — például a Philips mobilalkalmazás — csatlakoztatva."
+
+#: src/philips_stevie/ble_errors.py
+msgid "A Bluetooth operation is already in progress. Please wait a moment and try again."
+msgstr "Egy Bluetooth-művelet már folyamatban van. Várjon egy pillanatot, és próbálja újra."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable is already connected."
+msgstr "A lemezjátszó már csatlakoztatva van."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable refused access. Press Play/Pause on it to allow this computer, and check that no other device is connected."
+msgstr "A lemezjátszó megtagadta a hozzáférést. Nyomja meg rajta a lejátszás/szünet gombot a számítógép engedélyezéséhez, és ellenőrizze, hogy nincs-e másik eszköz csatlakoztatva."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable did not answer in time. Check that it is on and nearby."
+msgstr "A lemezjátszó nem válaszolt időben. Ellenőrizze, hogy be van-e kapcsolva és a közelben van-e."
+
+#: src/philips_stevie/ble_errors.py
+msgid "No Bluetooth adapter is available. Check that Bluetooth is turned on."
+msgstr "Nincs elérhető Bluetooth-adapter. Ellenőrizze, hogy a Bluetooth be van-e kapcsolva."
+
 #: src/philips_stevie/cli.py
 msgid "Bluetooth is busy with another connection. Try again in a few seconds."
 msgstr "A Bluetooth egy másik kapcsolattal van elfoglalva. Próbálja újra néhány másodperc múlva."
@@ -187,10 +215,24 @@ msgstr "{volume} / {maximum}"
 msgid "{volume} / {maximum} [MUTED]"
 msgstr "{volume} / {maximum} [NÉMÍTVA]"
 
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+msgid "Standby"
+msgstr "Készenlét"
+
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
 #: src/philips_stevie/win/app.py
 msgid "Turntable"
 msgstr "Lemezjátszó"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Be"
+
+#. TRANSLATORS: power state of the turntable, as opposed to standby
+#: src/philips_stevie/cli_core.py
+msgid "Power"
+msgstr "Áramellátás"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
 #: src/philips_stevie/win/pages/sound.py
@@ -508,8 +550,8 @@ msgid "The preset name cannot be empty."
 msgstr "Az előbeállítás neve nem lehet üres."
 
 #: src/philips_stevie/fota.py
-msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
-msgstr "A firmware telepítését ezzel az alkalmazással még soha nem próbálták ki valódi lemezjátszón. Egy sikertelen frissítés véglegesen használhatatlanná teheti a készüléket. A hivatalos Philips alkalmazás a biztonságosabb választás."
+msgid "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not made or approved by Philips, and the official Philips app remains available."
+msgstr "A firmware frissítése érzékeny művelet. Az átvitel közbeni megszakítás vagy hiba véglegesen károsíthatja a lemezjátszót. Ne kapcsolja ki, és ne tiltsa le a Bluetootht, amíg a frissítés folyamatban van. Ezt az alkalmazást nem a Philips készítette vagy hagyta jóvá, és a hivatalos Philips alkalmazás továbbra is elérhető."
 
 #: src/philips_stevie/fota.py
 msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
@@ -1208,16 +1250,6 @@ msgstr "Nem lehet csatlakozni"
 msgid "Searching…"
 msgstr "Keresés…"
 
-#: src/philips_stevie/ui/connection.py
-#, python-brace-format
-msgid "Bluetooth error: {error}"
-msgstr "Bluetooth-hiba: {error}"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Connection failed: {error}"
-msgstr "Sikertelen csatlakozás: {error}"
-
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
 #, python-brace-format
 msgid "Connected to {name}"
@@ -1233,11 +1265,6 @@ msgstr "A Bluetooth-kapcsolat megszakadt."
 #: src/philips_stevie/win/pages/device.py
 msgid "Not connected"
 msgstr "Nincs kapcsolat"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Could not send the command over Bluetooth: {error}"
-msgstr "Nem sikerült elküldeni a parancsot Bluetooth-on: {error}"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
@@ -1269,36 +1296,8 @@ msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Nyomja meg a lemezjátszó lejátszás/szünet gombját ({key})."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Alkalmazás"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Ez egy független projekt. Sem a Philips, sem a TP Vision nem készítette, nem hagyta jóvá és nem támogatja."
-
-#: src/philips_stevie/ui/device.py
-msgid "About"
-msgstr "Névjegy"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Language"
-msgstr "Nyelv"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Applies after restart"
-msgstr "Újraindítás után lép érvénybe"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Automatic (system)"
-msgstr "Automatikus (rendszer)"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The language could not be saved."
-msgstr "A nyelvet nem sikerült menteni."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The new language will be used the next time you start the app."
-msgstr "Az új nyelv az alkalmazás következő indításakor lép érvénybe."
 
 #: src/philips_stevie/ui/device.py
 msgid "Firmware updates"
@@ -1441,10 +1440,6 @@ msgstr "Figyelem: {message}"
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
 msgstr "Ez a verzió már telepítve van, ezért a verziók összehasonlítása nem bizonyíthatja, hogy a frissítés sikerült."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
-msgstr "NE kapcsolja ki se a lemezjátszót, se a Bluetooth-t, amíg az átvitel be nem fejeződött."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Install this firmware update?"
@@ -1646,10 +1641,42 @@ msgstr "Állapot frissítése (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mini mód (Ctrl+M)"
 
+#: src/philips_stevie/ui/shell.py
+msgid "Main menu"
+msgstr "Főmenü"
+
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Készenlét / bekapcsolás"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Language…"
+msgstr "Nyelv…"
+
+#: src/philips_stevie/ui/shell.py
+msgid "About Stevie Control"
+msgstr "A Stevie Control névjegye"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Nyelv"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "Újraindítás után lép érvénybe"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Automatikus (rendszer)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "A nyelvet nem sikerült menteni."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "Az új nyelv az alkalmazás következő indításakor lép érvénybe."
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #, python-brace-format
@@ -1659,6 +1686,14 @@ msgstr "Párosítás szükséges: a számítógép engedélyezéséhez nyomja me
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "I pressed it"
 msgstr "Megnyomtam"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "The turntable is in standby."
+msgstr "A lemezjátszó készenléti állapotban van."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Wake"
+msgstr "Felébresztés"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
 msgid "Full view (Ctrl+M)"
@@ -1793,10 +1828,6 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mini mód"
-
-#: src/philips_stevie/win/app.py
-msgid "Standby"
-msgstr "Készenlét"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2184,6 +2215,10 @@ msgid "Firmware update"
 msgstr "Firmware-frissítés"
 
 #: src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "Alkalmazás"
+
+#: src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "Verzió: {version}"
@@ -2262,10 +2297,6 @@ msgid "The preset could not be deleted."
 msgstr "Az előbeállítást nem sikerült törölni."
 
 #: src/philips_stevie/win/widgets.py
-msgid "On"
-msgstr "Be"
-
-#: src/philips_stevie/win/widgets.py
 msgid "Off"
 msgstr "Ki"
 
@@ -2281,3 +2312,24 @@ msgstr "Hangerő növelése"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Hangszínszabályzó görbéje: {values}"
+
+#~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+#~ msgstr "NE kapcsolja ki se a lemezjátszót, se a Bluetooth-t, amíg az átvitel be nem fejeződött."
+
+#~ msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+#~ msgstr "A firmware telepítését ezzel az alkalmazással még soha nem próbálták ki valódi lemezjátszón. Egy sikertelen frissítés véglegesen használhatatlanná teheti a készüléket. A hivatalos Philips alkalmazás a biztonságosabb választás."
+
+#~ msgid "About"
+#~ msgstr "Névjegy"
+
+#, python-brace-format
+#~ msgid "Bluetooth error: {error}"
+#~ msgstr "Bluetooth-hiba: {error}"
+
+#, python-brace-format
+#~ msgid "Connection failed: {error}"
+#~ msgstr "Sikertelen csatlakozás: {error}"
+
+#, python-brace-format
+#~ msgid "Could not send the command over Bluetooth: {error}"
+#~ msgstr "Nem sikerült elküldeni a parancsot Bluetooth-on: {error}"

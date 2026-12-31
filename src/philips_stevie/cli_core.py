@@ -515,6 +515,7 @@ def _fetch_state_dict(ctx: Context, require_state: bool = True) -> dict:
         "name": dev.display_name,
         "mac": dev.address,
         "source": src,
+        "standby": st.get("standby"),
         # Destiné aux programmes : jamais traduit.
         "source_label": SOURCE_LABELS.get(src, src) if src else None,
         "volume": st.get("volume"),
@@ -566,9 +567,17 @@ def _cmd_status(args: argparse.Namespace, ctx: Context) -> int:
         print(json.dumps(info, indent=2, ensure_ascii=False))
         return 0
     volume = _("{volume} / {maximum} [MUTED]") if info["mute"] else _("{volume} / {maximum}")
+    if info["source"]:
+        source_value = f"{_(info['source_label'])} ({info['source']})"
+    elif info["standby"]:
+        source_value = _("Standby")
+    else:
+        source_value = _unknown()
     rows = [
         (_("Turntable"), f"{info['name']} ({info['mac']})"),
-        (_("Source"), f"{_(info['source_label'])} ({info['source']})" if info["source"] else _unknown()),
+        # TRANSLATORS: power state of the turntable, as opposed to standby
+        (_("Power"), _("Standby") if info["standby"] else _("On")),
+        (_("Source"), source_value),
         (_("Volume"), volume.format(volume=info["volume"], maximum=info["volume_max"])),
         (_("Bass"), _db_text(info["bass_db"])),
         (_("Treble"), _db_text(info["treble_db"])),

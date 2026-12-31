@@ -22,8 +22,8 @@ from ..fota import (
 from ..protocol import cmd_get_fw_version, cmd_get_system_value2
 from ..source_switch import LE_AUDIO_REREAD_MS
 from .. import __version__, fota
-from ..i18n import AUTO, LANGUAGES, N_, _, ngettext
-from .common import APP_NAME, PLAY_PAUSE_GLYPH, _button, _format_percent, _group, _tip_if_cut, _wrap_scroll
+from ..i18n import N_, _, ngettext
+from .common import APP_NAME, PLAY_PAUSE_GLYPH, _button, _format_percent, _group, _wrap_scroll
 
 
 def Gio_ListStore_filter(filt: Gtk.FileFilter) -> Gio.ListStore:
@@ -81,54 +81,10 @@ class DevicePageMixin:
         if fota.FIRMWARE_UPDATE_ENABLED:
             self._build_firmware_group()
             box.append(self.fw_group)
-        box.append(self._build_app_group())
 
         clamp = Adw.Clamp(maximum_size=540, tightening_threshold=380)
         clamp.set_child(box)
         return _wrap_scroll(clamp)
-
-    def _build_app_group(self) -> Adw.PreferencesGroup:
-        """Mention non officielle, langue et « À propos »."""
-        group = _group(
-            _("App"),
-            _("This is an independent project. It is not made, approved or supported by Philips or TP Vision."),
-        )
-        about_row = Adw.ActionRow(title=APP_NAME, subtitle=_(UNOFFICIAL_NOTICE), use_markup=False)
-        about_btn = _button(_("About"))
-        about_btn.set_valign(Gtk.Align.CENTER)
-        about_btn.connect("clicked", lambda _b: self._show_about_dialog())
-        about_row.add_suffix(about_btn)
-        group.add(about_row)
-
-        self._language_codes = [AUTO, *LANGUAGES]
-        self.language_row = Adw.ComboRow(
-            title=_("Language"),
-            subtitle=_("Applies after restart"),
-            model=Gtk.StringList.new([_("Automatic (system)"), *LANGUAGES.values()]),
-            use_markup=False,
-            expression=Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"),
-            enable_search=True,
-        )
-        _tip_if_cut(self.language_row)
-        self._select_language_row()
-        self.language_row.connect("notify::selected", self._on_language_selected)
-        group.add(self.language_row)
-        return group
-
-    def _select_language_row(self) -> None:
-        code = self.config.language
-        self.language_row.set_selected(self._language_codes.index(code) if code in self._language_codes else 0)
-
-    def _on_language_selected(self, row: Adw.ComboRow, _pspec) -> None:
-        idx = row.get_selected()
-        if idx >= len(self._language_codes) or self._language_codes[idx] == self.config.language:
-            return
-        try:
-            self.config.language = self._language_codes[idx]
-        except OSError:
-            self._toast(_("The language could not be saved."))
-            return
-        self._toast(_("The new language will be used the next time you start the app."), timeout=5)
 
     def _show_about_dialog(self) -> None:
         notice = _("This is an independent project. It is not made, approved or supported by Philips or TP Vision.")
@@ -144,9 +100,6 @@ class DevicePageMixin:
     def _build_firmware_group(self) -> None:
         self._fw_check_agreed = False  # accord demandé une fois par session
         self.fw_group = _group(_("Firmware updates"))
-        self.fw_warning_row = Adw.ActionRow(title=_(fota.FIRMWARE_WARNING), use_markup=False)
-        self.fw_warning_row.add_prefix(Gtk.Image.new_from_icon_name("dialog-warning-symbolic"))
-        self.fw_group.add(self.fw_warning_row)
         self.fota_status_row = Adw.ActionRow(
             title=_("Official Philips server"),
             subtitle=_("Click “Check” to look for updates."),
@@ -376,7 +329,7 @@ class DevicePageMixin:
             lines.append(
                 _("This version is already installed, so comparing versions cannot prove that the update succeeded.")
             )
-        lines += ["", _("Do NOT turn off the turntable or Bluetooth until the transfer is complete.")]
+        lines += ["", _(fota.FIRMWARE_WARNING)]
         body = "\n".join(lines)
         dlg = Adw.AlertDialog(heading=_("Install this firmware update?"), body=body)
         dlg.add_response("cancel", _("Cancel"))

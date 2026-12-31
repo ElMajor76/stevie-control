@@ -27,6 +27,7 @@ except ImportError:
     raise unittest.SkipTest("PySide6 n'est pas installé") from None
 
 from philips_stevie import fota, protocol as p  # noqa: E402
+from philips_stevie.ble_errors import format_ble_error  # noqa: E402
 from philips_stevie.config import ConfigStore  # noqa: E402
 from philips_stevie.win import controller as ctl_mod  # noqa: E402
 from philips_stevie.win.ble import ConnectFailedError, DeviceNotFoundError  # noqa: E402
@@ -264,7 +265,7 @@ class ConnectionTest(ControllerCase):
         self.assertEqual(missing, ["Platine introuvable"])
         self.ctl.start_connection()
         self.client.refuse(ConnectFailedError("refus"))
-        self.assertEqual(self.toasts, [("Échec de connexion : refus", "error")])
+        self.assertEqual(self.toasts, [(format_ble_error(ConnectFailedError("refus")), "error")])
         self.assertEqual(self.ctl.connection, "disconnected")
 
     def test_pairing(self) -> None:
@@ -293,10 +294,11 @@ class ConnectionTest(ControllerCase):
 
     def test_write_error_burst_is_one_message(self) -> None:
         self.connect()
+        self.toasts.clear()  # on ignore le toast de connexion réussie
         for _ in range(5):
             in_thread(self.client.on_write_error, OSError("coupé"))
         pump()
-        self.assertEqual(sum("coupé" in m for m, _ in self.toasts), 1)
+        self.assertEqual(self.toasts, [(format_ble_error(OSError("coupé")), "error")])
 
 
 class StateTest(ControllerCase):
@@ -360,6 +362,26 @@ class StateTest(ControllerCase):
         sys3[122] = 2
         self.ctl.handle_event({"type": "sys3", "raw": bytes(sys3)})
         self.assertEqual((st.volume, st.bt_out_enabled), (9, True))
+
+    def test_standby_state(self) -> None:
+        def sys2(ctrl_lo: int, ctrl_hi: int) -> bytes:
+            raw = bytearray(260)
+            raw[26], raw[28], raw[30] = 32, 7, 2
+            raw[100:102] = (8 | 64).to_bytes(2, "little")
+            raw[114:116] = bytes([5, 0])
+            raw[102:104] = ctrl_lo.to_bytes(2, "little")
+            raw[116:118] = bytes([ctrl_hi, 0])
+            return bytes(raw)
+
+        # Source active (PHONO = 0x048000).
+        self.ctl.handle_event({"type": "sys2", "raw": sys2(0x8000, 4)})
+        self.assertFalse(self.ctl.state.standby)
+        self.assertEqual(self.ctl.state.source, "PHONO")
+
+        # Veille : ctrl_32 == 0. On ne touche pas à la source active mémorisée.
+        self.ctl.handle_event({"type": "sys2", "raw": sys2(0, 0)})
+        self.assertTrue(self.ctl.state.standby)
+        self.assertEqual(self.ctl.state.source, "PHONO")
 
     def test_volume_is_debounced_and_ignores_old_echo(self) -> None:
         for value in (3, 4, 5):

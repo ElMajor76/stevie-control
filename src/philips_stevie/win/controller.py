@@ -16,6 +16,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 
+from ..ble_errors import format_ble_error
 from ..fota import BleOtaManager
 from ..i18n import _
 from ..protocol import (
@@ -105,6 +106,7 @@ class DeviceState:
     volume_max: int = 32
     muted: bool = False
     source: str = "PHONO"
+    standby: bool = False
     sources: list[str] = field(default_factory=lambda: list(DEFAULT_SOURCES))
     eq_type: int = 1
     eq_target: int = EQ_CUSTOM_BIT
@@ -354,7 +356,7 @@ class Controller(QObject):
         if isinstance(exc, DeviceNotFoundError):
             self.device_not_found.emit(str(exc) or _("Turntable not found"))
         else:
-            self.toast.emit(_("Connection failed: {error}").format(error=exc), "error")
+            self.toast.emit(format_ble_error(exc), "error")
 
     def _on_disconnect_timeout(self) -> None:
         log.warning("Le transport n'a pas confirmé la déconnexion")
@@ -383,7 +385,7 @@ class Controller(QObject):
         now = time.monotonic()
         if not self._closed and now - self._last_write_error > 3.0:  # une rafale = un message
             self._last_write_error = now
-            self.toast.emit(_("Could not send the command over Bluetooth: {error}").format(error=exc), "error")
+            self.toast.emit(format_ble_error(exc), "error")
 
     def confirm_pairing(self) -> None:
         """Bouton « J'ai appuyé » du bandeau d'association."""
@@ -554,6 +556,12 @@ class Controller(QObject):
             self._begin_source_switch(REMOTE_SOURCE_MAP[name], cmd_remote_key(code))
             return
         self.send(cmd_remote_key(code, long_press=long_press))
+        if name == "POWER" and not long_press:
+            # POWER réveille (ou endort) la platine : on relit l'état en deux temps, le réveil
+            # pouvant être un peu lent. Les relectures sont abandonnées si la connexion change.
+            n = self._attempt
+            for delay in (800, 2000):
+                QTimer.singleShot(delay, self, lambda n=n: self.refresh() if n == self._attempt else None)
 
     def apply_preset(self, name: str) -> None:
         preset = self.config.get_eq_presets().get(name)
@@ -708,7 +716,9 @@ class Controller(QObject):
         if names:
             st.sources = [s for s in DEFAULT_SOURCES if s in names]
             st.sources += [s for s in names if s not in st.sources]
-        if "src_current" in new:
+        if "standby" in new:
+            st.standby = bool(new["standby"])
+        if not st.standby and "src_current" in new:
             if self._source_switch.on_reported_source(new["src_current"], time.monotonic()) == "confirmed":
                 self._source_poll_timer.stop()
             st.source = self._source_switch.displayed

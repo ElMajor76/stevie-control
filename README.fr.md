@@ -32,7 +32,7 @@ Seule la TAV3000 a été testée.
 ## Mise à jour du firmware : à lire avant tout
 
 > [!WARNING]
-> **L'installation d'un firmware avec cette application n'a jamais été essayée sur une vraie platine, seulement en simulation. Une mise à jour ratée peut rendre la platine définitivement inutilisable.** L'application officielle Philips est le choix le plus sûr.
+> **La mise à jour du firmware est une opération sensible. Une coupure ou une erreur pendant le transfert peut endommager définitivement la platine. Ne l'éteignez pas et ne coupez pas le Bluetooth pendant la mise à jour.** Cette application n'est ni conçue ni approuvée par Philips, et l'application officielle Philips reste disponible.
 
 - La recherche d'une mise à jour envoie l'adresse Bluetooth de la platine, son modèle et sa version de firmware à un serveur utilisé par l'application officielle (`prod.tpvdevices.com`). L'application ne le fait que si vous le demandez.
 - Si vous installez tout de même une mise à jour, n'éteignez ni la platine ni le Bluetooth avant la fin.

@@ -170,16 +170,6 @@ class DevicePage(QWidget):
 
     def _build_firmware_card(self) -> Card:
         fw_card = Card((12, 10, 12, 10), spacing=10)
-        warning = QWidget()
-        warning_row = QHBoxLayout(warning)
-        warning_row.setContentsMargins(0, 0, 0, 0)
-        warning_row.setSpacing(10)
-        warning_icon = IconWidget(InfoBarIcon.WARNING)
-        warning_icon.setFixedSize(18, 18)
-        self.warning_label = WrapLabel(_(fota.FIRMWARE_WARNING))
-        warning_row.addWidget(warning_icon, 0, Qt.AlignmentFlag.AlignTop)
-        warning_row.addWidget(self.warning_label, 1)
-        fw_card.add(warning)
 
         self.check_btn = TextButton(FluentIcon.SYNC, _("Check"))
         self.check_btn.clicked.connect(self.ask_check)
@@ -489,7 +479,7 @@ class DevicePage(QWidget):
                     "This version is already installed, so comparing versions cannot prove that the update succeeded."
                 )
             )
-        lines += ["", _("Do NOT turn off the turntable or Bluetooth until the transfer is complete.")]
+        lines += ["", _(fota.FIRMWARE_WARNING)]
         dialog = self._open_dialog(
             _("Install this firmware update?"),
             "\n".join(lines),

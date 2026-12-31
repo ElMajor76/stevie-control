@@ -46,8 +46,9 @@ FIRMWARE_UPDATE_ENABLED = os.environ.get("STEVIE_FIRMWARE_UPDATE") != "0"
 
 # Avertissements communs à Linux, Windows et la CLI, à traduire par `_()` au moment de l'affichage.
 FIRMWARE_WARNING = N_(
-    "Installing firmware with this app has never been tested on a real turntable. A failed update could make it "
-    "permanently unusable. The official Philips app is the safer choice."
+    "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently "
+    "damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not "
+    "made or approved by Philips, and the official Philips app remains available."
 )
 FIRMWARE_CHECK_NOTICE = N_(
     "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. "

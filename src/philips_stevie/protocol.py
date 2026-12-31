@@ -977,7 +977,13 @@ def decode_system_state(
         state["src_list_32"] = hex(list_32)
         state["src_list_names"] = decode_source_mask(list_32)
         state["src_ctrl_32"] = hex(ctrl_32)
-        state["src_current"] = SOURCE_NAMES_BY_ID.get(ctrl_32, f"0x{ctrl_32:08x}")
+        # ctrl_32 == 0 : la platine est en veille (FUNC_IDLE). On le détecte passivement
+        # sans la réveiller. On n'expose alors PAS src_current : tous les consommateurs
+        # testent `"src_current" in st` avant de l'utiliser, donc la dernière source connue
+        # reste affichée, aucun faux bouton ne s'active et SourceSwitch n'est pas pollué.
+        state["standby"] = ctrl_32 == 0
+        if ctrl_32 != 0:
+            state["src_current"] = SOURCE_NAMES_BY_ID.get(ctrl_32, f"0x{ctrl_32:08x}")
     if (b := _slice(sys2, 120, 4)) is not None:
         state["sound_style_ext_raw"] = b.hex(" ")
         list_mask = u16(b[:2]) or 0

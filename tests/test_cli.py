@@ -48,8 +48,9 @@ def sys_frame(cmd: int, size: int, fields: dict[int, bytes]) -> bytes:
     return build_frame(16, 3, cmd, ext=bytes(raw[12:-1]))
 
 
-def sys2(volume: int = 10, mute: int = 2, source: str = "PHONO") -> bytes:
-    src = SOURCE_IDS[source].to_bytes(4, "little")
+def sys2(volume: int = 10, mute: int = 2, source: str | None = "PHONO") -> bytes:
+    # source=None : ctrl_32 vaut 0, c'est-à-dire la veille (FUNC_IDLE).
+    src = (SOURCE_IDS[source] if source else 0).to_bytes(4, "little")
     return sys_frame(82, 281, {
         18: b"\x9f\x10", 20: b"\x66\x66\x66\x06", 24: b"\x04\x10", 26: b"\x20\x00",
         28: bytes([volume, 0]), 30: bytes([mute, 0]), 40: b"\x06\x00", 42: b"\x06\x00",
@@ -285,11 +286,24 @@ class UnreadableStateTests(CliTestCase):
     def test_status(self) -> None:
         code, out, _err = self.run_cli("status")
         self.assertEqual(code, 0)
-        self.assertIn("Volume    : 10 / 32", out)
-        self.assertIn("BT Out    : inconnu", out)
+        self.assertRegex(out, r"Volume\s+: 10 / 32")
+        self.assertRegex(out, r"BT Out\s+: inconnu")
+        self.assertRegex(out, r"Alimentation\s+: Activé")
         self.assertNotIn("None", out)
         code, out, _err = self.run_cli("status", "--json")
-        self.assertEqual((code, json.loads(out)["source"]), (0, "PHONO"))
+        info = json.loads(out)
+        self.assertEqual((code, info["source"], info["standby"]), (0, "PHONO", False))
+
+    def test_status_standby(self) -> None:
+        self.fake.without((16, 3, 2), then=[(0.1, sys2(source=None))])
+        code, out, _err = self.run_cli("status")
+        self.assertEqual(code, 0)
+        self.assertRegex(out, r"Alimentation\s+: Veille")
+        self.assertRegex(out, r"Source\s+: Veille")
+        self.assertNotIn("None", out)
+        code, out, _err = self.run_cli("status", "--json")
+        info = json.loads(out)
+        self.assertEqual((code, info["standby"], info["source"]), (0, True, None))
 
     def test_status_unreadable(self) -> None:
         self.fake.respond = lambda _frame: []

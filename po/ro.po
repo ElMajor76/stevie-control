@@ -54,6 +54,34 @@ msgstr "Conexiunea Bluetooth s-a pierdut în timpul inițializării."
 msgid "Not connected to the turntable."
 msgstr "Nu există conexiune cu pick-upul."
 
+#: src/philips_stevie/ble_errors.py
+msgid "Connected, but the turntable did not finish setting up. Another device — such as the Philips mobile app — may still be connected to it. Disconnect that device, then try again."
+msgstr "Conectat, dar pick-upul nu a finalizat configurarea. Este posibil ca un alt dispozitiv — de exemplu aplicația mobilă Philips — să fie încă conectat la el. Deconectați acel dispozitiv, apoi încercați din nou."
+
+#: src/philips_stevie/ble_errors.py
+msgid "Bluetooth error. Check that the turntable is on and that no other device — such as the Philips mobile app — is connected."
+msgstr "Eroare Bluetooth. Verificați dacă pick-upul este pornit și dacă nu este conectat niciun alt dispozitiv — de exemplu aplicația mobilă Philips."
+
+#: src/philips_stevie/ble_errors.py
+msgid "A Bluetooth operation is already in progress. Please wait a moment and try again."
+msgstr "O operațiune Bluetooth este deja în curs. Așteptați un moment și încercați din nou."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable is already connected."
+msgstr "Pick-upul este deja conectat."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable refused access. Press Play/Pause on it to allow this computer, and check that no other device is connected."
+msgstr "Pick-upul a refuzat accesul. Apăsați Redare/Pauză pe pick-up pentru a permite acest computer și verificați să nu fie conectat niciun alt dispozitiv."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable did not answer in time. Check that it is on and nearby."
+msgstr "Pick-upul nu a răspuns la timp. Verificați dacă este pornit și în apropiere."
+
+#: src/philips_stevie/ble_errors.py
+msgid "No Bluetooth adapter is available. Check that Bluetooth is turned on."
+msgstr "Niciun adaptor Bluetooth disponibil. Verificați dacă Bluetooth este pornit."
+
 #: src/philips_stevie/cli.py
 msgid "Bluetooth is busy with another connection. Try again in a few seconds."
 msgstr "Bluetooth este ocupat cu altă conexiune. Încercați din nou peste câteva secunde."
@@ -187,10 +215,24 @@ msgstr "{volume} / {maximum}"
 msgid "{volume} / {maximum} [MUTED]"
 msgstr "{volume} / {maximum} [FĂRĂ SUNET]"
 
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+msgid "Standby"
+msgstr "Standby"
+
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
 #: src/philips_stevie/win/app.py
 msgid "Turntable"
 msgstr "Pick-up"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Activat"
+
+#. TRANSLATORS: power state of the turntable, as opposed to standby
+#: src/philips_stevie/cli_core.py
+msgid "Power"
+msgstr "Alimentare"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
 #: src/philips_stevie/win/pages/sound.py
@@ -508,8 +550,8 @@ msgid "The preset name cannot be empty."
 msgstr "Numele presetării nu poate fi gol."
 
 #: src/philips_stevie/fota.py
-msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
-msgstr "Instalarea de firmware cu această aplicație nu a fost testată niciodată pe un pick-up real. O actualizare nereușită l-ar putea face definitiv inutilizabil. Aplicația oficială Philips este alegerea mai sigură."
+msgid "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not made or approved by Philips, and the official Philips app remains available."
+msgstr "Actualizarea firmware-ului este o operațiune sensibilă. O întrerupere sau o eroare în timpul transferului poate deteriora definitiv pick-upul. Nu îl opriți și nu dezactivați Bluetooth cât timp actualizarea este în curs. Această aplicație nu este creată sau aprobată de Philips, iar aplicația oficială Philips rămâne disponibilă."
 
 #: src/philips_stevie/fota.py
 msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
@@ -1208,16 +1250,6 @@ msgstr "Conectare imposibilă"
 msgid "Searching…"
 msgstr "Se caută…"
 
-#: src/philips_stevie/ui/connection.py
-#, python-brace-format
-msgid "Bluetooth error: {error}"
-msgstr "Eroare Bluetooth: {error}"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Connection failed: {error}"
-msgstr "Conectarea nu a reușit: {error}"
-
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
 #, python-brace-format
 msgid "Connected to {name}"
@@ -1233,11 +1265,6 @@ msgstr "Conexiunea Bluetooth s-a pierdut."
 #: src/philips_stevie/win/pages/device.py
 msgid "Not connected"
 msgstr "Neconectat"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Could not send the command over Bluetooth: {error}"
-msgstr "Comanda nu a putut fi trimisă prin Bluetooth: {error}"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
@@ -1269,36 +1296,8 @@ msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Apăsați Redare/Pauză ({key}) pe pick-up."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplicație"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Acesta este un proiect independent. Nu este creat, aprobat sau susținut de Philips ori TP Vision."
-
-#: src/philips_stevie/ui/device.py
-msgid "About"
-msgstr "Despre"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Language"
-msgstr "Limbă"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Applies after restart"
-msgstr "Se aplică după repornire"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Automatic (system)"
-msgstr "Automată (sistem)"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The language could not be saved."
-msgstr "Limba nu a putut fi salvată."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The new language will be used the next time you start the app."
-msgstr "Noua limbă va fi folosită la următoarea pornire a aplicației."
 
 #: src/philips_stevie/ui/device.py
 msgid "Firmware updates"
@@ -1442,10 +1441,6 @@ msgstr "Avertisment: {message}"
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
 msgstr "Această versiune este deja instalată, așa că o comparație a versiunilor nu va putea dovedi că actualizarea a reușit."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
-msgstr "NU opriți pick-upul și NU dezactivați Bluetooth până la finalizarea transferului."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Install this firmware update?"
@@ -1647,10 +1642,42 @@ msgstr "Reîmprospătează starea (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mod mini (Ctrl+M)"
 
+#: src/philips_stevie/ui/shell.py
+msgid "Main menu"
+msgstr "Meniu principal"
+
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Standby / Pornire"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Language…"
+msgstr "Limbă…"
+
+#: src/philips_stevie/ui/shell.py
+msgid "About Stevie Control"
+msgstr "Despre Stevie Control"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Limbă"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "Se aplică după repornire"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Automată (sistem)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "Limba nu a putut fi salvată."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "Noua limbă va fi folosită la următoarea pornire a aplicației."
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #, python-brace-format
@@ -1660,6 +1687,14 @@ msgstr "Este necesară asocierea: apăsați butonul Redare/Pauză ({key}) de pe 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "I pressed it"
 msgstr "Am apăsat"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "The turntable is in standby."
+msgstr "Pick-upul este în standby."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Wake"
+msgstr "Activează"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
 msgid "Full view (Ctrl+M)"
@@ -1794,10 +1829,6 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mod mini"
-
-#: src/philips_stevie/win/app.py
-msgid "Standby"
-msgstr "Standby"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2190,6 +2221,10 @@ msgid "Firmware update"
 msgstr "Actualizare de firmware"
 
 #: src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "Aplicație"
+
+#: src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "Versiunea {version}"
@@ -2268,10 +2303,6 @@ msgid "The preset could not be deleted."
 msgstr "Presetarea nu a putut fi ștearsă."
 
 #: src/philips_stevie/win/widgets.py
-msgid "On"
-msgstr "Activat"
-
-#: src/philips_stevie/win/widgets.py
 msgid "Off"
 msgstr "Dezactivat"
 
@@ -2287,3 +2318,24 @@ msgstr "Crește volumul"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Curba egalizatorului: {values}"
+
+#~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+#~ msgstr "NU opriți pick-upul și NU dezactivați Bluetooth până la finalizarea transferului."
+
+#~ msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+#~ msgstr "Instalarea de firmware cu această aplicație nu a fost testată niciodată pe un pick-up real. O actualizare nereușită l-ar putea face definitiv inutilizabil. Aplicația oficială Philips este alegerea mai sigură."
+
+#~ msgid "About"
+#~ msgstr "Despre"
+
+#, python-brace-format
+#~ msgid "Bluetooth error: {error}"
+#~ msgstr "Eroare Bluetooth: {error}"
+
+#, python-brace-format
+#~ msgid "Connection failed: {error}"
+#~ msgstr "Conectarea nu a reușit: {error}"
+
+#, python-brace-format
+#~ msgid "Could not send the command over Bluetooth: {error}"
+#~ msgstr "Comanda nu a putut fi trimisă prin Bluetooth: {error}"

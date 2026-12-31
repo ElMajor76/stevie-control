@@ -54,6 +54,34 @@ msgstr "Počas inicializácie sa stratilo pripojenie Bluetooth."
 msgid "Not connected to the turntable."
 msgstr "Gramofón nie je pripojený."
 
+#: src/philips_stevie/ble_errors.py
+msgid "Connected, but the turntable did not finish setting up. Another device — such as the Philips mobile app — may still be connected to it. Disconnect that device, then try again."
+msgstr "Pripojené, ale gramofón nedokončil nastavenie. Je možné, že je k nemu stále pripojené iné zariadenie — napríklad mobilná aplikácia Philips. Odpojte toto zariadenie a skúste to znova."
+
+#: src/philips_stevie/ble_errors.py
+msgid "Bluetooth error. Check that the turntable is on and that no other device — such as the Philips mobile app — is connected."
+msgstr "Chyba Bluetooth. Skontrolujte, či je gramofón zapnutý a či nie je pripojené iné zariadenie — napríklad mobilná aplikácia Philips."
+
+#: src/philips_stevie/ble_errors.py
+msgid "A Bluetooth operation is already in progress. Please wait a moment and try again."
+msgstr "Operácia Bluetooth už prebieha. Chvíľu počkajte a skúste to znova."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable is already connected."
+msgstr "Gramofón je už pripojený."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable refused access. Press Play/Pause on it to allow this computer, and check that no other device is connected."
+msgstr "Gramofón odmietol prístup. Stlačte na ňom prehrávanie/pozastavenie, aby ste povolili tento počítač, a skontrolujte, či nie je pripojené iné zariadenie."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable did not answer in time. Check that it is on and nearby."
+msgstr "Gramofón neodpovedal včas. Skontrolujte, či je zapnutý a nablízku."
+
+#: src/philips_stevie/ble_errors.py
+msgid "No Bluetooth adapter is available. Check that Bluetooth is turned on."
+msgstr "Nie je dostupný žiadny adaptér Bluetooth. Skontrolujte, či je Bluetooth zapnutý."
+
 #: src/philips_stevie/cli.py
 msgid "Bluetooth is busy with another connection. Try again in a few seconds."
 msgstr "Bluetooth je zaneprázdnené iným pripojením. Skúste to znova o niekoľko sekúnd."
@@ -187,10 +215,24 @@ msgstr "{volume} / {maximum}"
 msgid "{volume} / {maximum} [MUTED]"
 msgstr "{volume} / {maximum} [STLMENÉ]"
 
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+msgid "Standby"
+msgstr "Pohotovostný režim"
+
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
 #: src/philips_stevie/win/app.py
 msgid "Turntable"
 msgstr "Gramofón"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Zapnuté"
+
+#. TRANSLATORS: power state of the turntable, as opposed to standby
+#: src/philips_stevie/cli_core.py
+msgid "Power"
+msgstr "Napájanie"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
 #: src/philips_stevie/win/pages/sound.py
@@ -508,8 +550,8 @@ msgid "The preset name cannot be empty."
 msgstr "Názov predvoľby nesmie byť prázdny."
 
 #: src/philips_stevie/fota.py
-msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
-msgstr "Inštalácia firmvéru touto aplikáciou nebola nikdy vyskúšaná na skutočnom gramofóne. Neúspešná aktualizácia by ho mohla natrvalo vyradiť z prevádzky. Bezpečnejšou voľbou je oficiálna aplikácia Philips."
+msgid "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not made or approved by Philips, and the official Philips app remains available."
+msgstr "Aktualizácia firmvéru je citlivá operácia. Prerušenie alebo chyba počas prenosu môže gramofón trvalo poškodiť. Nevypínajte ho ani nevypínajte Bluetooth, kým aktualizácia prebieha. Túto aplikáciu nevytvorila ani neschválila spoločnosť Philips a oficiálna aplikácia Philips zostáva k dispozícii."
 
 #: src/philips_stevie/fota.py
 msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
@@ -1208,16 +1250,6 @@ msgstr "Nedá sa pripojiť"
 msgid "Searching…"
 msgstr "Hľadá sa…"
 
-#: src/philips_stevie/ui/connection.py
-#, python-brace-format
-msgid "Bluetooth error: {error}"
-msgstr "Chyba Bluetooth: {error}"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Connection failed: {error}"
-msgstr "Pripojenie zlyhalo: {error}"
-
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
 #, python-brace-format
 msgid "Connected to {name}"
@@ -1233,11 +1265,6 @@ msgstr "Pripojenie Bluetooth sa stratilo."
 #: src/philips_stevie/win/pages/device.py
 msgid "Not connected"
 msgstr "Nepripojené"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Could not send the command over Bluetooth: {error}"
-msgstr "Príkaz sa nedá odoslať cez Bluetooth: {error}"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
@@ -1269,36 +1296,8 @@ msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Stlačte na gramofóne prehrávanie/pozastavenie ({key})."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplikácia"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Toto je nezávislý projekt. Spoločnosti Philips a TP Vision ho nevytvorili, neschválili ani nepodporujú."
-
-#: src/philips_stevie/ui/device.py
-msgid "About"
-msgstr "O aplikácii"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Language"
-msgstr "Jazyk"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Applies after restart"
-msgstr "Prejaví sa po reštarte"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Automatic (system)"
-msgstr "Automaticky (systém)"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The language could not be saved."
-msgstr "Jazyk sa nedá uložiť."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The new language will be used the next time you start the app."
-msgstr "Nový jazyk sa použije pri ďalšom spustení aplikácie."
 
 #: src/philips_stevie/ui/device.py
 msgid "Firmware updates"
@@ -1442,10 +1441,6 @@ msgstr "Upozornenie: {message}"
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
 msgstr "Táto verzia je už nainštalovaná, preto sa porovnaním verzií nebude dať dokázať, že aktualizácia bola úspešná."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
-msgstr "Kým sa prenos nedokončí, NEVYPÍNAJTE gramofón ani Bluetooth."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Install this firmware update?"
@@ -1647,10 +1642,42 @@ msgstr "Obnoviť stav (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mini režim (Ctrl+M)"
 
+#: src/philips_stevie/ui/shell.py
+msgid "Main menu"
+msgstr "Hlavná ponuka"
+
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Pohotovosť / Napájanie"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Language…"
+msgstr "Jazyk…"
+
+#: src/philips_stevie/ui/shell.py
+msgid "About Stevie Control"
+msgstr "O aplikácii Stevie Control"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Jazyk"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "Prejaví sa po reštarte"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Automaticky (systém)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "Jazyk sa nedá uložiť."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "Nový jazyk sa použije pri ďalšom spustení aplikácie."
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #, python-brace-format
@@ -1660,6 +1687,14 @@ msgstr "Vyžaduje sa spárovanie: povoľte tento počítač stlačením tlačidl
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "I pressed it"
 msgstr "Stlačené"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "The turntable is in standby."
+msgstr "Gramofón je v pohotovostnom režime."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Wake"
+msgstr "Prebudiť"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
 msgid "Full view (Ctrl+M)"
@@ -1794,10 +1829,6 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mini režim"
-
-#: src/philips_stevie/win/app.py
-msgid "Standby"
-msgstr "Pohotovostný režim"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2190,6 +2221,10 @@ msgid "Firmware update"
 msgstr "Aktualizácia firmvéru"
 
 #: src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "Aplikácia"
+
+#: src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "Verzia {version}"
@@ -2268,10 +2303,6 @@ msgid "The preset could not be deleted."
 msgstr "Predvoľba sa nedá odstrániť."
 
 #: src/philips_stevie/win/widgets.py
-msgid "On"
-msgstr "Zapnuté"
-
-#: src/philips_stevie/win/widgets.py
 msgid "Off"
 msgstr "Vypnuté"
 
@@ -2287,3 +2318,24 @@ msgstr "Zvýšiť hlasitosť"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Krivka ekvalizéra: {values}"
+
+#~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+#~ msgstr "Kým sa prenos nedokončí, NEVYPÍNAJTE gramofón ani Bluetooth."
+
+#~ msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+#~ msgstr "Inštalácia firmvéru touto aplikáciou nebola nikdy vyskúšaná na skutočnom gramofóne. Neúspešná aktualizácia by ho mohla natrvalo vyradiť z prevádzky. Bezpečnejšou voľbou je oficiálna aplikácia Philips."
+
+#~ msgid "About"
+#~ msgstr "O aplikácii"
+
+#, python-brace-format
+#~ msgid "Bluetooth error: {error}"
+#~ msgstr "Chyba Bluetooth: {error}"
+
+#, python-brace-format
+#~ msgid "Connection failed: {error}"
+#~ msgstr "Pripojenie zlyhalo: {error}"
+
+#, python-brace-format
+#~ msgid "Could not send the command over Bluetooth: {error}"
+#~ msgstr "Príkaz sa nedá odoslať cez Bluetooth: {error}"

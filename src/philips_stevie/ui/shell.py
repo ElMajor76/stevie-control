@@ -6,10 +6,10 @@ import gi
 
 gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
-from gi.repository import Adw, Gdk, GObject, Gtk  # noqa: E402
+from gi.repository import Adw, Gdk, Gio, GObject, Gtk  # noqa: E402
 
 from ..protocol import PLAYBACK_PLAY_PAUSE, SOURCE_LABELS
-from ..i18n import _, keep_ltr
+from ..i18n import AUTO, LANGUAGES, _, keep_ltr
 from .common import APP_NAME, PLAY_PAUSE_GLYPH, SIDEBAR_SECTIONS, _button, _fit, _ltr, _name, _tip, _tip_if_cut
 
 
@@ -76,6 +76,12 @@ class ShellMixin:
         self.refresh_btn.set_sensitive(False)
         header.pack_end(self.refresh_btn)
 
+        self.mini_btn = Gtk.Button.new_from_icon_name("view-restore-symbolic")
+        self.mini_btn.add_css_class("flat")
+        _tip(self.mini_btn, _("Mini mode (Ctrl+M)"))
+        self.mini_btn.connect("clicked", lambda _b: self._set_compact_mode(True))
+        header.pack_end(self.mini_btn)
+
         # Navigation ListBox
         self.sidebar_list = Gtk.ListBox()
         self.sidebar_list.set_selection_mode(Gtk.SelectionMode.SINGLE)
@@ -104,7 +110,7 @@ class ShellMixin:
         self.sidebar_list.connect("row-activated", self._on_sidebar_row_selected)
         toolbar.set_content(self.sidebar_list)
 
-        # Bottom bar: connection subtitle + Mini mode button
+        # Bottom bar: connection status dot + subtitle
         footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         footer.add_css_class("sidebar-footer")
 
@@ -120,12 +126,6 @@ class ShellMixin:
         _fit(self.sidebar_status_label)
         footer.append(self.sidebar_status_label)
 
-        self.mini_btn = Gtk.Button.new_from_icon_name("view-restore-symbolic")
-        self.mini_btn.add_css_class("flat")
-        _tip(self.mini_btn, _("Mini mode (Ctrl+M)"))
-        self.mini_btn.connect("clicked", lambda _b: self._set_compact_mode(True))
-        footer.append(self.mini_btn)
-
         toolbar.add_bottom_bar(footer)
         return Adw.NavigationPage.new(toolbar, APP_NAME)
 
@@ -135,6 +135,15 @@ class ShellMixin:
         header = Adw.HeaderBar()
         self.content_title = Adw.WindowTitle(title=_("Listen"), subtitle=_("Not connected"))
         header.set_title_widget(self.content_title)
+
+        # Menu principal style GNOME : empaqueté en premier pour rester tout à droite,
+        # juste à côté des boutons de fenêtre et devant le bouton Power.
+        self._install_menu_actions()
+        self.menu_btn = Gtk.MenuButton(
+            icon_name="open-menu-symbolic", primary=True, menu_model=self._build_main_menu()
+        )
+        _tip(self.menu_btn, _("Main menu"))
+        header.pack_end(self.menu_btn)
 
         self.power_btn = Gtk.Button.new_from_icon_name("system-shutdown-symbolic")
         self.power_btn.add_css_class("destructive-action")
@@ -152,6 +161,9 @@ class ShellMixin:
         self.banner = self._pairing_banner()
         body.append(self.banner)
 
+        self.standby_banner = self._make_standby_banner()
+        body.append(self.standby_banner)
+
         self.section_stack = Gtk.Stack()
         self.section_stack.set_transition_type(Gtk.StackTransitionType.CROSSFADE)
         self.section_stack.set_vexpand(True)
@@ -167,6 +179,68 @@ class ShellMixin:
         self.content_nav_page = Adw.NavigationPage.new(toolbar, _("Listen"))
         return self.content_nav_page
 
+    def _install_menu_actions(self) -> None:
+        language = Gio.SimpleAction.new("language", None)
+        language.connect("activate", lambda *_a: self._open_language_dialog())
+        self.add_action(language)
+        about = Gio.SimpleAction.new("about", None)
+        about.connect("activate", lambda *_a: self._show_about_dialog())
+        self.add_action(about)
+
+    def _build_main_menu(self) -> Gio.Menu:
+        menu = Gio.Menu()
+        menu.append(_("Language…"), "win.language")
+        menu.append(_("About Stevie Control"), "win.about")
+        return menu
+
+    def _open_language_dialog(self) -> None:
+        self._language_codes = [AUTO, *LANGUAGES]
+        self.language_row = Adw.ComboRow(
+            title=_("Language"),
+            subtitle=_("Applies after restart"),
+            model=Gtk.StringList.new([_("Automatic (system)"), *LANGUAGES.values()]),
+            use_markup=False,
+            expression=Gtk.PropertyExpression.new(Gtk.StringObject, None, "string"),
+            enable_search=True,
+        )
+        _tip_if_cut(self.language_row)
+        self._select_language_row()
+        self.language_row.connect("notify::selected", self._on_language_selected)
+
+        group = Adw.PreferencesGroup()
+        group.add(self.language_row)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.set_margin_top(12)
+        box.set_margin_bottom(18)
+        box.set_margin_start(12)
+        box.set_margin_end(12)
+        box.append(group)
+
+        view = Adw.ToolbarView()
+        view.add_top_bar(Adw.HeaderBar())
+        view.set_content(Adw.Clamp(maximum_size=440, child=box))
+
+        dialog = Adw.Dialog()
+        dialog.set_title(_("Language"))
+        dialog.set_content_width(460)
+        dialog.set_child(view)
+        dialog.present(self)
+
+    def _select_language_row(self) -> None:
+        code = self.config.language
+        self.language_row.set_selected(self._language_codes.index(code) if code in self._language_codes else 0)
+
+    def _on_language_selected(self, row: Adw.ComboRow, _pspec: object) -> None:
+        idx = row.get_selected()
+        if idx >= len(self._language_codes) or self._language_codes[idx] == self.config.language:
+            return
+        try:
+            self.config.language = self._language_codes[idx]
+        except OSError:
+            self._toast(_("The language could not be saved."))
+            return
+        self._toast(_("The new language will be used the next time you start the app."), timeout=5)
+
     def _pairing_banner(self) -> Adw.Banner:
         banner = Adw.Banner(use_markup=False)
         banner.set_title(
@@ -176,6 +250,21 @@ class ShellMixin:
         banner.connect("button-clicked", self._on_banner_clicked)
         banner.set_revealed(False)
         return banner
+
+    def _make_standby_banner(self) -> Adw.Banner:
+        banner = Adw.Banner(use_markup=False)
+        banner.set_title(_("The turntable is in standby."))
+        banner.set_button_label(_("Wake"))
+        banner.connect("button-clicked", self._on_standby_banner_clicked)
+        banner.set_revealed(False)
+        return banner
+
+    def _on_standby_banner_clicked(self, _banner: Adw.Banner) -> None:
+        self._send_remote_key("POWER")
+
+    def _update_standby_banner(self) -> None:
+        reveal = self.client.is_connected and self._standby and not self.ota.is_active
+        self.standby_banner.set_revealed(reveal)
 
     def _build_compact_page(self) -> Gtk.Widget:
         toolbar = Adw.ToolbarView()
@@ -275,8 +364,14 @@ class ShellMixin:
         self.compact_banner = self._pairing_banner()
         self.banner.bind_property("revealed", self.compact_banner, "revealed", GObject.BindingFlags.SYNC_CREATE)
         self.compact_banner.connect("notify::revealed", self._on_compact_banner_revealed)
+        self.compact_standby_banner = self._make_standby_banner()
+        self.standby_banner.bind_property(
+            "revealed", self.compact_standby_banner, "revealed", GObject.BindingFlags.SYNC_CREATE
+        )
+        self.compact_standby_banner.connect("notify::revealed", self._on_compact_banner_revealed)
         body = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         body.append(self.compact_banner)
+        body.append(self.compact_standby_banner)
         body.append(box)
         toolbar.set_content(body)
         return toolbar
@@ -308,7 +403,7 @@ class ShellMixin:
             self._compact_height = self._needed_compact_height()
             self.set_size_request(360, self._compact_height)
             self.set_default_size(380, self._compact_height)
-            if self.compact_banner.get_revealed():
+            if self.compact_banner.get_revealed() or self.compact_standby_banner.get_revealed():
                 self._on_compact_banner_revealed()
         else:
             self.root_stack.set_visible_child_name("full")
@@ -347,7 +442,10 @@ class ShellMixin:
 
         if connected:
             name = self._connected_name or "The Stevie"
-            src_label = keep_ltr(_(SOURCE_LABELS.get(self._current_source, self._current_source)))
+            if self._standby:
+                src_label = _("Standby")
+            else:
+                src_label = keep_ltr(_(SOURCE_LABELS.get(self._current_source, self._current_source)))
             self.sidebar_status_label.set_label(name)
             self.content_title.set_subtitle(f"{name} • {src_label}")
             self.compact_title.set_subtitle(src_label)
@@ -359,6 +457,7 @@ class ShellMixin:
             self.compact_title.set_subtitle(_("Not connected"))
             self.compact_connect_btn.add_css_class("suggested-action")
             self.compact_connect_btn.set_icon_name("bluetooth-disconnected-symbolic")
+        self._update_standby_banner()
 
     def _install_shortcuts(self) -> None:
         ctrl = Gtk.EventControllerKey()

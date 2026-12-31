@@ -88,6 +88,7 @@ class StevieWindow(
         self._current_volume = 0
         self._muted = False
         self._current_source = "PHONO"
+        self._standby = False
         self._source_switch = SourceSwitch(initial="PHONO")
         self._le_audio_switch = LeAudioSwitch(initial=False)
         self._available_sources = list(DEFAULT_SOURCES)

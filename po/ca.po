@@ -54,6 +54,34 @@ msgstr "S'ha perdut la connexió Bluetooth durant la inicialització."
 msgid "Not connected to the turntable."
 msgstr "No hi ha connexió amb el tocadiscos."
 
+#: src/philips_stevie/ble_errors.py
+msgid "Connected, but the turntable did not finish setting up. Another device — such as the Philips mobile app — may still be connected to it. Disconnect that device, then try again."
+msgstr "Connectat, però el tocadiscos no ha acabat la configuració. És possible que un altre dispositiu — com l'aplicació mòbil de Philips — encara hi estigui connectat. Desconnecteu aquest dispositiu i torneu-ho a provar."
+
+#: src/philips_stevie/ble_errors.py
+msgid "Bluetooth error. Check that the turntable is on and that no other device — such as the Philips mobile app — is connected."
+msgstr "Error de Bluetooth. Comproveu que el tocadiscos estigui encès i que no hi hagi cap altre dispositiu connectat — com l'aplicació mòbil de Philips."
+
+#: src/philips_stevie/ble_errors.py
+msgid "A Bluetooth operation is already in progress. Please wait a moment and try again."
+msgstr "Ja hi ha una operació de Bluetooth en curs. Espereu un moment i torneu-ho a provar."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable is already connected."
+msgstr "El tocadiscos ja està connectat."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable refused access. Press Play/Pause on it to allow this computer, and check that no other device is connected."
+msgstr "El tocadiscos ha denegat l'accés. Premeu Reprodueix/Pausa al tocadiscos per permetre aquest ordinador i comproveu que no hi hagi cap altre dispositiu connectat."
+
+#: src/philips_stevie/ble_errors.py
+msgid "The turntable did not answer in time. Check that it is on and nearby."
+msgstr "El tocadiscos no ha respost a temps. Comproveu que estigui encès i a prop."
+
+#: src/philips_stevie/ble_errors.py
+msgid "No Bluetooth adapter is available. Check that Bluetooth is turned on."
+msgstr "No hi ha cap adaptador Bluetooth disponible. Comproveu que el Bluetooth estigui activat."
+
 #: src/philips_stevie/cli.py
 msgid "Bluetooth is busy with another connection. Try again in a few seconds."
 msgstr "El Bluetooth està ocupat amb una altra connexió. Torneu-ho a provar d'aquí a uns segons."
@@ -187,10 +215,24 @@ msgstr "{volume} / {maximum}"
 msgid "{volume} / {maximum} [MUTED]"
 msgstr "{volume} / {maximum} [SILENCI]"
 
+#: src/philips_stevie/cli_core.py src/philips_stevie/ui/shell.py
+#: src/philips_stevie/win/app.py src/philips_stevie/win/compact.py
+msgid "Standby"
+msgstr "Espera"
+
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/common.py
 #: src/philips_stevie/win/app.py
 msgid "Turntable"
 msgstr "Tocadiscos"
+
+#: src/philips_stevie/cli_core.py src/philips_stevie/win/widgets.py
+msgid "On"
+msgstr "Activat"
+
+#. TRANSLATORS: power state of the turntable, as opposed to standby
+#: src/philips_stevie/cli_core.py
+msgid "Power"
+msgstr "Alimentació"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/sound.py
 #: src/philips_stevie/win/pages/sound.py
@@ -508,8 +550,8 @@ msgid "The preset name cannot be empty."
 msgstr "El nom del perfil no pot estar buit."
 
 #: src/philips_stevie/fota.py
-msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
-msgstr "La instal·lació de microprogramari amb aquesta aplicació no s'ha provat mai en un tocadiscos real. Una actualització fallida podria deixar-lo inservible de manera permanent. L'aplicació oficial de Philips és l'opció més segura."
+msgid "Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage your turntable. Do not turn it off or disable Bluetooth while the update is in progress. This app is not made or approved by Philips, and the official Philips app remains available."
+msgstr "Actualitzar el microprogramari és una operació delicada. Una interrupció o un error durant la transferència podria malmetre permanentment el tocadiscos. No l'apagueu ni desactiveu el Bluetooth mentre l'actualització està en curs. Aquesta aplicació no està feta ni aprovada per Philips, i l'aplicació oficial de Philips continua disponible."
 
 #: src/philips_stevie/fota.py
 msgid "Checking for updates contacts a Philips server and sends it your turntable’s Bluetooth address. This app is not made or approved by Philips."
@@ -1208,16 +1250,6 @@ msgstr "No es pot connectar"
 msgid "Searching…"
 msgstr "S'està cercant…"
 
-#: src/philips_stevie/ui/connection.py
-#, python-brace-format
-msgid "Bluetooth error: {error}"
-msgstr "Error de Bluetooth: {error}"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Connection failed: {error}"
-msgstr "Error de connexió: {error}"
-
 #: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
 #, python-brace-format
 msgid "Connected to {name}"
@@ -1233,11 +1265,6 @@ msgstr "S'ha perdut la connexió Bluetooth."
 #: src/philips_stevie/win/pages/device.py
 msgid "Not connected"
 msgstr "No connectat"
-
-#: src/philips_stevie/ui/connection.py src/philips_stevie/win/controller.py
-#, python-brace-format
-msgid "Could not send the command over Bluetooth: {error}"
-msgstr "No s'ha pogut enviar l'ordre per Bluetooth: {error}"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
@@ -1269,36 +1296,8 @@ msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Premeu Reprodueix/Pausa ({key}) al tocadiscos."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplicació"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Aquest és un projecte independent. No ha estat creat ni aprovat per Philips ni TP Vision, ni en rep cap suport."
-
-#: src/philips_stevie/ui/device.py
-msgid "About"
-msgstr "Quant a"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Language"
-msgstr "Llengua"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Applies after restart"
-msgstr "S'aplica en reiniciar"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Automatic (system)"
-msgstr "Automàtica (sistema)"
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The language could not be saved."
-msgstr "No s'ha pogut desar la llengua."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "The new language will be used the next time you start the app."
-msgstr "La nova llengua es farà servir la pròxima vegada que inicieu l'aplicació."
 
 #: src/philips_stevie/ui/device.py
 msgid "Firmware updates"
@@ -1441,10 +1440,6 @@ msgstr "Advertència: {message}"
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "This version is already installed, so comparing versions cannot prove that the update succeeded."
 msgstr "Aquesta versió ja està instal·lada; per tant, la comparació de versions no permetrà demostrar que l'actualització s'ha fet correctament."
-
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
-msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
-msgstr "NO apagueu el tocadiscos ni el Bluetooth fins que s'hagi completat la transferència."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Install this firmware update?"
@@ -1646,10 +1641,42 @@ msgstr "Actualitza l'estat (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mode mini (Ctrl+M)"
 
+#: src/philips_stevie/ui/shell.py
+msgid "Main menu"
+msgstr "Menú principal"
+
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Espera / Engegada"
+
+#: src/philips_stevie/ui/shell.py
+msgid "Language…"
+msgstr "Llengua…"
+
+#: src/philips_stevie/ui/shell.py
+msgid "About Stevie Control"
+msgstr "Quant al Stevie Control"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Language"
+msgstr "Llengua"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Applies after restart"
+msgstr "S'aplica en reiniciar"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "Automatic (system)"
+msgstr "Automàtica (sistema)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The language could not be saved."
+msgstr "No s'ha pogut desar la llengua."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+msgid "The new language will be used the next time you start the app."
+msgstr "La nova llengua es farà servir la pròxima vegada que inicieu l'aplicació."
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #, python-brace-format
@@ -1659,6 +1686,14 @@ msgstr "Cal emparellar: premeu el botó Reprodueix/Pausa ({key}) del tocadiscos 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "I pressed it"
 msgstr "Ja l'he premut"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "The turntable is in standby."
+msgstr "El tocadiscos està en espera."
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Wake"
+msgstr "Desperta"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/compact.py
 msgid "Full view (Ctrl+M)"
@@ -1793,10 +1828,6 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mode mini"
-
-#: src/philips_stevie/win/app.py
-msgid "Standby"
-msgstr "Espera"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2184,6 +2215,10 @@ msgid "Firmware update"
 msgstr "Actualització de microprogramari"
 
 #: src/philips_stevie/win/pages/device.py
+msgid "App"
+msgstr "Aplicació"
+
+#: src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Version {version}"
 msgstr "Versió {version}"
@@ -2262,10 +2297,6 @@ msgid "The preset could not be deleted."
 msgstr "No s'ha pogut suprimir el perfil."
 
 #: src/philips_stevie/win/widgets.py
-msgid "On"
-msgstr "Activat"
-
-#: src/philips_stevie/win/widgets.py
 msgid "Off"
 msgstr "Desactivat"
 
@@ -2281,3 +2312,24 @@ msgstr "Apuja el volum"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Corba de l'equalitzador: {values}"
+
+#~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
+#~ msgstr "NO apagueu el tocadiscos ni el Bluetooth fins que s'hagi completat la transferència."
+
+#~ msgid "Installing firmware with this app has never been tested on a real turntable. A failed update could make it permanently unusable. The official Philips app is the safer choice."
+#~ msgstr "La instal·lació de microprogramari amb aquesta aplicació no s'ha provat mai en un tocadiscos real. Una actualització fallida podria deixar-lo inservible de manera permanent. L'aplicació oficial de Philips és l'opció més segura."
+
+#~ msgid "About"
+#~ msgstr "Quant a"
+
+#, python-brace-format
+#~ msgid "Bluetooth error: {error}"
+#~ msgstr "Error de Bluetooth: {error}"
+
+#, python-brace-format
+#~ msgid "Connection failed: {error}"
+#~ msgstr "Error de connexió: {error}"
+
+#, python-brace-format
+#~ msgid "Could not send the command over Bluetooth: {error}"
+#~ msgstr "No s'ha pogut enviar l'ordre per Bluetooth: {error}"

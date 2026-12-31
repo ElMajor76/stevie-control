@@ -32,7 +32,7 @@ Only the TAV3000 has been tested.
 ## Firmware updates: read this first
 
 > [!WARNING]
-> **Installing firmware with this app has never been tested on a real turntable, only in simulation. A failed update could make the turntable permanently unusable.** The official Philips app is the safer choice.
+> **Updating the firmware is a sensitive operation. An interruption or error during the transfer could permanently damage the turntable. Do not turn it off or disable Bluetooth while the update is in progress.** This app is not made or approved by Philips, and the official Philips app remains available.
 
 - Looking for an update sends the turntable's Bluetooth address, model and firmware version to a server used by the official app (`prod.tpvdevices.com`). The app does this only when you ask for it.
 - If you still install an update, do not turn off the turntable or Bluetooth until it is complete.

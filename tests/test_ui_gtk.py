@@ -210,6 +210,21 @@ def _make_source_frame(src_id: int) -> bytes:
     return build_frame(7, 1, 82, *struct.pack("<I", src_id))
 
 
+def _make_sys2(volume: int = 1, mute: int = 2, source: str | None = "PHONO") -> bytes:
+    # source=None : ctrl_32 vaut 0, c'est-à-dire la veille (FUNC_IDLE).
+    raw = bytearray(281)
+    list_mask = SOURCE_IDS["PHONO"] | SOURCE_IDS["BLUETOOTH"] | SOURCE_IDS["AUDIO_IN"] | SOURCE_IDS["AURA"]
+    lst = list_mask.to_bytes(4, "little")
+    ctrl = (SOURCE_IDS[source] if source else 0).to_bytes(4, "little")
+    raw[28:30] = bytes([volume, 0])
+    raw[30:32] = bytes([mute, 0])
+    raw[100:102] = lst[:2]
+    raw[102:104] = ctrl[:2]
+    raw[114:116] = lst[2:]
+    raw[116:118] = ctrl[2:]
+    return build_frame(16, 3, 82, ext=bytes(raw[12:-1]))
+
+
 def _make_fake_client():
     client = mock.MagicMock()
     client.is_connected = False
@@ -586,6 +601,31 @@ class StevieGtkUiTest(StevieWindowCase):
         self.assertFalse(self.win._playback_playing)
         self.assertEqual(self.win.play_btn.get_icon_name(), "media-playback-start-symbolic")
         self.assertEqual(r_img.get_icon_name(), "media-playback-start-symbolic")
+
+    def test_standby_state_shows_banner_and_clears_source(self) -> None:
+        self._set_connected(True)
+
+        # Une source active d'abord.
+        self._feed(_make_sys2(source="PHONO"))
+        self.assertFalse(self.win._standby)
+        self.assertTrue(self.win._source_buttons["PHONO"].get_active())
+
+        # Puis la veille : aucune source cochée, bannière « Réveiller » visible.
+        self._feed(_make_sys2(source=None))
+        self.assertTrue(self.win._standby)
+        self.assertFalse(any(b.get_active() for b in self.win._source_buttons.values()))
+        self.assertFalse(any(b.get_active() for b in self.win._compact_source_buttons.values()))
+        self.assertIn("Veille", self.win.content_title.get_subtitle())
+        self.assertTrue(self.win.standby_banner.get_revealed())
+        # Les sources restent cliquables pour réveiller la platine ; le bouton Power aussi.
+        self.assertTrue(self.win._src_flow.get_sensitive())
+        self.assertTrue(self.win.power_btn.get_sensitive())
+
+        # Réveil : retour à une source active, bannière masquée.
+        self._feed(_make_sys2(source="BLUETOOTH"))
+        self.assertFalse(self.win._standby)
+        self.assertTrue(self.win._source_buttons["BLUETOOTH"].get_active())
+        self.assertFalse(self.win.standby_banner.get_revealed())
 
     def test_packet_sync_eq_tone_and_grey_masks(self) -> None:
         self._set_connected(True)
@@ -1744,6 +1784,7 @@ class LanguageUiTest(StevieWindowCase):
         self.assertEqual(accented, set())
 
     def test_language_choice_is_saved_and_applies_after_restart(self) -> None:
+        self.win._open_language_dialog()  # le combo est créé dans le dialogue du menu
         row = self.win.language_row
         names = [row.get_model().get_string(i) for i in range(row.get_model().get_n_items())]
         self.assertEqual(names, ["Automatic (system)", *i18n.LANGUAGES.values()])
@@ -1753,27 +1794,64 @@ class LanguageUiTest(StevieWindowCase):
         toast.assert_called_once()
         self.assertEqual(ConfigStore(path=self._cfg_path).language, "de")
         self.assertEqual(self.win.content_title.get_title(), "Listen")  # rien ne change avant le redémarrage
+        self.win.get_visible_dialog().force_close()
 
         with mock.patch.object(i18n, "setup", wraps=i18n.setup) as setup:
             again = stevie_app.StevieWindow(self._app, auto_connect=False)
         setup.assert_called_with("de")
+        again._open_language_dialog()
         self.assertEqual(again.language_row.get_selected(), names.index("Deutsch"))
         again.destroy()
 
-    def test_unofficial_notice_and_about_dialog(self) -> None:
-        texts = self._texts(self.win.section_stack.get_child_by_name("device"))
-        self.assertIn("Unofficial app for the Philips TAV3000 “The Stevie” turntable", texts)
-        self.assertTrue(any("not made, approved or supported by Philips" in t for t in texts))
-        self.win._show_about_dialog()
+    def test_menu_language_and_about(self) -> None:
+        # Le menu hamburger expose les actions de fenêtre « langue » et « à propos ».
+        language = self.win.lookup_action("language")
+        about_action = self.win.lookup_action("about")
+        self.assertIsNotNone(language)
+        self.assertIsNotNone(about_action)
+
+        language.activate(None)
+        _pump_events(20)
+        dlg = self.win.get_visible_dialog()
+        self.assertIsNotNone(dlg)
+        self.assertEqual(self.win.language_row.get_model().get_n_items(), 1 + len(i18n.LANGUAGES))
+        dlg.force_close()
+
+        about_action.activate(None)
+        _pump_events(20)
         about = self.win.get_visible_dialog()
         self.assertIsInstance(about, Adw.AboutDialog)
         self.assertEqual(about.get_application_name(), "Stevie Control")
         self.assertEqual(about.get_license_type(), Gtk.License.GPL_3_0)
         self.assertIn("independent project", about.get_comments())
+        self.assertIn("Unofficial app", about.get_comments())
         about.force_close()
 
-    def test_firmware_warning_and_online_check_consent(self) -> None:
-        self.assertEqual(self.win.fw_warning_row.get_title(), stevie_fota.FIRMWARE_WARNING)
+    def test_device_page_has_no_app_group(self) -> None:
+        # La page Platine reste dédiée à la platine : plus de groupe « App » ni de combo de langue.
+        texts = self._texts(self.win.section_stack.get_child_by_name("device"))
+        self.assertNotIn("Automatic (system)", texts)
+        self.assertFalse(any("not made, approved or supported by Philips" in t for t in texts))
+
+    def test_mini_button_is_in_the_sidebar_header(self) -> None:
+        node = self.win.mini_btn.get_parent()
+        classes: set[str] = set()
+        in_header = False
+        while node is not None:
+            if isinstance(node, Adw.HeaderBar):
+                in_header = True
+            classes |= set(node.get_css_classes())
+            node = node.get_parent()
+        self.assertTrue(in_header, "mini_btn devrait être dans une Adw.HeaderBar")
+        self.assertNotIn("sidebar-footer", classes)
+
+    def test_firmware_warning_is_not_a_permanent_row(self) -> None:
+        # L'avertissement n'est plus affiché en permanence sur la page Platine.
+        self.assertFalse(hasattr(self.win, "fw_warning_row"))
+        texts = self._texts(self.win.section_stack.get_child_by_name("device"))
+        self.assertNotIn(stevie_fota.FIRMWARE_WARNING, texts)
+
+    def test_firmware_online_check_consent(self) -> None:
         self.win._connected_mac = "02:00:00:00:00:01"
         self.win._fw_short_version = "0.0.55"
         with mock.patch.object(self.win, "_check_firmware") as check:
@@ -1795,6 +1873,7 @@ class LanguageUiTest(StevieWindowCase):
         path.write_bytes(make_image())
         self.win._confirm_and_start_ota(path, target_version=None)
         dialog = self.win.get_visible_dialog()
+        self.assertIn(stevie_fota.FIRMWARE_WARNING, dialog.get_body())
         accept = dialog.get_extra_child()
         self.assertEqual(accept.get_child().get_label(), stevie_fota.FIRMWARE_CONFIRM)
         self.assertFalse(accept.get_active())

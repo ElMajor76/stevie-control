@@ -391,6 +391,23 @@ class FrameBoundsTest(unittest.TestCase):
                 raw = build_frame(16, 3, 82, ext=bytes(18) + bytes([value, 0]))
                 self.assertIs(decode_system_state(raw)["mute"], expected)
 
+    def test_standby_detection(self) -> None:
+        def sys2(ctrl_32: int) -> bytes:
+            raw = bytearray(281)
+            src = ctrl_32.to_bytes(4, "little")
+            raw[102:104] = src[:2]
+            raw[114:120] = b"\x05\x00" + src[2:] + b"\x00\x00"
+            return build_frame(16, 3, 82, ext=bytes(raw[12:-1]))
+
+        awake = decode_system_state(sys2(protocol.SOURCE_IDS["PHONO"]))
+        self.assertFalse(awake["standby"])
+        self.assertEqual(awake["src_current"], "PHONO")
+
+        asleep = decode_system_state(sys2(0))
+        self.assertTrue(asleep["standby"])
+        self.assertNotIn("src_current", asleep)
+        self.assertEqual(asleep["src_ctrl_32"], "0x0")
+
     def test_feature_bits(self) -> None:
         self.assertEqual(decode_feature_bits(bytes(97) + b"\x01"), [])
         self.assertEqual(len(decode_feature_bits(bytes(97) + b"\x01\x00")), 1)

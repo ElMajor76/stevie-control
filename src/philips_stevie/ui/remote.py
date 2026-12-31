@@ -230,3 +230,8 @@ class RemotePageMixin:
             self._begin_source_switch(REMOTE_SOURCE_MAP[key_name], cmd_remote_key(code))
             return
         self._send(cmd_remote_key(code, long_press=long_press))
+        if key_name == "POWER" and not long_press:
+            # Un appui POWER réveille la platine (ou la met en veille) : on relit l'état une
+            # fois qu'elle a changé d'état, en deux temps car le réveil peut être un peu lent.
+            self._later("wake_reread_1", 800, self._query_all_state)
+            self._later("wake_reread_2", 2000, self._query_all_state)
