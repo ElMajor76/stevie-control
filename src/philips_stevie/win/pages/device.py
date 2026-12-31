@@ -17,7 +17,7 @@ from qfluentwidgets import (
     SimpleCardWidget,
 )
 
-from ... import __version__, fota
+from ... import fota
 from ...fota import (
     FotaCheckResult,
     check_latest_firmware,
@@ -27,12 +27,11 @@ from ...fota import (
     read_firmware_file,
     validate_firmware_image,
 )
-from ...i18n import AUTO, LANGUAGES, N_, _, ngettext
+from ...i18n import N_, _, ngettext
 from ..language import isolate, ltr
 from ..widgets import (
     AskDialog,
     Card,
-    Combo,
     ConsentRow,
     MainButton,
     MutedLabel,
@@ -44,9 +43,6 @@ from ..widgets import (
 )
 
 log = logging.getLogger("philips_stevie")
-
-APP_NAME = "Stevie Control"
-UNOFFICIAL_NOTICE = N_("Unofficial app for the Philips TAV3000 “The Stevie” turntable")
 
 DEFAULT_MODEL = "Philips TAV3000 (The Stevie)"
 OUTCOMES = {
@@ -122,51 +118,7 @@ class DevicePage(QWidget):
             layout.addSpacing(4)
             layout.addWidget(heading(_("Firmware update")))
             layout.addWidget(self._build_firmware_card())
-        layout.addSpacing(4)
-        layout.addWidget(heading(_("App")))
-        layout.addWidget(self._build_app_card())
         outer.addWidget(scroll_wrap(body))
-
-    def _build_app_card(self) -> Card:
-        card = Card((12, 10, 12, 10), spacing=10)
-        codes = [AUTO, *LANGUAGES]
-        self.language_combo = Combo(_("Language"))
-        self.language_combo.setFixedWidth(210)
-        self.language_combo.setMaxVisibleItems(10)
-        for code in codes:
-            self.language_combo.addItem(LANGUAGES.get(code) or _("Automatic (system)"), userData=code)
-        self.language_combo.setCurrentIndex(codes.index(self.controller.config.language))
-        self.language_combo.currentIndexChanged.connect(self._on_language)
-        row, _label = self._action_row(_("Language"), _("Applies after restart"), self.language_combo)
-        card.add(row)
-
-        about = QWidget()
-        texts = QVBoxLayout(about)
-        texts.setContentsMargins(0, 0, 0, 0)
-        texts.setSpacing(2)
-        version = _("Version {version}").format(version=ltr(__version__))
-        texts.addWidget(WrapLabel(f"{APP_NAME}  •  {version}", strong=True))
-        self.about_labels = [
-            MutedLabel(text, wrap=True)
-            for text in (
-                _(UNOFFICIAL_NOTICE),
-                _("This is an independent project. It is not made, approved or supported by Philips or TP Vision."),
-                _("GNU GPL 3.0 or later"),
-            )
-        ]
-        for label in self.about_labels:
-            texts.addWidget(label)
-        card.add(about)
-        return card
-
-    def _on_language(self, _index: int) -> None:
-        try:
-            self.controller.config.language = self.language_combo.currentData()
-        except OSError as exc:
-            log.warning("Langue non enregistrée : %s", exc)
-            self._toast(_("The language could not be saved."), "error")
-            return
-        self._toast(_("The new language will be used the next time you start the app."), "info")
 
     def _build_firmware_card(self) -> Card:
         fw_card = Card((12, 10, 12, 10), spacing=10)

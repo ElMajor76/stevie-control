@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Bediening van de Philips TAV3000-platenspeler (The Stevie) via de opdrachtregel"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Niet-officiële app voor de Philips TAV3000-platenspeler ‘The Stevie’"
 
@@ -1295,7 +1295,7 @@ msgstr "Koppeling"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Druk op Afspelen/Pauzeren ({key}) op de platenspeler."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Dit is een onafhankelijk project. Het is niet gemaakt, goedgekeurd of ondersteund door Philips of TP Vision."
 
@@ -1641,7 +1641,11 @@ msgstr "Status vernieuwen (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Minimodus (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Navigatie tonen/verbergen"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Hoofdmenu"
 
@@ -1650,31 +1654,31 @@ msgstr "Hoofdmenu"
 msgid "Standby / Power"
 msgstr "Stand-by / Aan/uit"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Taal…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Over Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Taal"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Wordt toegepast na opnieuw opstarten"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Automatisch (systeem)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "De taal kan niet worden opgeslagen."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "De nieuwe taal wordt gebruikt wanneer u de app de volgende keer start."
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Minimodus"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versie {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 of hoger"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "Firmware-update"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "App"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Versie {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 of hoger"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Download"
 
@@ -2312,6 +2312,9 @@ msgstr "Volume omhoog"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Equalizercurve: {values}"
+
+#~ msgid "App"
+#~ msgstr "App"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "Schakel de platenspeler en Bluetooth NIET uit totdat de overdracht is voltooid."

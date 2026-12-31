@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "التحكم في مشغّل الأسطوانات Philips TAV3000 (The Stevie) من سطر الأوامر"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "تطبيق غير رسمي لمشغّل الأسطوانات Philips TAV3000 (The Stevie)"
 
@@ -1295,7 +1295,7 @@ msgstr "الاقتران"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "اضغط على التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "هذا مشروع مستقل. لم تُنتجه شركة Philips أو TP Vision ولم توافق عليه ولا تقدّم الدعم له."
 
@@ -1645,7 +1645,11 @@ msgstr "تحديث الحالة (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "الوضع المصغّر (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "إظهار/إخفاء شريط التنقل"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "القائمة الرئيسية"
 
@@ -1654,31 +1658,31 @@ msgstr "القائمة الرئيسية"
 msgid "Standby / Power"
 msgstr "الاستعداد / الطاقة"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "اللغة…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "حول Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "اللغة"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "يسري بعد إعادة التشغيل"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "تلقائي (النظام)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "تعذّر حفظ اللغة."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "ستُستخدم اللغة الجديدة عند بدء تشغيل التطبيق في المرة القادمة."
 
@@ -1832,6 +1836,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "الوضع المصغّر"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "الإصدار {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "‏GNU GPL 3.0 أو أحدث"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2239,19 +2252,6 @@ msgid "Firmware update"
 msgstr "تحديث البرنامج الثابت"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "التطبيق"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "الإصدار {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "‏GNU GPL 3.0 أو أحدث"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "تنزيل"
 
@@ -2336,6 +2336,9 @@ msgstr "رفع مستوى الصوت"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "منحنى المعادل الصوتي: ‎{values}"
+
+#~ msgid "App"
+#~ msgstr "التطبيق"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "لا توقف تشغيل مشغّل الأسطوانات أو Bluetooth إطلاقًا حتى يكتمل النقل."

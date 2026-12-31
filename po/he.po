@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "שליטה בפטיפון Philips TAV3000 (The Stevie) משורת הפקודה"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "אפליקציה לא רשמית לפטיפון Philips TAV3000 (The Stevie)"
 
@@ -1295,7 +1295,7 @@ msgstr "צימוד"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "לחצו על הפעלה/השהיה ({key}) בפטיפון."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "זהו פרויקט עצמאי. הוא לא נוצר, לא אושר ואינו נתמך על ידי Philips או TP Vision."
 
@@ -1641,7 +1641,11 @@ msgstr "רענון המצב (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "מצב מוקטן (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "הצגה/הסתרה של הניווט"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "תפריט ראשי"
 
@@ -1650,31 +1654,31 @@ msgstr "תפריט ראשי"
 msgid "Standby / Power"
 msgstr "המתנה / הפעלה"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "שפה…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "אודות Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "שפה"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "יחול לאחר הפעלה מחדש"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "אוטומטי (מערכת)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "לא ניתן לשמור את השפה."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "השפה החדשה תוצג בפעם הבאה שתפעילו את האפליקציה."
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "מצב מוקטן"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "גרסה {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "‏GNU GPL 3.0 ואילך"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "עדכון קושחה"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "אפליקציה"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "גרסה {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "‏GNU GPL 3.0 ואילך"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "הורדה"
 
@@ -2312,6 +2312,9 @@ msgstr "הגברת עוצמת הקול"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "עקומת האקולייזר: ‎{values}"
+
+#~ msgid "App"
+#~ msgstr "אפליקציה"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "אין לכבות בשום אופן את הפטיפון או את ה-Bluetooth עד לסיום ההעברה."

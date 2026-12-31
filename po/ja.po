@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Philips TAV3000 (The Stevie) ターンテーブルをコマンドラインで操作します"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Philips TAV3000「The Stevie」ターンテーブル用の非公式アプリ"
 
@@ -1295,7 +1295,7 @@ msgstr "ペアリング"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "ターンテーブルの再生/一時停止 ({key}) を押してください。"
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "これは独立したプロジェクトです。Philips や TP Vision が作成、承認、サポートしているものではありません。"
 
@@ -1640,7 +1640,11 @@ msgstr "状態を再読み込み (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "ミニモード (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "ナビゲーションの切り替え"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "メインメニュー"
 
@@ -1649,31 +1653,31 @@ msgstr "メインメニュー"
 msgid "Standby / Power"
 msgstr "スタンバイ / 電源"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "言語…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Stevie Control について"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "言語"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "再起動後に適用されます"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "自動 (システム)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "言語を保存できませんでした。"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "新しい言語は、次回アプリを起動したときに適用されます。"
 
@@ -1827,6 +1831,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "ミニモード"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "バージョン {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 以降"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2209,19 +2222,6 @@ msgid "Firmware update"
 msgstr "ファームウェアの更新"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "アプリ"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "バージョン {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 以降"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "ダウンロード"
 
@@ -2306,6 +2306,9 @@ msgstr "音量を上げる"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "イコライザーカーブ: {values}"
+
+#~ msgid "App"
+#~ msgstr "アプリ"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "転送が完了するまで、ターンテーブルの電源や Bluetooth を絶対に切らないでください。"

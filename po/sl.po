@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Upravljanje gramofona Philips TAV3000 (The Stevie) iz ukazne vrstice"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Neuradna aplikacija za gramofon Philips TAV3000 »The Stevie«"
 
@@ -1295,7 +1295,7 @@ msgstr "Seznanjanje"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Na gramofonu pritisnite predvajanje/premor ({key})."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "To je neodvisen projekt. Podjetji Philips in TP Vision ga nista izdelali, ga nista odobrili in zanj ne nudita podpore."
 
@@ -1643,7 +1643,11 @@ msgstr "Osveži stanje (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mini način (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Preklopi krmarjenje"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Glavni meni"
 
@@ -1652,31 +1656,31 @@ msgstr "Glavni meni"
 msgid "Standby / Power"
 msgstr "Pripravljenost / Napajanje"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Jezik…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "O programu Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Jezik"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Velja po vnovičnem zagonu"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Samodejno (sistemski)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Jezika ni bilo mogoče shraniti."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Novi jezik bo uporabljen ob naslednjem zagonu aplikacije."
 
@@ -1830,6 +1834,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mini način"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Različica {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 ali novejša"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2227,19 +2240,6 @@ msgid "Firmware update"
 msgstr "Posodobitev vdelane programske opreme"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplikacija"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Različica {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 ali novejša"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Prenos"
 
@@ -2324,6 +2324,9 @@ msgstr "Povečaj glasnost"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Krivulja izenačevalnika: {values}"
+
+#~ msgid "App"
+#~ msgstr "Aplikacija"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "Dokler pošiljanje ni končano, NE izklapljajte gramofona ali Bluetootha."

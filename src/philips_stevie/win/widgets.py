@@ -10,8 +10,20 @@ from math import ceil
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QFontInfo, QFontMetricsF, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontInfo,
+    QFontMetricsF,
+    QIcon,
+    QPainter,
+    QPainterPath,
+    QPalette,
+    QPen,
+    QPixmap,
+)
 from PySide6.QtWidgets import (
+    QApplication,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -105,8 +117,47 @@ def fg(alpha: float) -> QColor:
     return color
 
 
+ACCENT_FALLBACK = "#0b5ed7"
+
+
+def system_accent(fallback: str = ACCENT_FALLBACK) -> QColor:
+    """Couleur d'accentuation du système Windows ; repli bleu si indisponible ou invalide.
+
+    Essaie dans l'ordre : l'aide de qframelesswindow, le registre DWM (0xAABBGGRR), puis le rôle
+    Accent de la palette Qt. Toute valeur invalide est ignorée au profit du repli.
+    """
+    try:
+        from qframelesswindow.utils import getSystemAccentColor
+
+        color = QColor(getSystemAccentColor())
+        if color.isValid():
+            return color
+    except Exception as exc:  # l'aide manque ou échoue : on passe aux replis
+        log.debug("Accent système (qframelesswindow) indisponible : %s", exc)
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\DWM") as key:
+                value = int(winreg.QueryValueEx(key, "AccentColor")[0])  # 0xAABBGGRR
+            color = QColor(value & 0xFF, (value >> 8) & 0xFF, (value >> 16) & 0xFF)
+            if color.isValid():
+                return color
+        except (OSError, ValueError, ImportError) as exc:
+            log.debug("Accent système (registre DWM) indisponible : %s", exc)
+    app = QApplication.instance()
+    if app is not None:
+        color = app.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.Accent)
+        if color.isValid():
+            return color
+    return QColor(fallback)
+
+
 def on_accent() -> QColor:
-    return QColor(0, 0, 0) if isDarkTheme() else QColor(255, 255, 255)
+    """Noir ou blanc selon la luminance réelle de la couleur d'accentuation, pour rester lisible."""
+    accent = themeColor()
+    luminance = 0.299 * accent.redF() + 0.587 * accent.greenF() + 0.114 * accent.blueF()
+    return QColor(0, 0, 0) if luminance > 0.6 else QColor(255, 255, 255)
 
 
 class AuracastIcon(FluentIconBase):
@@ -468,6 +519,7 @@ class FluentSlider(QSlider):
         self.valueChanged.connect(self._on_value_changed)
         self.sliderReleased.connect(self._settle.start)
         qconfig.themeChanged.connect(self._repaint)
+        qconfig.themeColorChanged.connect(self._repaint)
 
     def sizeHint(self) -> QSize:
         hint = super().sizeHint()
@@ -1431,6 +1483,7 @@ class EqCurve(QWidget):
         self.setMinimumHeight(height)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         qconfig.themeChanged.connect(self._repaint)
+        qconfig.themeColorChanged.connect(self._repaint)
         self.set_values(self._values)
 
     def _repaint(self, *_args) -> None:
@@ -1529,6 +1582,7 @@ class DiamondRing(QWidget):
         self._side = side
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         qconfig.themeChanged.connect(self._repaint)
+        qconfig.themeColorChanged.connect(self._repaint)
 
     def _repaint(self, *_args) -> None:
         self.update()

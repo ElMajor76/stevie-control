@@ -29,11 +29,12 @@ class ShellMixin:
         self.root_stack.set_vhomogeneous(False)
         self.toast_overlay.set_child(self.root_stack)
 
-        # ---- Full view: Adw.NavigationSplitView ----
-        self.split_view = Adw.NavigationSplitView()
+        # ---- Full view: Adw.OverlaySplitView (barre latérale rétractable) ----
+        self.split_view = Adw.OverlaySplitView()
         self.split_view.set_min_sidebar_width(185)
         self.split_view.set_max_sidebar_width(240)
         self.split_view.set_sidebar_width_fraction(0.28)
+        self.split_view.set_show_sidebar(True)
         self.split_view.set_sidebar(self._build_sidebar_page())
         self.split_view.set_content(self._build_content_page())
 
@@ -45,7 +46,7 @@ class ShellMixin:
         self.root_stack.add_named(self._build_compact_page(), "compact")
         self.root_stack.set_visible_child_name("full")
 
-    def _build_sidebar_page(self) -> Adw.NavigationPage:
+    def _build_sidebar_page(self) -> Gtk.Widget:
         toolbar = Adw.ToolbarView()
 
         # Top header bar: compact connect button + refresh
@@ -127,14 +128,25 @@ class ShellMixin:
         footer.append(self.sidebar_status_label)
 
         toolbar.add_bottom_bar(footer)
-        return Adw.NavigationPage.new(toolbar, APP_NAME)
+        return toolbar
 
-    def _build_content_page(self) -> Adw.NavigationPage:
+    def _build_content_page(self) -> Gtk.Widget:
         toolbar = Adw.ToolbarView()
 
         header = Adw.HeaderBar()
         self.content_title = Adw.WindowTitle(title=_("Listen"), subtitle=_("Not connected"))
         header.set_title_widget(self.content_title)
+
+        # Bouton pour replier/déplier la barre latérale (voir aussi F9).
+        self.sidebar_toggle_btn = Gtk.ToggleButton(icon_name="sidebar-show-symbolic")
+        _tip(self.sidebar_toggle_btn, _("Toggle navigation"))
+        self.split_view.bind_property(
+            "show-sidebar",
+            self.sidebar_toggle_btn,
+            "active",
+            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
+        )
+        header.pack_start(self.sidebar_toggle_btn)
 
         # Menu principal style GNOME : empaqueté en premier pour rester tout à droite,
         # juste à côté des boutons de fenêtre et devant le bouton Power.
@@ -176,8 +188,7 @@ class ShellMixin:
         self.section_stack.add_named(self._build_remote_page(), "remote")
         self.section_stack.add_named(self._build_device_page(), "device")
 
-        self.content_nav_page = Adw.NavigationPage.new(toolbar, _("Listen"))
-        return self.content_nav_page
+        return toolbar
 
     def _install_menu_actions(self) -> None:
         language = Gio.SimpleAction.new("language", None)
@@ -389,12 +400,12 @@ class ShellMixin:
         self.section_stack.set_visible_child_name(section_id)
         title = self._section_titles.get(section_id, APP_NAME)
         self.content_title.set_title(title)
-        self.content_nav_page.set_title(title)
         target_row = self._sidebar_rows[section_id]
         if self.sidebar_list.get_selected_row() is not target_row:
             self.sidebar_list.select_row(target_row)
+        # En mode replié, la barre latérale est un calque : la refermer révèle le contenu.
         if show_content and self.split_view.get_collapsed():
-            self.split_view.set_show_content(True)
+            self.split_view.set_show_sidebar(False)
 
     def _set_compact_mode(self, compact: bool, persist: bool = True) -> None:
         self._compact_mode = compact
@@ -468,6 +479,9 @@ class ShellMixin:
         focus = self.get_focus()
         if self.preset_popover.get_visible() or isinstance(focus, (Gtk.Editable, Gtk.Text)):
             return False
+        if keyval == Gdk.KEY_F9 and not self._compact_mode:
+            self.split_view.set_show_sidebar(not self.split_view.get_show_sidebar())
+            return True
         ctrl_mod = bool(state & Gdk.ModifierType.CONTROL_MASK)
         if ctrl_mod and keyval in (Gdk.KEY_m, Gdk.KEY_M):
             self._set_compact_mode(not self._compact_mode)

@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Управление проигрывателем Philips TAV3000 (The Stevie) из командной строки"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Неофициальное приложение для проигрывателя Philips TAV3000 «The Stevie»"
 
@@ -1295,7 +1295,7 @@ msgstr "Сопряжение"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Нажмите кнопку воспроизведения/паузы ({key}) на проигрывателе."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Это независимый проект. Он не создан, не одобрен и не поддерживается компаниями Philips и TP Vision."
 
@@ -1642,7 +1642,11 @@ msgstr "Обновить состояние (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Мини-режим (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Переключить навигацию"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Главное меню"
 
@@ -1651,31 +1655,31 @@ msgstr "Главное меню"
 msgid "Standby / Power"
 msgstr "Ожидание / питание"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Язык…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "О программе Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Язык"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Применяется после перезапуска"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Авто (как в системе)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Не удалось сохранить язык."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Новый язык будет использоваться при следующем запуске приложения."
 
@@ -1829,6 +1833,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Мини-режим"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Версия {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 или более поздняя"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2221,19 +2234,6 @@ msgid "Firmware update"
 msgstr "Обновление прошивки"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Приложение"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Версия {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 или более поздняя"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Загрузка"
 
@@ -2318,6 +2318,9 @@ msgstr "Увеличить громкость"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Кривая эквалайзера: {values}"
+
+#~ msgid "App"
+#~ msgstr "Приложение"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "НЕ выключайте проигрыватель и Bluetooth до завершения передачи."

@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Philips TAV3000 (The Stevie) pikabın komut satırından kontrolü"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Philips TAV3000 “The Stevie” pikap için resmî olmayan uygulama"
 
@@ -1295,7 +1295,7 @@ msgstr "Eşleştirme"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Pikabın Oynat/Duraklat düğmesine ({key}) basın."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Bu, bağımsız bir projedir. Philips veya TP Vision tarafından yapılmamıştır, onaylanmamıştır ve desteklenmemektedir."
 
@@ -1641,7 +1641,11 @@ msgstr "Durumu yenile (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mini mod (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Gezinmeyi aç/kapat"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Ana menü"
 
@@ -1650,31 +1654,31 @@ msgstr "Ana menü"
 msgid "Standby / Power"
 msgstr "Bekleme / Güç"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Dil…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Stevie Control hakkında"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Dil"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Yeniden başlatınca uygulanır"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Otomatik (sistem)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Dil kaydedilemedi."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Yeni dil, uygulamayı bir sonraki başlatışınızda kullanılacak."
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mini mod"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Sürüm {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 veya üstü"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "Ürün yazılımı güncellemesi"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Uygulama"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Sürüm {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 veya üstü"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "İndirme"
 
@@ -2312,6 +2312,9 @@ msgstr "Sesi artır"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Ekolayzer eğrisi: {values}"
+
+#~ msgid "App"
+#~ msgstr "Uygulama"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "Aktarım tamamlanana kadar pikabı veya Bluetooth’u KAPATMAYIN."

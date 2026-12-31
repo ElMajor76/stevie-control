@@ -38,12 +38,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 from qfluentwidgets import (
+    Action,
     FluentIcon,
     FluentWidget,
     IconWidget,
     IndeterminateProgressRing,
     InfoBarIcon,
     NavigationPushButton,
+    RoundMenu,
     SubtitleLabel,
     Theme,
     isDarkTheme,
@@ -53,9 +55,9 @@ from qfluentwidgets import (
     themeColor,
 )
 
-from .. import i18n
+from .. import __version__, i18n
 from ..config import DATA_DIR, ConfigStore, saved_language
-from ..i18n import N_, _, is_rtl
+from ..i18n import AUTO, LANGUAGES, N_, _, is_rtl
 from ..protocol import PLAYBACK_PLAY_PAUSE
 from .cli import SHARED_LINK_HINT
 from .compact import CompactView
@@ -69,6 +71,7 @@ from .pages.sonic import SonicPage
 from .pages.sound import SoundPage
 from .widgets import (
     AskDialog,
+    Combo,
     FitText,
     MainButton,
     MutedLabel,
@@ -80,6 +83,7 @@ from .widgets import (
     icon_button,
     set_accessible,
     source_label,
+    system_accent,
 )
 
 log = logging.getLogger("philips_stevie")
@@ -87,10 +91,11 @@ log = logging.getLogger("philips_stevie")
 APP_ID = "PhilipsStevie.Control"
 APP_TITLE = "Stevie Control"
 ICON_PNG = "io.github.philips_stevie.Control.png"
-ACCENT = "#0b5ed7"
 FULL_SIZE = QSize(760, 540)
 FULL_MINIMUM = QSize(640, 440)
 COMPACT_SIZE = QSize(380, 260)
+SIDEBAR_WIDTH = 196  # menu de navigation déployé
+SIDEBAR_COMPACT = 56  # menu replié : icônes seules
 
 SECTIONS = (
     ("listen", N_("Listen"), FluentIcon.MUSIC, ListenPage),
@@ -263,12 +268,25 @@ class NavButton(FitText, NavigationPushButton):
         self._text = text
         self.update()
 
+    def setCompacted(self, compact: bool) -> None:
+        super().setCompacted(compact)
+        self.updateGeometry()
+        self.update()
+
+    def sizeHint(self) -> QSize:
+        hint = super().sizeHint()
+        return QSize(40, hint.height()) if self.isCompacted else hint
+
+    def minimumSizeHint(self) -> QSize:
+        hint = super().minimumSizeHint()
+        return QSize(36, hint.height()) if self.isCompacted else hint
+
     def paintEvent(self, _event) -> None:
         painter = QPainter(self)
         painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.TextAntialiasing)
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setOpacity(0.7 if self.isPressed else 1.0 if self.isEnabled() else 0.4)
-        width, rtl = self.width(), is_rtl()
+        width, rtl, compact = self.width(), is_rtl(), self.isCompacted
         shade = 255 if isDarkTheme() else 0
         if self.isSelected or (self.isEnter and self.isEnabled()):
             painter.setBrush(QColor(shade, shade, shade, 6 if self.isSelected and self.isEnter else 10))
@@ -276,7 +294,10 @@ class NavButton(FitText, NavigationPushButton):
         if self.isSelected:
             painter.setBrush(themeColor())
             painter.drawRoundedRect(QRectF(width - 3 if rtl else 0, 10, 3, 16), 1.5, 1.5)
-        self._icon.render(painter, QRectF(width - 27.5 if rtl else 11.5, 10, 16, 16))
+        icon_x = (width - 16) / 2 if compact else (width - 27.5 if rtl else 11.5)
+        self._icon.render(painter, QRectF(icon_x, 10, 16, 16))
+        if compact:
+            return  # icône seule, centrée ; le texte est remplacé par l'infobulle
         painter.setFont(self.font())
         painter.setPen(self.textColor())
         side = Qt.AlignmentFlag.AlignRight if rtl else Qt.AlignmentFlag.AlignLeft
@@ -347,10 +368,12 @@ class MainWindow(FluentWidget):
 
     def __init__(self, controller: Controller) -> None:
         self._compact = False
+        self._nav_compacted = False  # menu de navigation déployé par défaut
         self._full_size = QSize(FULL_SIZE)
         self._full_maximized = False
         self._section = "listen"
         self._help: AskDialog | None = None
+        self._menu_dialog: AskDialog | None = None
         self._bars: list[tuple[str, Toast]] = []
         super().__init__()
         self.controller = controller
@@ -367,6 +390,7 @@ class MainWindow(FluentWidget):
         controller.pairing_required.connect(self._on_pairing)
         controller.device_not_found.connect(self.show_help)
         qconfig.themeChangedFinished.connect(self._apply_theme)
+        qconfig.themeColorChanged.connect(self._on_theme_color)
         QApplication.instance().installEventFilter(self)
 
         self._apply_theme()
@@ -394,11 +418,17 @@ class MainWindow(FluentWidget):
         self.root_stack = QStackedWidget()
         root.addWidget(self.root_stack, 1)
         self.full_view = QWidget()
-        layout = QHBoxLayout(self.full_view)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(0)
-        layout.addWidget(self._build_sidebar())
-        layout.addWidget(self._build_content(), 1)
+        outer = QVBoxLayout(self.full_view)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        row.addWidget(self._build_sidebar())
+        row.addWidget(self._build_content(), 1)
+        outer.addLayout(row, 1)
+        # Barre pleine largeur sous la rangée : visible même quand le menu de gauche est replié.
+        outer.addWidget(self._build_bottom_bar())
         self.root_stack.addWidget(self.full_view)
         self.compact_view = CompactView(self.controller)
         self.compact_view.exit_requested.connect(lambda: self.set_compact(False))
@@ -407,23 +437,18 @@ class MainWindow(FluentWidget):
         self.titleBar.raise_()
 
     def _build_sidebar(self) -> QWidget:
-        sidebar = QWidget()
-        sidebar.setFixedWidth(196)
-        layout = QVBoxLayout(sidebar)
+        self.sidebar = QWidget()
+        self.sidebar.setFixedWidth(SIDEBAR_WIDTH)
+        layout = QVBoxLayout(self.sidebar)
         layout.setContentsMargins(8, 4, 8, 8)
         layout.setSpacing(4)
 
         top = QHBoxLayout()
         top.setSpacing(6)
-        self.connect_btn = MainButton(_("Connect"))
-        self.connect_btn.clicked.connect(self.controller.start_connection)
-        self.disconnect_btn = TextButton(_("Disconnect"))
-        self.disconnect_btn.clicked.connect(self.controller.disconnect_device)
-        self.refresh_btn = icon_button(FluentIcon.SYNC, _("Refresh"), _("Refresh status (Ctrl+R)"))
-        self.refresh_btn.clicked.connect(self.controller.refresh)
-        top.addWidget(self.connect_btn, 1)
-        top.addWidget(self.disconnect_btn, 1)
-        top.addWidget(self.refresh_btn)
+        self.nav_toggle_btn = icon_button(FluentIcon.MENU, _("Toggle navigation"), _("Toggle navigation"))
+        self.nav_toggle_btn.clicked.connect(self._toggle_nav)
+        top.addWidget(self.nav_toggle_btn)
+        top.addStretch(1)
         layout.addLayout(top)
         layout.addSpacing(6)
 
@@ -438,23 +463,7 @@ class MainWindow(FluentWidget):
             self.nav_buttons[key] = button
             layout.addWidget(button)
         layout.addStretch(1)
-
-        footer = QHBoxLayout()
-        footer.setContentsMargins(6, 0, 0, 0)
-        footer.setSpacing(8)
-        self.dot = StatusDot()
-        self.spinner = IndeterminateProgressRing(start=False)
-        self.spinner.setFixedSize(14, 14)
-        self.spinner.setStrokeWidth(2)
-        self.status_label = MutedLabel(_("Not connected"), wrap=True)
-        self.mini_btn = icon_button(FluentIcon.BACK_TO_WINDOW, _("Mini mode"), _("Mini mode (Ctrl+M)"))
-        self.mini_btn.clicked.connect(lambda: self.set_compact(True))
-        footer.addWidget(self.dot)
-        footer.addWidget(self.spinner)
-        footer.addWidget(self.status_label, 1)
-        footer.addWidget(self.mini_btn)
-        layout.addLayout(footer)
-        return sidebar
+        return self.sidebar
 
     def _build_content(self) -> QWidget:
         self.content = QFrame()
@@ -467,16 +476,26 @@ class MainWindow(FluentWidget):
 
         header = QHBoxLayout()
         header.setContentsMargins(16, 8, 12, 4)
+        header.setSpacing(4)
         self.title_label = SubtitleLabel(_("Listen"))
         self.subtitle_label = PlainLabel(_("Not connected"), muted=True)
+        self.refresh_btn = icon_button(FluentIcon.SYNC, _("Refresh"), _("Refresh status (Ctrl+R)"))
+        self.refresh_btn.clicked.connect(self.controller.refresh)
+        self.mini_btn = icon_button(FluentIcon.BACK_TO_WINDOW, _("Mini mode"), _("Mini mode (Ctrl+M)"))
+        self.mini_btn.clicked.connect(lambda: self.set_compact(True))
         self.power_btn = icon_button(
             FluentIcon.POWER_BUTTON.colored(QColor("#c8102e"), QColor("#ff6b7d")), _("Standby"), _("Standby / Power")
         )
         self.power_btn.clicked.connect(lambda: self.controller.remote_key("POWER"))
+        self.menu_btn = icon_button(FluentIcon.MORE, _("Main menu"), _("Main menu"))
+        self.menu_btn.clicked.connect(self._open_main_menu)
         header.addWidget(self.title_label)
         header.addSpacing(10)
         header.addWidget(self.subtitle_label, 1, Qt.AlignmentFlag.AlignVCenter)
+        header.addWidget(self.refresh_btn)
+        header.addWidget(self.mini_btn)
         header.addWidget(self.power_btn)
+        header.addWidget(self.menu_btn)
         layout.addLayout(header)
 
         self.section_stack = QStackedWidget()
@@ -486,6 +505,98 @@ class MainWindow(FluentWidget):
             self.section_stack.addWidget(self.pages[key])
         layout.addWidget(self.section_stack, 1)
         return self.content
+
+    def _build_bottom_bar(self) -> QWidget:
+        bar = QWidget()
+        bar.setObjectName("bottomBar")
+        row = QHBoxLayout(bar)
+        row.setContentsMargins(16, 6, 12, 8)
+        row.setSpacing(8)
+        self.dot = StatusDot()
+        self.spinner = IndeterminateProgressRing(start=False)
+        self.spinner.setFixedSize(14, 14)
+        self.spinner.setStrokeWidth(2)
+        self.status_label = MutedLabel(_("Not connected"), wrap=False)
+        self.connect_btn = MainButton(_("Connect"))
+        self.connect_btn.clicked.connect(self.controller.start_connection)
+        self.disconnect_btn = TextButton(_("Disconnect"))
+        self.disconnect_btn.clicked.connect(self.controller.disconnect_device)
+        row.addWidget(self.dot)
+        row.addWidget(self.spinner)
+        row.addWidget(self.status_label, 1)
+        row.addWidget(self.connect_btn)
+        row.addWidget(self.disconnect_btn)
+        return bar
+
+    def _toggle_nav(self) -> None:
+        """Replie ou déploie le menu de navigation de gauche (icônes seules ↔ icônes et texte)."""
+        self._nav_compacted = not self._nav_compacted
+        self.sidebar.setFixedWidth(SIDEBAR_COMPACT if self._nav_compacted else SIDEBAR_WIDTH)
+        for button in self.nav_buttons.values():
+            button.setCompacted(self._nav_compacted)
+
+    def _open_main_menu(self) -> None:
+        """Menu de l'application : choix de la langue et « À propos » (aligné sur Linux)."""
+        menu = RoundMenu(parent=self)
+        menu.addAction(Action(_("Language…"), triggered=self.open_language_dialog))
+        menu.addAction(Action(_("About Stevie Control"), triggered=self.show_about))
+        button = self.menu_btn
+        menu.exec(button.mapToGlobal(button.rect().bottomRight()))
+
+    def open_language_dialog(self) -> AskDialog:
+        """Dialogue Fluent de choix de la langue (appliqué au prochain démarrage)."""
+        dialog = AskDialog(_("Language"), _("Applies after restart"), None, self, close=_("Close"))
+        codes = [AUTO, *LANGUAGES]
+        combo = Combo(_("Language"))
+        combo.setMaxVisibleItems(10)
+        for code in codes:
+            combo.addItem(LANGUAGES.get(code) or _("Automatic (system)"), userData=code)
+        combo.setCurrentIndex(codes.index(self.controller.config.language))
+        combo.currentIndexChanged.connect(self._on_language_chosen)
+        dialog.combo = combo
+        dialog.viewLayout.addWidget(combo)
+        self._menu_dialog = dialog
+        dialog.finished.connect(lambda _r: self._clear_menu_dialog(dialog))
+        dialog.open()
+        return dialog
+
+    def _on_language_chosen(self) -> None:
+        if self._menu_dialog is None:
+            return
+        try:
+            self.controller.config.language = self._menu_dialog.combo.currentData()
+        except OSError as exc:
+            log.warning("Langue non enregistrée : %s", exc)
+            self.controller.toast.emit(_("The language could not be saved."), "error")
+            return
+        self.controller.toast.emit(_("The new language will be used the next time you start the app."), "info")
+
+    def show_about(self) -> AskDialog:
+        """Dialogue Fluent « À propos » : nom, version, mention non officielle et licence."""
+        version = _("Version {version}").format(version=ltr(__version__))
+        body = "\n".join(
+            [
+                f"{APP_TITLE}  •  {version}",
+                _("Unofficial app for the Philips TAV3000 “The Stevie” turntable"),
+                _("This is an independent project. It is not made, approved or supported by Philips or TP Vision."),
+                _("GNU GPL 3.0 or later"),
+            ]
+        )
+        dialog = AskDialog(_("About Stevie Control"), body, None, self, close=_("Close"))
+        self.about_labels = [dialog.body_label]
+        self._menu_dialog = dialog
+        dialog.finished.connect(lambda _r: self._clear_menu_dialog(dialog))
+        dialog.open()
+        return dialog
+
+    def _clear_menu_dialog(self, dialog: AskDialog) -> None:
+        if self._menu_dialog is dialog:
+            self._menu_dialog = None
+        dialog.deleteLater()
+
+    def _on_theme_color(self, *_args) -> None:
+        for button in self.nav_buttons.values():
+            button.update()
 
     def _apply_theme(self) -> None:
         dark = isDarkTheme()
@@ -734,6 +845,7 @@ def follow_system_theme(app: QApplication) -> None:
 
     def apply() -> None:
         setTheme(Theme.DARK if hints.colorScheme() == Qt.ColorScheme.Dark else Theme.LIGHT)
+        setThemeColor(system_accent())  # suit la couleur d'accentuation du système, même si elle change
 
     hints.colorSchemeChanged.connect(apply)
     apply()
@@ -840,8 +952,7 @@ def main(argv: list[str] | None = None) -> int:
             QMessageBox.warning(None, APP_TITLE, _(SHARED_LINK_HINT))
             return 1
 
-    setThemeColor(ACCENT)
-    follow_system_theme(app)
+    follow_system_theme(app)  # applique aussi la couleur d'accentuation du système
     controller = Controller(config)
     window = MainWindow(controller)
     window.show()

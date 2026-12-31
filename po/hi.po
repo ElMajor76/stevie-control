@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Philips TAV3000 (The Stevie) टर्नटेबल का कमांड-लाइन से नियंत्रण"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Philips TAV3000 “The Stevie” टर्नटेबल के लिए अनौपचारिक ऐप"
 
@@ -1295,7 +1295,7 @@ msgstr "पेयरिंग"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "टर्नटेबल पर प्ले/पॉज़ ({key}) दबाएँ।"
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "यह एक स्वतंत्र प्रोजेक्ट है। इसे Philips या TP Vision ने न तो बनाया है, न मंज़ूरी दी है और न ही वे इसके लिए सहायता देते हैं।"
 
@@ -1641,7 +1641,11 @@ msgstr "स्थिति रीफ़्रेश करें (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "मिनी मोड (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "नेविगेशन टॉगल करें"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "मुख्य मेनू"
 
@@ -1650,31 +1654,31 @@ msgstr "मुख्य मेनू"
 msgid "Standby / Power"
 msgstr "स्टैंडबाय / पावर"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "भाषा…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Stevie Control के बारे में"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "भाषा"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "रीस्टार्ट के बाद लागू होगा"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "ऑटोमैटिक (सिस्टम)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "भाषा सेव नहीं की जा सकी।"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "नई भाषा अगली बार ऐप शुरू करने पर लागू होगी।"
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "मिनी मोड"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "वर्शन {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 या बाद का"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "फ़र्मवेयर अपडेट"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "ऐप"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "वर्शन {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 या बाद का"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "डाउनलोड"
 
@@ -2312,6 +2312,9 @@ msgstr "वॉल्यूम बढ़ाएँ"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "इक्वलाइज़र कर्व: {values}"
+
+#~ msgid "App"
+#~ msgstr "ऐप"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "ट्रांसफ़र पूरा होने तक टर्नटेबल या Bluetooth को बिल्कुल बंद न करें।"

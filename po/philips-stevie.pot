@@ -442,7 +442,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr ""
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr ""
 
@@ -1302,7 +1302,7 @@ msgstr ""
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr ""
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr ""
 
@@ -1645,7 +1645,11 @@ msgstr ""
 msgid "Mini mode (Ctrl+M)"
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr ""
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr ""
 
@@ -1654,31 +1658,31 @@ msgstr ""
 msgid "Standby / Power"
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr ""
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr ""
 
@@ -1831,6 +1835,15 @@ msgstr ""
 
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
+msgstr ""
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr ""
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
 msgstr ""
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
@@ -2216,19 +2229,6 @@ msgstr ""
 
 #: src/philips_stevie/win/pages/device.py
 msgid "Firmware update"
-msgstr ""
-
-#: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr ""
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr ""
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
 msgstr ""
 
 #: src/philips_stevie/win/pages/device.py

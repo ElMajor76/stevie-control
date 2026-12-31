@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Styring af pladespilleren Philips TAV3000 (The Stevie) fra kommandolinjen"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Uofficiel app til pladespilleren Philips TAV3000 ”The Stevie”"
 
@@ -1295,7 +1295,7 @@ msgstr "Parring"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Tryk på Afspil/Pause ({key}) på pladespilleren."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Dette er et uafhængigt projekt. Det er hverken udviklet, godkendt eller understøttet af Philips eller TP Vision."
 
@@ -1641,7 +1641,11 @@ msgstr "Opdater status (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Minitilstand (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Vis/skjul navigation"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Hovedmenu"
 
@@ -1650,31 +1654,31 @@ msgstr "Hovedmenu"
 msgid "Standby / Power"
 msgstr "Standby / Tænd/sluk"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Sprog…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Om Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Sprog"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Træder i kraft efter genstart"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Automatisk (system)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Sproget kunne ikke gemmes."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Det nye sprog bruges, næste gang du starter appen."
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Minitilstand"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Version {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 eller nyere"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "Firmwareopdatering"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "App"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Version {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 eller nyere"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Download"
 
@@ -2312,6 +2312,9 @@ msgstr "Skru op"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Equalizerkurve: {values}"
+
+#~ msgid "App"
+#~ msgstr "App"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "Sluk IKKE pladespilleren eller Bluetooth, før overførslen er fuldført."

@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Керування програвачем Philips TAV3000 (The Stevie) з командного рядка"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Неофіційний застосунок для програвача Philips TAV3000 «The Stevie»"
 
@@ -1295,7 +1295,7 @@ msgstr "Створення пари"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Натисніть кнопку відтворення/паузи ({key}) на програвачі."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Це незалежний проєкт. Компанії Philips і TP Vision його не створювали, не схвалювали й не підтримують."
 
@@ -1642,7 +1642,11 @@ msgstr "Оновити стан (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Мінірежим (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Перемкнути навігацію"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Головне меню"
 
@@ -1651,31 +1655,31 @@ msgstr "Головне меню"
 msgid "Standby / Power"
 msgstr "Очікування / живлення"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Мова…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Про Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Мова"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Застосовується після перезапуску"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Авто (як у системі)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Не вдалося зберегти мову."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Нова мова використовуватиметься під час наступного запуску застосунку."
 
@@ -1829,6 +1833,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Мінірежим"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Версія {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 або новіша"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2221,19 +2234,6 @@ msgid "Firmware update"
 msgstr "Оновлення мікропрограми"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Застосунок"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Версія {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 або новіша"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Завантаження"
 
@@ -2318,6 +2318,9 @@ msgstr "Збільшити гучність"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Крива еквалайзера: {values}"
+
+#~ msgid "App"
+#~ msgstr "Застосунок"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "НЕ вимикайте програвач і Bluetooth до завершення передавання."

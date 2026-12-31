@@ -263,8 +263,9 @@ class EnglishTest(LanguageCase):
 
 class LanguageChoiceTest(_WindowCase):
     def test_choice_is_saved_and_applies_after_restart(self) -> None:
-        page = self.win.pages["device"]
-        combo = page.language_combo
+        dialog = self.win.open_language_dialog()  # le combo vit dans le dialogue du menu
+        self.addCleanup(dialog.deleteLater)
+        combo = dialog.combo
         self.assertEqual(combo.count(), len(i18n.LANGUAGES) + 1)
         self.assertEqual(combo.currentData(), "auto")
         combo.setCurrentIndex(combo.findData("de"))
@@ -274,12 +275,15 @@ class LanguageChoiceTest(_WindowCase):
         again = win_app.MainWindow(self.ctl)
         self.addCleanup(again.deleteLater)
         self.addCleanup(self.app.removeEventFilter, again)
-        self.assertEqual(again.pages["device"].language_combo.currentData(), "de")
+        again_dialog = again.open_language_dialog()
+        self.addCleanup(again_dialog.deleteLater)
+        self.assertEqual(again_dialog.combo.currentData(), "de")
 
     def test_failure_to_save_is_reported(self) -> None:
-        combo = self.win.pages["device"].language_combo
+        dialog = self.win.open_language_dialog()
+        self.addCleanup(dialog.deleteLater)
         with mock.patch.object(type(self.config), "save", side_effect=OSError("disque plein")):
-            combo.setCurrentIndex(1)
+            dialog.combo.setCurrentIndex(1)
         self.assertEqual(self.toasts[-1][1], "error")
 
     def test_main_uses_the_saved_language(self) -> None:
@@ -301,7 +305,9 @@ class LanguageChoiceTest(_WindowCase):
         self.assertEqual(used, ["en"])
 
     def test_unofficial_notice_is_shown(self) -> None:
-        text = "\n".join(label.text() for label in self.win.pages["device"].about_labels)
+        dialog = self.win.show_about()  # « À propos » est désormais dans le menu de l'application
+        self.addCleanup(dialog.deleteLater)
+        text = "\n".join(label.text() for label in self.win.about_labels)
         for part in ("non officielle", "TP Vision", "GPL 3.0"):
             self.assertIn(part, text)
 

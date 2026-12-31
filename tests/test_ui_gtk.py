@@ -1391,13 +1391,40 @@ class StevieGtkUiTest(StevieWindowCase):
 
     # ---------------- Fenêtre étroite, mode Mini, clavier ----------------
 
-    def test_narrow_window_reopens_the_selected_section(self) -> None:
+    def test_narrow_window_closes_the_sidebar_after_choosing_a_section(self) -> None:
         self.win._select_section("sound")
         self.win.split_view.set_collapsed(True)
-        self.win.split_view.set_show_content(False)
+        self.win.split_view.set_show_sidebar(True)
         self.win.sidebar_list.emit("row-activated", self.win._sidebar_rows["sound"])
-        self.assertTrue(self.win.split_view.get_show_content())
+        self.assertFalse(self.win.split_view.get_show_sidebar())
         self.assertEqual(self.win.section_stack.get_visible_child_name(), "sound")
+
+    def test_choosing_a_section_keeps_the_sidebar_when_not_collapsed(self) -> None:
+        self.win.split_view.set_collapsed(False)
+        self.win.split_view.set_show_sidebar(True)
+        self.win._select_section("sound", show_content=True)
+        self.assertTrue(self.win.split_view.get_show_sidebar())
+
+    def test_sidebar_toggle_button_is_bound_to_the_sidebar(self) -> None:
+        self.win.split_view.set_collapsed(False)
+        self.win.split_view.set_show_sidebar(True)
+        self.assertTrue(self.win.sidebar_toggle_btn.get_active())
+        self.win.sidebar_toggle_btn.set_active(False)
+        self.assertFalse(self.win.split_view.get_show_sidebar())
+        self.win.split_view.set_show_sidebar(True)
+        self.assertTrue(self.win.sidebar_toggle_btn.get_active())
+
+    def test_f9_toggles_the_sidebar(self) -> None:
+        self.win._set_compact_mode(False)
+        self.win.split_view.set_show_sidebar(True)
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_F9, 0, Gdk.ModifierType(0)))
+        self.assertFalse(self.win.split_view.get_show_sidebar())
+        self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_F9, 0, Gdk.ModifierType(0)))
+        self.assertTrue(self.win.split_view.get_show_sidebar())
+
+    def test_f9_is_ignored_in_mini_mode(self) -> None:
+        self.win._set_compact_mode(True)
+        self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_F9, 0, Gdk.ModifierType(0)))
 
     def test_pairing_banner_is_shown_in_mini_mode(self) -> None:
         settings = Gtk.Settings.get_default()  # un écran virtuel n'avance pas toujours les animations

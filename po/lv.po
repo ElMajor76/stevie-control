@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Plašu atskaņotāja Philips TAV3000 (The Stevie) vadība no komandrindas"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Neoficiāla lietotne plašu atskaņotājam Philips TAV3000 „The Stevie”"
 
@@ -1295,7 +1295,7 @@ msgstr "Savienošana pārī"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Nospiediet atskaņotāja atskaņošanas/pauzes pogu ({key})."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Šis ir neatkarīgs projekts. To nav izstrādājis, apstiprinājis vai atbalstījis ne uzņēmums Philips, ne TP Vision."
 
@@ -1642,7 +1642,11 @@ msgstr "Atsvaidzināt stāvokli (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Minirežīms (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Pārslēgt navigāciju"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Galvenā izvēlne"
 
@@ -1651,31 +1655,31 @@ msgstr "Galvenā izvēlne"
 msgid "Standby / Power"
 msgstr "Gaidstāve / barošana"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Valoda…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Par Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Valoda"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Stājas spēkā pēc restartēšanas"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Automātiski (sistēmas)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Valodu nevarēja saglabāt."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Jaunā valoda tiks izmantota nākamajā lietotnes startēšanas reizē."
 
@@ -1829,6 +1833,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Minirežīms"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versija {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 vai jaunāka"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2221,19 +2234,6 @@ msgid "Firmware update"
 msgstr "Aparātprogrammatūras atjauninājums"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Lietotne"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Versija {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 vai jaunāka"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Lejupielāde"
 
@@ -2318,6 +2318,9 @@ msgstr "Palielināt skaļumu"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Ekvalaizera līkne: {values}"
+
+#~ msgid "App"
+#~ msgstr "Lietotne"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "NEIZSLĒDZIET ne atskaņotāju, ne Bluetooth, kamēr pārsūtīšana nav pabeigta."

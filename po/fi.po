@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Philips TAV3000 (The Stevie) -levysoittimen ohjaus komentoriviltä"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Epävirallinen sovellus Philips TAV3000 ”The Stevie” -levysoittimelle"
 
@@ -1295,7 +1295,7 @@ msgstr "Laiteparin muodostus"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Paina levysoittimen Toisto/tauko-painiketta ({key})."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Tämä on itsenäinen projekti. Se ei ole Philipsin tai TP Visionin tekemä, hyväksymä eikä tukema."
 
@@ -1641,7 +1641,11 @@ msgstr "Päivitä tila (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Minitila (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Näytä/piilota navigointi"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Päävalikko"
 
@@ -1650,31 +1654,31 @@ msgstr "Päävalikko"
 msgid "Standby / Power"
 msgstr "Valmiustila / virta"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Kieli…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Tietoja Stevie Controlista"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Kieli"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Tulee voimaan uudelleenkäynnistyksen jälkeen"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Järjestelmän mukaan"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Kieltä ei voitu tallentaa."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Uusi kieli otetaan käyttöön, kun käynnistät sovelluksen seuraavan kerran."
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Minitila"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versio {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 tai uudempi"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "Laiteohjelmistopäivitys"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Sovellus"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Versio {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 tai uudempi"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Lataus"
 
@@ -2312,6 +2312,9 @@ msgstr "Lisää äänenvoimakkuutta"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Taajuuskorjaimen käyrä: {values}"
+
+#~ msgid "App"
+#~ msgstr "Sovellus"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "ÄLÄ sammuta levysoitinta tai Bluetoothia, ennen kuin siirto on valmis."

@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Control per línia d'ordres del tocadiscos Philips TAV3000 (The Stevie)"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Aplicació no oficial per al tocadiscos Philips TAV3000 «The Stevie»"
 
@@ -1295,7 +1295,7 @@ msgstr "Emparellament"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Premeu Reprodueix/Pausa ({key}) al tocadiscos."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Aquest és un projecte independent. No ha estat creat ni aprovat per Philips ni TP Vision, ni en rep cap suport."
 
@@ -1641,7 +1641,11 @@ msgstr "Actualitza l'estat (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mode mini (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Mostra o amaga la navegació"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Menú principal"
 
@@ -1650,31 +1654,31 @@ msgstr "Menú principal"
 msgid "Standby / Power"
 msgstr "Espera / Engegada"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Llengua…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Quant al Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Llengua"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "S'aplica en reiniciar"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Automàtica (sistema)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "No s'ha pogut desar la llengua."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "La nova llengua es farà servir la pròxima vegada que inicieu l'aplicació."
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mode mini"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versió {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 o posterior"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "Actualització de microprogramari"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplicació"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Versió {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 o posterior"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Baixada"
 
@@ -2312,6 +2312,9 @@ msgstr "Apuja el volum"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Corba de l'equalitzador: {values}"
+
+#~ msgid "App"
+#~ msgstr "Aplicació"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "NO apagueu el tocadiscos ni el Bluetooth fins que s'hagi completat la transferència."

@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Kendali baris perintah untuk turntable Philips TAV3000 (The Stevie)"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Aplikasi tidak resmi untuk turntable Philips TAV3000 “The Stevie”"
 
@@ -1295,7 +1295,7 @@ msgstr "Penyandingan"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Tekan Putar/Jeda ({key}) di turntable."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Ini adalah proyek independen. Proyek ini tidak dibuat, disetujui, atau didukung oleh Philips maupun TP Vision."
 
@@ -1640,7 +1640,11 @@ msgstr "Segarkan status (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mode mini (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Alihkan navigasi"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Menu utama"
 
@@ -1649,31 +1653,31 @@ msgstr "Menu utama"
 msgid "Standby / Power"
 msgstr "Siaga / Daya"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Bahasa…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Tentang Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Bahasa"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Berlaku setelah dimulai ulang"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Otomatis (sistem)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Bahasa tidak dapat disimpan."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Bahasa baru akan digunakan saat Anda membuka aplikasi berikutnya."
 
@@ -1827,6 +1831,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mode mini"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versi {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 atau yang lebih baru"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2209,19 +2222,6 @@ msgid "Firmware update"
 msgstr "Pembaruan firmware"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplikasi"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Versi {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 atau yang lebih baru"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Unduh"
 
@@ -2306,6 +2306,9 @@ msgstr "Besarkan volume"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Kurva ekualiser: {values}"
+
+#~ msgid "App"
+#~ msgstr "Aplikasi"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "JANGAN matikan turntable atau Bluetooth sampai transfer selesai."

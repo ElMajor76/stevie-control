@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Controlo por linha de comandos do gira-discos Philips TAV3000 (The Stevie)"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Aplicação não oficial para o gira-discos Philips TAV3000 «The Stevie»"
 
@@ -1295,7 +1295,7 @@ msgstr "Emparelhamento"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Prima Reproduzir/Pausa ({key}) no gira-discos."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Este é um projeto independente. Não foi criado nem aprovado, nem é suportado, pela Philips ou pela TP Vision."
 
@@ -1641,7 +1641,11 @@ msgstr "Atualizar estado (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Modo mini (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Alternar navegação"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Menu principal"
 
@@ -1650,31 +1654,31 @@ msgstr "Menu principal"
 msgid "Standby / Power"
 msgstr "Espera / Ligar"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Idioma…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Acerca do Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Idioma"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Aplica-se após reiniciar"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Automático (sistema)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Não foi possível guardar o idioma."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "O novo idioma será utilizado da próxima vez que iniciar a aplicação."
 
@@ -1828,6 +1832,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Modo mini"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versão {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 ou posterior"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2215,19 +2228,6 @@ msgid "Firmware update"
 msgstr "Atualização de firmware"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplicação"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Versão {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 ou posterior"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Transferência"
 
@@ -2312,6 +2312,9 @@ msgstr "Aumentar volume"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Curva do equalizador: {values}"
+
+#~ msgid "App"
+#~ msgstr "Aplicação"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "NÃO desligue o gira-discos nem o Bluetooth até o envio estar concluído."

@@ -23,14 +23,14 @@ except ImportError:
     raise unittest.SkipTest("qfluentwidgets n'est pas installé") from None
 
 from PySide6.QtCore import QEvent, Qt, QTimer  # noqa: E402
-from PySide6.QtGui import QKeyEvent  # noqa: E402
+from PySide6.QtGui import QColor, QKeyEvent  # noqa: E402
 from PySide6.QtTest import QTest  # noqa: E402
 from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit, QPushButton  # noqa: E402
 
 from philips_stevie import config, fota, i18n, protocol as p  # noqa: E402
 from philips_stevie.fota import FotaCheckResult  # noqa: E402
 from philips_stevie.i18n import _  # noqa: E402
-from philips_stevie.win import app as win_app  # noqa: E402
+from philips_stevie.win import app as win_app, widgets as w  # noqa: E402
 from philips_stevie.win.ble import DeviceNotFoundError  # noqa: E402
 from philips_stevie.win.pages import device as device_mod  # noqa: E402
 from philips_stevie.win.pages.remote import LONG_PRESS_MS  # noqa: E402
@@ -146,6 +146,110 @@ class ShellTest(WindowCase):
         self.connect()
         QTest.mouseClick(self.win.power_btn, Qt.MouseButton.LeftButton)
         self.assertEqual(self.client.frames, [p.cmd_remote_key(p.REMOTE_KEYS["POWER"])])
+
+
+class RefreshedUiTest(WindowCase):
+    """Les cinq nouveautés de l'interface Windows 11 (v1.0.5)."""
+
+    # ---- 1. Accentuation système + repli bleu + contraste ----
+
+    def test_system_accent_falls_back_to_project_blue(self) -> None:
+        # Sans aide de qframelesswindow, sans registre (plateforme non-Windows) et sans palette.
+        with (
+            mock.patch.dict(sys.modules, {"qframelesswindow.utils": None}),
+            mock.patch.object(w.sys, "platform", "linux"),
+            mock.patch.object(w.QApplication, "instance", return_value=None),
+        ):
+            self.assertEqual(w.system_accent().name(), "#0b5ed7")
+            self.assertEqual(w.system_accent("#010203").name(), "#010203")
+
+    def test_on_accent_contrast_follows_luminance(self) -> None:
+        original = w.themeColor()
+        self.addCleanup(win_app.setThemeColor, original)
+        win_app.setThemeColor(QColor("#f2f2f2"))  # accent clair → texte noir
+        self.assertEqual(w.on_accent(), QColor(0, 0, 0))
+        win_app.setThemeColor(QColor("#0b5ed7"))  # accent foncé → texte blanc
+        self.assertEqual(w.on_accent(), QColor(255, 255, 255))
+
+    def test_follow_system_theme_applies_the_system_accent(self) -> None:
+        original = w.themeColor()
+        self.addCleanup(win_app.setThemeColor, original)
+        with mock.patch.object(win_app, "system_accent", return_value=QColor("#112233")) as accent:
+            win_app.follow_system_theme(self.app)
+        accent.assert_called()
+        self.assertEqual(w.themeColor().name(), "#112233")
+
+    # ---- 2. Menu latéral rétractable ----
+
+    def test_nav_toggle_collapses_and_expands_the_sidebar(self) -> None:
+        win = self.win
+        self.assertFalse(win._nav_compacted)
+        self.assertEqual(win.sidebar.maximumWidth(), win_app.SIDEBAR_WIDTH)
+        QTest.mouseClick(win.nav_toggle_btn, Qt.MouseButton.LeftButton)
+        self.assertTrue(win._nav_compacted)
+        self.assertEqual(win.sidebar.maximumWidth(), win_app.SIDEBAR_COMPACT)
+        self.assertTrue(all(button.isCompacted for button in win.nav_buttons.values()))
+        QTest.mouseClick(win.nav_toggle_btn, Qt.MouseButton.LeftButton)
+        self.assertFalse(win._nav_compacted)
+        self.assertEqual(win.sidebar.maximumWidth(), win_app.SIDEBAR_WIDTH)
+        self.assertFalse(any(button.isCompacted for button in win.nav_buttons.values()))
+
+    # ---- 3. Bouton Mini dans l'en-tête du contenu ----
+
+    def test_mini_button_lives_in_the_content_header(self) -> None:
+        win = self.win
+        self.assertIs(win.mini_btn.parentWidget(), win.content)
+        QTest.mouseClick(win.mini_btn, Qt.MouseButton.LeftButton)
+        self.assertTrue(win._compact)
+
+    # ---- 4. Connexion/déconnexion dans la barre basse, près de l'état ----
+
+    def test_connection_controls_are_in_the_bottom_bar(self) -> None:
+        win = self.win
+        bar = win.connect_btn.parentWidget()
+        self.assertEqual(bar.objectName(), "bottomBar")
+        for widget in (win.disconnect_btn, win.status_label, win.dot, win.spinner):
+            self.assertIs(widget.parentWidget(), bar)
+        self.connect()
+        self.client.receive(packet(7, 1, 34, 8))
+        self.assertEqual(win.subtitle_label.text(), "The Stevie-LE • Bluetooth")
+
+    # ---- 5. Menu de l'application (Langue / À propos) et page Platine sans carte « App » ----
+
+    def test_menu_button_opens_language_and_about(self) -> None:
+        win = self.win
+        recorded: list = []
+
+        class FakeMenu:
+            def __init__(self, parent=None) -> None:
+                pass
+
+            def addAction(self, action) -> None:
+                recorded.append(action)
+
+            def exec(self, *_args, **_kwargs) -> None:
+                pass  # on n'ouvre pas de menu modal pendant le test
+
+        with mock.patch.object(win_app, "RoundMenu", FakeMenu):
+            QTest.mouseClick(win.menu_btn, Qt.MouseButton.LeftButton)
+        self.assertEqual([a.text() for a in recorded], [_("Language…"), _("About Stevie Control")])
+
+        recorded[0].trigger()
+        pump()
+        self.assertTrue(hasattr(win._menu_dialog, "combo"))
+        win._menu_dialog.reject()
+        pump()
+
+        recorded[1].trigger()
+        pump()
+        self.assertEqual(len(win.about_labels), 1)
+        win._menu_dialog.reject()
+        pump()
+
+    def test_device_page_no_longer_carries_the_app_card(self) -> None:
+        page = self.win.pages["device"]
+        for attribute in ("language_combo", "about_labels", "_build_app_card", "_on_language"):
+            self.assertFalse(hasattr(page, attribute), attribute)
 
 
 class ShortcutTest(WindowCase):

@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "以命令列控制 Philips TAV3000 (The Stevie) 唱盤"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Philips TAV3000「The Stevie」唱盤的非官方應用程式"
 
@@ -1295,7 +1295,7 @@ msgstr "配對"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "請按下唱盤上的播放/暫停鍵 ({key})。"
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "這是獨立專案，並非由 Philips 或 TP Vision 製作，也未獲得其核可或支援。"
 
@@ -1640,7 +1640,11 @@ msgstr "重新整理狀態 (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "迷你模式 (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "切換導覽"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "主選單"
 
@@ -1649,31 +1653,31 @@ msgstr "主選單"
 msgid "Standby / Power"
 msgstr "待機 / 電源"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "語言…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "關於 Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "語言"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "重新啟動後生效"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "自動（系統）"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "無法儲存語言設定。"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "新語言會在下次啟動應用程式時生效。"
 
@@ -1827,6 +1831,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "迷你模式"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "版本 {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 或更新版本"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2209,19 +2222,6 @@ msgid "Firmware update"
 msgstr "韌體更新"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "應用程式"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "版本 {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 或更新版本"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "下載"
 
@@ -2306,6 +2306,9 @@ msgstr "提高音量"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "等化器曲線：{values}"
+
+#~ msgid "App"
+#~ msgstr "應用程式"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "傳輸完成之前，切勿關閉唱盤或藍牙。"

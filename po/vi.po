@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Điều khiển đầu đĩa than Philips TAV3000 (The Stevie) bằng dòng lệnh"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Ứng dụng không chính thức cho đầu đĩa than Philips TAV3000 “The Stevie”"
 
@@ -1295,7 +1295,7 @@ msgstr "Ghép đôi"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Nhấn Phát/Tạm dừng ({key}) trên đầu đĩa than."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Đây là một dự án độc lập. Dự án không do Philips hay TP Vision tạo ra, phê duyệt hoặc hỗ trợ."
 
@@ -1640,7 +1640,11 @@ msgstr "Làm mới trạng thái (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Chế độ thu nhỏ (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Bật/tắt điều hướng"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Menu chính"
 
@@ -1649,31 +1653,31 @@ msgstr "Menu chính"
 msgid "Standby / Power"
 msgstr "Chờ / Nguồn điện"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Ngôn ngữ…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Giới thiệu về Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Ngôn ngữ"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Áp dụng sau khi khởi động lại"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Tự động (hệ thống)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Không lưu được ngôn ngữ."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Ngôn ngữ mới sẽ được dùng vào lần mở ứng dụng tiếp theo."
 
@@ -1827,6 +1831,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Chế độ thu nhỏ"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Phiên bản {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 trở lên"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2209,19 +2222,6 @@ msgid "Firmware update"
 msgstr "Cập nhật firmware"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Ứng dụng"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Phiên bản {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 trở lên"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Tải xuống"
 
@@ -2306,6 +2306,9 @@ msgstr "Tăng âm lượng"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Đường cong bộ chỉnh âm: {values}"
+
+#~ msgid "App"
+#~ msgstr "Ứng dụng"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "TUYỆT ĐỐI KHÔNG tắt đầu đĩa than hoặc Bluetooth cho đến khi truyền xong."

@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "Control din linia de comandă pentru pick-upul Philips TAV3000 (The Stevie)"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "Aplicație neoficială pentru pick-upul Philips TAV3000 „The Stevie”"
 
@@ -1295,7 +1295,7 @@ msgstr "Asociere"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Apăsați Redare/Pauză ({key}) pe pick-up."
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "Acesta este un proiect independent. Nu este creat, aprobat sau susținut de Philips ori TP Vision."
 
@@ -1642,7 +1642,11 @@ msgstr "Reîmprospătează starea (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "Mod mini (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "Comută navigarea"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "Meniu principal"
 
@@ -1651,31 +1655,31 @@ msgstr "Meniu principal"
 msgid "Standby / Power"
 msgstr "Standby / Pornire"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "Limbă…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "Despre Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "Limbă"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "Se aplică după repornire"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "Automată (sistem)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "Limba nu a putut fi salvată."
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "Noua limbă va fi folosită la următoarea pornire a aplicației."
 
@@ -1829,6 +1833,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "Mod mini"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "Versiunea {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 sau ulterioară"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2221,19 +2234,6 @@ msgid "Firmware update"
 msgstr "Actualizare de firmware"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "Aplicație"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "Versiunea {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 sau ulterioară"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "Descărcare"
 
@@ -2318,6 +2318,9 @@ msgstr "Crește volumul"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "Curba egalizatorului: {values}"
+
+#~ msgid "App"
+#~ msgstr "Aplicație"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "NU opriți pick-upul și NU dezactivați Bluetooth până la finalizarea transferului."

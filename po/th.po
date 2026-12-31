@@ -433,7 +433,7 @@ msgid "Command-line control of the Philips TAV3000 (The Stevie) turntable"
 msgstr "ควบคุมเครื่องเล่นแผ่นเสียง Philips TAV3000 (The Stevie) ด้วยบรรทัดคำสั่ง"
 
 #: src/philips_stevie/cli_core.py src/philips_stevie/ui/device.py
-#: src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/win/app.py
 msgid "Unofficial app for the Philips TAV3000 “The Stevie” turntable"
 msgstr "แอป​ที่​ไม่​เป็น​ทางการ​สำหรับ​เครื่องเล่น​แผ่นเสียง Philips TAV3000 “The Stevie”"
 
@@ -1295,7 +1295,7 @@ msgstr "การจับคู่"
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "กดเล่น/หยุดชั่วคราว ({key}) บนเครื่องเล่นแผ่นเสียง"
 
-#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
 msgstr "นี่คือโครงการอิสระ ไม่ได้จัดทำ รับรอง หรือสนับสนุนโดย Philips หรือ TP Vision"
 
@@ -1640,7 +1640,11 @@ msgstr "รีเฟรชสถานะ (Ctrl+R)"
 msgid "Mini mode (Ctrl+M)"
 msgstr "โหมดมินิ (Ctrl+M)"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Toggle navigation"
+msgstr "สลับการนำทาง"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Main menu"
 msgstr "เมนูหลัก"
 
@@ -1649,31 +1653,31 @@ msgstr "เมนูหลัก"
 msgid "Standby / Power"
 msgstr "สแตนด์บาย / เปิดเครื่อง"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
 msgstr "ภาษา…"
 
-#: src/philips_stevie/ui/shell.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "About Stevie Control"
 msgstr "เกี่ยวกับ Stevie Control"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language"
 msgstr "ภาษา"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Applies after restart"
 msgstr "มีผลหลังจากรีสตาร์ต"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Automatic (system)"
 msgstr "อัตโนมัติ (ระบบ)"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The language could not be saved."
 msgstr "บันทึกภาษาไม่ได้"
 
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/pages/device.py
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "The new language will be used the next time you start the app."
 msgstr "ภาษา​ใหม่​จะ​ใช้​เมื่อ​คุณ​เปิด​แอป​ครั้ง​ถัด​ไป"
 
@@ -1827,6 +1831,15 @@ msgstr "{title} (Ctrl+{number})"
 #: src/philips_stevie/win/app.py
 msgid "Mini mode"
 msgstr "โหมดมินิ"
+
+#: src/philips_stevie/win/app.py
+#, python-brace-format
+msgid "Version {version}"
+msgstr "เวอร์ชัน {version}"
+
+#: src/philips_stevie/win/app.py
+msgid "GNU GPL 3.0 or later"
+msgstr "GNU GPL 3.0 หรือใหม่กว่า"
 
 #: src/philips_stevie/win/app.py src/philips_stevie/win/controller.py
 msgid "Turntable not found"
@@ -2209,19 +2222,6 @@ msgid "Firmware update"
 msgstr "อัปเดตเฟิร์มแวร์"
 
 #: src/philips_stevie/win/pages/device.py
-msgid "App"
-msgstr "แอป"
-
-#: src/philips_stevie/win/pages/device.py
-#, python-brace-format
-msgid "Version {version}"
-msgstr "เวอร์ชัน {version}"
-
-#: src/philips_stevie/win/pages/device.py
-msgid "GNU GPL 3.0 or later"
-msgstr "GNU GPL 3.0 หรือใหม่กว่า"
-
-#: src/philips_stevie/win/pages/device.py
 msgid "Download"
 msgstr "ดาวน์โหลด"
 
@@ -2306,6 +2306,9 @@ msgstr "เพิ่มระดับเสียง"
 #, python-brace-format
 msgid "Equalizer curve: {values}"
 msgstr "เส้นโค้งอีควอไลเซอร์: {values}"
+
+#~ msgid "App"
+#~ msgstr "แอป"
 
 #~ msgid "Do NOT turn off the turntable or Bluetooth until the transfer is complete."
 #~ msgstr "ห้าม​ปิด​เครื่องเล่น​แผ่นเสียง​หรือ Bluetooth โดย​เด็ดขาด​จน​กว่า​การ​ถ่าย​โอน​จะ​เสร็จ​สมบูรณ์"
