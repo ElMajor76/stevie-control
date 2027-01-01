@@ -18,13 +18,14 @@ Stevie Control does from a computer what the mobile app does from a phone, over 
 
 ## Features
 
-- **Listen**: source (phono, Bluetooth, Audio In, Auracast™), volume, mute, play/pause, previous, next.
+- **Listen**: source (phono, Bluetooth, Audio In, Auracast™), volume, mute, play/pause, previous, next, and quick PC equalizer preset selection (synced across Listen, Sound & EQ, and Mini mode).
 - **Sound & EQ**: built-in sound styles, bass and treble, 7-band equalizer, your own presets, A/B comparison with a flat curve.
 - **Sonic**: the turntable's built-in soundscapes, with timer and volume.
 - **Broadcast**: Auracast™ reception and transmission, Bluetooth output (BT Out), LE Audio.
 - **Remote**: the keys of the remote control.
-- **Turntable**: model, versions, pairing help, language, firmware update.
-- **Mini mode**: a small window with the essentials.
+- **Turntable**: model, versions, pairing help, built-in speakers control (custom firmware `00.00.57` or newer), and firmware update.
+- **Interface**: collapsible icon-rail sidebar (`F9` on Linux), unified bottom bar with connection status and Connect / Disconnect button, blocking pairing confirmation dialog, system accent color on Windows, and a **Mini mode** with the essentials.
+- **App menu** (`☰` on Linux, `⋯` on Windows): language selector and About dialog.
 - **`stevie-ctl`**: the same controls from a terminal or a script.
 
 Only the TAV3000 has been tested.
@@ -96,7 +97,7 @@ To build them yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 1. Turn on the turntable. It goes into standby after 15 minutes without use.
 2. Disconnect it from the mobile app: it accepts one controller at a time.
 3. Open Stevie Control and connect.
-4. If asked, press the **Play/Pause button (▶⏸) on the turntable** to allow the computer.
+4. If asked, press the **Play/Pause button (▶⏸) on the turntable** to allow the computer. A confirmation dialog stays above the interface and locks controls until confirmed (or until you disconnect).
 
 ## Keyboard shortcuts
 
@@ -104,6 +105,7 @@ To build them yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 |------|--------|
 | `Ctrl+1` to `Ctrl+6` | Change section |
 | `Ctrl+M` | Mini mode / full view |
+| `F9` | Collapse / expand sidebar (Linux) |
 | `Ctrl+R` | Refresh |
 | `↑` or `+`, `↓` or `−` | Volume |
 | `M` | Mute |
@@ -122,16 +124,17 @@ stevie-ctl preset list            # your equalizer presets
 stevie-ctl preset apply "Rock"
 stevie-ctl sonic relax --timer 2 --vol 40
 stevie-ctl key power              # a key of the remote control
+stevie-ctl speakers status        # status | on | off (custom firmware >= 00.00.57)
 stevie-ctl fw-check               # look for a firmware update (see the warning above)
 ```
 
-Exit codes: `0` confirmed by the turntable, `1` error or no confirmation, `3` standby probably reached but not confirmed, `130` interrupted with Ctrl+C.
+Exit codes: `0` confirmed by the turntable, `1` error or no confirmation, `3` standby probably reached but not confirmed, `4` built-in speaker control requires custom firmware `00.00.57` or newer, `130` interrupted with Ctrl+C.
 
 On Linux, `stevie-ctl` and the app can be used at the same time.
 
 ## Languages
 
-The app is available in 39 languages and follows the language of your system. You can choose another one in the Turntable section. Most translations have not been reviewed by a native speaker: corrections are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+The app is available in 39 languages and follows the language of your system. You can choose another one from the app menu (`☰` on Linux, `⋯` on Windows). Most translations have not been reviewed by a native speaker: corrections are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Your data
 
@@ -142,6 +145,15 @@ The app is available in 39 languages and follows the language of your system. Yo
 
 These files contain the turntable's Bluetooth address. Remove it before sharing them.
 
+## Documentation
+
+All project documentation is available in English and French:
+
+- **Bluetooth protocol**: [docs/protocol.md](docs/protocol.md) · [Français](docs/protocol.fr.md)
+- **Firmware architecture (`0.0.55`)**: [docs/firmware.md](docs/firmware.md) · [Français](docs/firmware.fr.md)
+- **Custom firmwares (`V56` & `V57`) and reproducible patcher**: [docs/custom-firmware.md](docs/custom-firmware.md) · [Français](docs/custom-firmware.fr.md)
+- **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md) · [Français](CONTRIBUTING.fr.md)
+
 ## License
 
 The code is under the [GNU GPL, version 3 or later](LICENSE).
@@ -149,5 +161,3 @@ The code is under the [GNU GPL, version 3 or later](LICENSE).
 The app icon and the Auracast™ icon in `assets/` come from the official app and belong to their respective owners. **They are not covered by the GPL license of this project.** See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), which also lists the components used and free replacement icons.
 
 Philips is a trademark of Koninklijke Philips N.V. Auracast™ and Bluetooth® are trademarks of Bluetooth SIG, Inc.
-
-The Bluetooth protocol is described in [docs/protocol.md](docs/protocol.md).

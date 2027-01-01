@@ -18,13 +18,14 @@ Stevie Control fait depuis un ordinateur ce que l'application mobile fait depuis
 
 ## Fonctions
 
-- **Écoute** : source (phono, Bluetooth, Audio In, Auracast™), volume, sourdine, lecture/pause, précédent, suivant.
+- **Écoute** : source (phono, Bluetooth, Audio In, Auracast™), volume, sourdine, lecture/pause, précédent, suivant, et sélection rapide des profils d'égaliseur PC (synchronisée entre Écoute, Son & EQ et mode Mini).
 - **Son & EQ** : styles sonores intégrés, graves et aigus, égaliseur 7 bandes, profils personnels, comparaison A/B avec une courbe plate.
 - **Sonic** : ambiances sonores intégrées à la platine, avec minuterie et volume.
 - **Diffusion** : réception et émission Auracast™, sortie Bluetooth (BT Out), LE Audio.
 - **Télécommande** : les touches de la télécommande.
-- **Platine** : modèle, versions, aide à l'association, langue, mise à jour du firmware.
-- **Mode Mini** : une petite fenêtre avec l'essentiel.
+- **Platine** : modèle, versions, aide à l'association, contrôle des enceintes intégrées (firmware personnalisé `00.00.57` ou plus récent), et mise à jour du firmware.
+- **Interface** : barre latérale rétractable en rail d'icônes (`F9` sous Linux), barre basse unifiée avec statut et bouton Connecter / Déconnecter, modale d'association bloquante, couleur d'accentuation système sous Windows, et **mode Mini** avec l'essentiel.
+- **Menu de l'application** (`☰` sous Linux, `⋯` sous Windows) : choix de la langue et fenêtre À propos.
 - **`stevie-ctl`** : les mêmes commandes depuis un terminal ou un script.
 
 Seule la TAV3000 a été testée.
@@ -96,7 +97,7 @@ Pour les fabriquer vous-même, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en angla
 1. Allumez la platine. Elle se met en veille après 15 minutes sans utilisation.
 2. Déconnectez-la de l'application mobile : elle n'accepte qu'un appareil de commande à la fois.
 3. Ouvrez Stevie Control et connectez-vous.
-4. Si l'application le demande, appuyez sur la **touche Lecture/Pause (▶⏸) de la platine** pour autoriser l'ordinateur.
+4. Si l'application le demande, appuyez sur la **touche Lecture/Pause (▶⏸) de la platine** pour autoriser l'ordinateur. Une fenêtre de confirmation reste affichée au-dessus de l'interface et verrouille les commandes jusqu'à validation (ou déconnexion).
 
 ## Raccourcis clavier
 
@@ -104,6 +105,7 @@ Pour les fabriquer vous-même, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en angla
 |---------|--------|
 | `Ctrl+1` à `Ctrl+6` | Changer de section |
 | `Ctrl+M` | Mode Mini / vue complète |
+| `F9` | Replier / déployer la barre latérale (Linux) |
 | `Ctrl+R` | Actualiser |
 | `↑` ou `+`, `↓` ou `−` | Volume |
 | `M` | Sourdine |
@@ -122,16 +124,17 @@ stevie-ctl preset list            # vos profils d'égaliseur
 stevie-ctl preset apply "Rock"
 stevie-ctl sonic relax --timer 2 --vol 40
 stevie-ctl key power              # une touche de la télécommande
+stevie-ctl speakers status        # status | on | off (firmware personnalisé >= 00.00.57)
 stevie-ctl fw-check               # chercher un firmware (voir l'avertissement plus haut)
 ```
 
-Codes de retour : `0` confirmé par la platine, `1` erreur ou absence de confirmation, `3` mise en veille probable mais non confirmée, `130` interruption par Ctrl+C.
+Codes de retour : `0` confirmé par la platine, `1` erreur ou absence de confirmation, `3` mise en veille probable mais non confirmée, `4` commande des enceintes intégrées réservée au firmware personnalisé `00.00.57` ou plus récent, `130` interruption par Ctrl+C.
 
 Sous Linux, `stevie-ctl` et l'application peuvent fonctionner en même temps.
 
 ## Langues
 
-L'application existe en 39 langues et suit celle du système. Vous pouvez en choisir une autre dans la section Platine. La plupart des traductions n'ont pas été relues par une personne dont c'est la langue : les corrections sont bienvenues, voir [CONTRIBUTING.md](CONTRIBUTING.md).
+L'application existe en 39 langues et suit celle du système. Vous pouvez en choisir une autre dans le menu de l'application (`☰` sous Linux, `⋯` sous Windows). La plupart des traductions n'ont pas été relues par une personne dont c'est la langue : les corrections sont bienvenues, voir [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md).
 
 ## Vos données
 
@@ -142,6 +145,15 @@ L'application existe en 39 langues et suit celle du système. Vous pouvez en cho
 
 Ces fichiers contiennent l'adresse Bluetooth de la platine : retirez-la avant de les partager.
 
+## Documentation
+
+Toute la documentation du projet est disponible en français et en anglais :
+
+- **Protocole Bluetooth** : [docs/protocol.fr.md](docs/protocol.fr.md) · [English](docs/protocol.md)
+- **Architecture du firmware (`0.0.55`)** : [docs/firmware.fr.md](docs/firmware.fr.md) · [English](docs/firmware.md)
+- **Firmwares personnalisés (`V56` et `V57`) et script patcher** : [docs/custom-firmware.fr.md](docs/custom-firmware.fr.md) · [English](docs/custom-firmware.md)
+- **Contribuer** : [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) · [English](CONTRIBUTING.md)
+
 ## Licence
 
 Le code est sous licence [GNU GPL, version 3 ou ultérieure](LICENSE).
@@ -149,5 +161,3 @@ Le code est sous licence [GNU GPL, version 3 ou ultérieure](LICENSE).
 L'icône de l'application et l'icône Auracast™ du dossier `assets/` viennent de l'application officielle et appartiennent à leurs propriétaires respectifs. **Elles ne sont pas couvertes par la licence GPL de ce projet.** Voir [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), qui liste aussi les composants utilisés et des icônes libres de remplacement.
 
 Philips est une marque de Koninklijke Philips N.V. Auracast™ et Bluetooth® sont des marques de Bluetooth SIG, Inc.
-
-Le protocole Bluetooth est décrit dans [docs/protocol.md](docs/protocol.md) (en anglais).

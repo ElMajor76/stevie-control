@@ -30,10 +30,16 @@ ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_WORDS = ROOT / "scripts" / "release_private_words.txt"
 
 REQUIRED = (
-    "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md", "README.fr.md", "CONTRIBUTING.md", "pyproject.toml",
-    "setup.py", ".gitignore", "philips-stevie", "stevie-ctl", "docs/protocol.md", "docs/alternative-icons/README.md",
+    "LICENSE", "THIRD-PARTY-NOTICES.md", "README.md", "README.fr.md",
+    "CONTRIBUTING.md", "CONTRIBUTING.fr.md", "pyproject.toml",
+    "setup.py", ".gitignore", "philips-stevie", "stevie-ctl",
+    "docs/protocol.md", "docs/protocol.fr.md",
+    "docs/firmware.md", "docs/firmware.fr.md",
+    "docs/custom-firmware.md", "docs/custom-firmware.fr.md",
+    "docs/alternative-icons/README.md", "docs/alternative-icons/README.fr.md",
     "assets/auracast-symbolic.svg", "assets/io.github.philips_stevie.Control.png",
-    "scripts/i18n.py", "scripts/make_release.py", "scripts/collect_licenses.py", "po/philips-stevie.pot",
+    "scripts/i18n.py", "scripts/make_release.py", "scripts/collect_licenses.py",
+    "scripts/patch_firmware.py", "scripts/spk_handler.s", "po/philips-stevie.pot",
 )
 PATTERNS = (
     "docs/alternative-icons/*.svg", "docs/alternative-icons/*.png", "docs/screenshots/*.png", ".github/ISSUE_TEMPLATE/*.md",

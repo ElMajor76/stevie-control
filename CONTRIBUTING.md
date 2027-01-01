@@ -1,5 +1,7 @@
 # Contributing
 
+[Français](CONTRIBUTING.fr.md)
+
 Contributions are accepted under the license of the project, GPL-3.0-or-later. Do not send code, images or firmware taken from the official app.
 
 Before posting a log, a screenshot or a file, remove Bluetooth addresses and personal paths.

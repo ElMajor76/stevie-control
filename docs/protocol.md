@@ -1,5 +1,7 @@
 # TAV3000 Bluetooth control protocol
 
+[Français](protocol.fr.md)
+
 Interoperability notes for the Philips TAV3000 "The Stevie" turntable, written for Stevie Control. They are unofficial: Philips and TP Vision neither publish nor endorse them.
 
 The facts below come from observing one turntable (firmware 0.0.55) and from studying how the official mobile app talks to it. They are described in our own words; no vendor code is included. Items marked *unverified* have not been confirmed on a turntable.
@@ -214,3 +216,28 @@ The transfer uses `(16, 1, 4)` for the block size, `(16, 1, 6)` / `(16, 1, 22)` 
 On firmware 0.0.55, `(16, 1, 22)` ignores the offset sent and resets the resume position to `0`.
 
 In the single image examined, bytes 4–7 hold the CRC32 of bytes 8 to the end and bytes 8–11 the file size, both little-endian.
+
+## 12. Custom firmware extensions (`≥ 00.00.57`)
+
+The custom firmware built with `scripts/patch_firmware.py` (see [custom-firmware.md](custom-firmware.md)) repurposes the unused Wi-Fi stub handler `(5, 1, 2)` to control the built-in speaker amplifier directly without modifying the official mobile app's commands.
+
+| Action | Command | `code_l` (`n[7]`) | Reply |
+|--------|---------|-------------------|-------|
+| Query status (read-only) | `(5, 1, 2)` | `0` | `(5, 1, 0x52)` |
+| Turn built-in speakers ON (guarded by 3.5 mm jack) | `(5, 1, 2)` | `1` | `(5, 1, 0x52)` |
+| Turn built-in speakers OFF (mute amplifier; RCA and headphones unaffected) | `(5, 1, 2)` | `2` | `(5, 1, 0x52)` |
+
+The reply uses the standard 13-byte frame (`n[2] = 8`), echoes `code_l` in `n[7]`, and returns a bitfield in `data_l` (`n[9]`):
+
+| Bit | Meaning |
+|-----|---------|
+| `0x01` (bit 0) | 3.5 mm headphone jack is inserted (built-in speakers are forced off by hardware guard) |
+| `0x02` (bit 1) | `ON` was applied (unmute written; always `0` when headphones are plugged in) |
+| `0x04` (bit 2) | `OFF` was applied (mute written) |
+
+The mute command is **non-sticky**: waking from standby or switching audio source can re-enable the built-in speakers in firmware. Clients such as Stevie Control implement optional *Keep them muted* behavior by re-sending `OFF` after those events.
+
+### Empirical Bluetooth playback notes
+
+- Tested on a real TAV3000 (firmware `0.0.57`) while music played over Bluetooth: `(1, 8, 1)` returned `(1, 8, 81)` with `PAUSED/STOPPED` and zero spontaneous `(1, 8, 33)` notifications occurred over 6 seconds. The turntable's main MCU does **not** report live A2DP/AVRCP play/pause state from a phone (though `(1, 8, 17)` key presses still work via passthrough).
+- No AVRCP track metadata (title, artist, album) command exists in the firmware dispatcher, and the secondary Bluetooth chip does not forward track metadata over BLE.
