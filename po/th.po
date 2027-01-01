@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "เป็นเวอร์ชันล่าสุดแล้ว: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "การควบคุมลำโพงในตัวต้องใช้เฟิร์มแวร์ที่กำหนดเอง 00.00.57 หรือใหม่กว่า"
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "ลำโพงในตัวไม่ตอบสนอง: ไม่มีคำสั่งใดได้รับการยืนยัน"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "ลำโพงในตัว: ปิด (เชื่อมต่อหูฟังอยู่)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "ลำโพงในตัว: ปิด"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "ลำโพงในตัว: เปิด"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "ลำโพงในตัว: เปิด (ไม่ได้เชื่อมต่อหูฟัง)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "อาร์กิวเมนต์"
 
@@ -496,6 +520,10 @@ msgstr "ระดับเสียง Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "ส่งปุ่มของรีโมตเสมือน"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "เปิดหรือปิดลำโพงในตัว (เฉพาะเฟิร์มแวร์ที่กำหนดเองเท่านั้น)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "การเชื่อมต่อ Bluetooth ขาดหาย"
 msgid "Not connected"
 msgstr "ไม่ได้เชื่อมต่อ"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "ยืนยันการจับคู่บนเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "กดปุ่มเล่น/หยุดชั่วคราวบนเครื่องเล่นแผ่นเสียงเพื่ออนุญาตให้คอมพิวเตอร์เครื่องนี้ควบคุม"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "ส่งคำขออีกครั้ง"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "ข้อมูลเครื่องเล่นแผ่นเสียง"
@@ -1294,6 +1334,30 @@ msgstr "การจับคู่"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "กดเล่น/หยุดชั่วคราว ({key}) บนเครื่องเล่นแผ่นเสียง"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "เสียงออกจากลำโพงในตัวของเครื่องเล่นแผ่นเสียงเอง"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "ลำโพงในตัว"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "ปิดเสียงไว้ต่อไป"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "ปิดเสียงอีกครั้งทุกครั้งที่เครื่องเล่นแผ่นเสียงตื่นหรือเปลี่ยนแหล่งสัญญาณ"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "เชื่อมต่อหูฟังอยู่"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "ลำโพงในตัวถูกปิดเสียงไว้"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1633,14 +1697,6 @@ msgid "Sound style (EQ)"
 msgstr "สไตล์เสียง (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "รีเฟรชสถานะ (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "โหมดมินิ (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "สลับการนำทาง"
 
@@ -1652,6 +1708,14 @@ msgstr "เมนูหลัก"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "สแตนด์บาย / เปิดเครื่อง"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "โหมดมินิ (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "รีเฟรชสถานะ (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

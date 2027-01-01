@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Atjaunināts: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Iebūvēto skaļruņu vadībai nepieciešama pielāgota aparātprogrammatūra 00.00.57 vai jaunāka."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Iebūvētie skaļruņi neatbildēja: neviena komanda netika apstiprināta."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Iebūvētie skaļruņi: izslēgti (austiņas pievienotas)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Iebūvētie skaļruņi: izslēgti"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Iebūvētie skaļruņi: ieslēgti"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Iebūvētie skaļruņi: ieslēgti (austiņas nav pievienotas)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumenti"
 
@@ -496,6 +520,10 @@ msgstr "Sonic skaļums (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Nosūtīt virtuālās tālvadības pults pogu"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Ieslēgt vai izslēgt iebūvētos skaļruņus (tikai pielāgota aparātprogrammatūra)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Bluetooth savienojums zudis."
 msgid "Not connected"
 msgstr "Nav savienojuma"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Apstipriniet savienošanu pārī atskaņotājā"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Nospiediet atskaņotāja atskaņošanas/pauzes pogu, lai atļautu šim datoram to vadīt."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Sūtīt pieprasījumu vēlreiz"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Informācija par atskaņotāju"
@@ -1294,6 +1334,30 @@ msgstr "Savienošana pārī"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Nospiediet atskaņotāja atskaņošanas/pauzes pogu ({key})."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Skaņa nāk no paša atskaņotāja iebūvētajiem skaļruņiem."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Iebūvētie skaļruņi"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Saglabāt tos izslēgtus"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Izslēgt tos atkal katru reizi, kad atskaņotājs pamostas vai maina avotu."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Austiņas pievienotas"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Iebūvētie skaļruņi paliek izslēgti."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1635,14 +1699,6 @@ msgid "Sound style (EQ)"
 msgstr "Skaņas stils (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Atsvaidzināt stāvokli (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Minirežīms (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Pārslēgt navigāciju"
 
@@ -1654,6 +1710,14 @@ msgstr "Galvenā izvēlne"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Gaidstāve / barošana"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Minirežīms (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Atsvaidzināt stāvokli (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

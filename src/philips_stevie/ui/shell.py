@@ -12,11 +12,16 @@ from ..protocol import PLAYBACK_PLAY_PAUSE, SOURCE_LABELS
 from ..i18n import AUTO, LANGUAGES, _, keep_ltr
 from .common import APP_NAME, PLAY_PAUSE_GLYPH, SIDEBAR_SECTIONS, _button, _fit, _ltr, _name, _tip, _tip_if_cut
 
+SIDEBAR_WIDTH = 196  # volet déployé (icônes + libellés)
+SIDEBAR_RAIL = 56  # volet replié : rail d'icônes seules
+
 
 class ShellMixin:
     """Fenêtre, barre latérale, mode Mini, navigation et raccourcis."""
 
     _compact_height = 0
+    _sidebar_compacted = False  # rail d'icônes ? (déployé par défaut)
+    _user_sidebar_compacted = False  # choix manuel, restauré au retour en fenêtre large
 
     def _build_ui(self) -> None:
         self.toast_overlay = Adw.ToastOverlay()
@@ -29,59 +34,50 @@ class ShellMixin:
         self.root_stack.set_vhomogeneous(False)
         self.toast_overlay.set_child(self.root_stack)
 
-        # ---- Full view: Adw.OverlaySplitView (barre latérale rétractable) ----
-        self.split_view = Adw.OverlaySplitView()
-        self.split_view.set_min_sidebar_width(185)
-        self.split_view.set_max_sidebar_width(240)
-        self.split_view.set_sidebar_width_fraction(0.28)
-        self.split_view.set_show_sidebar(True)
-        self.split_view.set_sidebar(self._build_sidebar_page())
-        self.split_view.set_content(self._build_content_page())
+        # ---- Full view : rail d'icônes rétractable + contenu + barre basse ----
+        # Le volet ne disparaît jamais : replié, il ne garde que les icônes (comme Windows 11).
+        main_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, vexpand=True)
+        main_row.append(self._build_sidebar_page())
+        main_row.append(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL))
+        main_row.append(self._build_content_page())
 
+        # La barre basse reste SOUS la rangée : Connecter/Déconnecter y est toujours visible.
+        full_view = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        full_view.append(main_row)
+        full_view.append(Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL))
+        full_view.append(self._build_bottom_bar())
+
+        # En fenêtre étroite, on bascule automatiquement en rail d'icônes, en respectant
+        # le choix manuel de l'utilisateur quand la fenêtre redevient large.
         bp = Adw.Breakpoint.new(Adw.BreakpointCondition.parse("max-width: 600sp"))
-        bp.add_setter(self.split_view, "collapsed", True)
+        bp.connect("apply", lambda *_a: self._set_sidebar_compacted(True))
+        bp.connect("unapply", lambda *_a: self._set_sidebar_compacted(self._user_sidebar_compacted))
         self.add_breakpoint(bp)
 
-        self.root_stack.add_named(self.split_view, "full")
+        self.root_stack.add_named(full_view, "full")
         self.root_stack.add_named(self._build_compact_page(), "compact")
         self.root_stack.set_visible_child_name("full")
+        self._set_sidebar_compacted(False)
 
     def _build_sidebar_page(self) -> Gtk.Widget:
-        toolbar = Adw.ToolbarView()
+        self.sidebar_pane = Adw.ToolbarView()
+        self.sidebar_pane.add_css_class("sidebar-pane")
 
-        # Top header bar: compact connect button + refresh
+        # En-tête du rail : le bouton de repli reste tout en haut (donc toujours cliquable,
+        # même en rail d'icônes), à côté du titre de l'app.
         header = Adw.HeaderBar()
-        header.set_show_title(False)
-        toolbar.add_top_bar(header)
-
-        self.connect_btn = Gtk.Button()
-        self.connect_btn.add_css_class("suggested-action")
-        self.connect_btn.connect("clicked", self._on_connect_clicked)
-        conn_inner = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        self.conn_dot = Gtk.Box()
-        self.conn_dot.add_css_class("status-dot")
-        self.conn_dot.add_css_class("status-dot-off")
-        self.conn_dot.set_valign(Gtk.Align.CENTER)
-        self.spinner = Gtk.Spinner()
-        self.spinner.set_visible(False)
-        self.conn_btn_label = Gtk.Label(label=_("Connect"))
-        conn_inner.append(self.conn_dot)
-        conn_inner.append(self.spinner)
-        conn_inner.append(_fit(self.conn_btn_label))
-        self.connect_btn.set_child(conn_inner)
-        header.pack_start(self.connect_btn)
-
-        self.refresh_btn = Gtk.Button.new_from_icon_name("view-refresh-symbolic")
-        _tip(self.refresh_btn, _("Refresh status (Ctrl+R)"))
-        self.refresh_btn.connect("clicked", lambda _b: self._query_all_state())
-        self.refresh_btn.set_sensitive(False)
-        header.pack_end(self.refresh_btn)
-
-        self.mini_btn = Gtk.Button.new_from_icon_name("view-restore-symbolic")
-        self.mini_btn.add_css_class("flat")
-        _tip(self.mini_btn, _("Mini mode (Ctrl+M)"))
-        self.mini_btn.connect("clicked", lambda _b: self._set_compact_mode(True))
-        header.pack_end(self.mini_btn)
+        header.set_show_start_title_buttons(True)
+        header.set_show_end_title_buttons(False)
+        self.sidebar_toggle_btn = Gtk.Button.new_from_icon_name("sidebar-show-symbolic")
+        self.sidebar_toggle_btn.add_css_class("flat")
+        _tip(self.sidebar_toggle_btn, _("Toggle navigation"))
+        self.sidebar_toggle_btn.connect(
+            "clicked", lambda _b: self._set_sidebar_compacted(not self._sidebar_compacted, user=True)
+        )
+        header.pack_start(self.sidebar_toggle_btn)
+        self.sidebar_title = Adw.WindowTitle(title=APP_NAME)
+        header.set_title_widget(self.sidebar_title)
+        self.sidebar_pane.add_top_bar(header)
 
         # Navigation ListBox
         self.sidebar_list = Gtk.ListBox()
@@ -92,6 +88,7 @@ class ShellMixin:
         for section_id, title, icon_name in SIDEBAR_SECTIONS:
             row = Gtk.ListBoxRow()
             row._section_id = section_id  # type: ignore[attr-defined]
+            row._title = _(title)  # type: ignore[attr-defined]
             box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
             box.set_margin_top(6)
             box.set_margin_bottom(6)
@@ -103,53 +100,88 @@ class ShellMixin:
             box.append(img)
             box.append(lbl)
             row.set_child(box)
+            row._box = box  # type: ignore[attr-defined]
+            row._lbl = lbl  # type: ignore[attr-defined]
             self.sidebar_list.append(row)
             self._sidebar_rows[section_id] = row
 
         self.sidebar_list.connect("row-selected", self._on_sidebar_row_selected)
         # En fenêtre étroite, la section déjà choisie doit pouvoir être rouverte.
         self.sidebar_list.connect("row-activated", self._on_sidebar_row_selected)
-        toolbar.set_content(self.sidebar_list)
+        self.sidebar_pane.set_content(self.sidebar_list)
+        return self.sidebar_pane
 
-        # Bottom bar: connection status dot + subtitle
-        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        footer.add_css_class("sidebar-footer")
+    def _set_sidebar_compacted(self, compacted: bool, *, user: bool = False) -> None:
+        """Bascule entre volet déployé (icônes + libellés) et rail d'icônes seules.
 
-        self.footer_dot = Gtk.Box()
-        self.footer_dot.add_css_class("status-dot")
-        self.footer_dot.add_css_class("status-dot-off")
-        self.footer_dot.set_valign(Gtk.Align.CENTER)
-        footer.append(self.footer_dot)
+        `user=True` mémorise le choix manuel, restauré quand la fenêtre redevient large.
+        """
+        self._sidebar_compacted = compacted
+        if user:
+            self._user_sidebar_compacted = compacted
+        self.sidebar_pane.set_size_request(SIDEBAR_RAIL if compacted else SIDEBAR_WIDTH, -1)
+        self.sidebar_title.set_visible(not compacted)
+        for row in self._sidebar_rows.values():
+            row._lbl.set_visible(not compacted)
+            row._box.set_spacing(0 if compacted else 10)
+            row._box.set_halign(Gtk.Align.CENTER if compacted else Gtk.Align.FILL)
+            # En rail, l'infobulle et le nom accessible compensent le libellé masqué.
+            row.set_tooltip_text(row._title if compacted else None)
+            _name(row, row._title if compacted else "")
 
-        self.sidebar_status_label = Gtk.Label(label=_("Not connected"), xalign=0.0, hexpand=True)
+    def _build_bottom_bar(self) -> Gtk.Widget:
+        """Barre pleine largeur sous le volet : état + nom de la platine + Connecter/Déconnecter.
+
+        Le bouton est collé juste à côté du nom (comme sous Windows 11) et reste visible
+        même quand la barre latérale est repliée.
+        """
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        bar.add_css_class("toolbar")
+        bar.set_margin_start(12)
+        bar.set_margin_end(12)
+        bar.set_margin_top(6)
+        bar.set_margin_bottom(8)
+
+        # Voyant unique (remplace conn_dot + footer_dot) et spinner d'activité.
+        self.status_dot = Gtk.Box()
+        self.status_dot.add_css_class("status-dot")
+        self.status_dot.add_css_class("status-dot-off")
+        self.status_dot.set_valign(Gtk.Align.CENTER)
+        bar.append(self.status_dot)
+
+        self.spinner = Gtk.Spinner()
+        self.spinner.set_visible(False)
+        bar.append(self.spinner)
+
+        # Le nom ellipse si la fenêtre est étroite, sans repousser le bouton hors écran.
+        self.sidebar_status_label = Gtk.Label(label=_("Not connected"), xalign=0.0)
         self.sidebar_status_label.add_css_class("caption")
         self.sidebar_status_label.add_css_class("dim-label")
         _fit(self.sidebar_status_label)
-        footer.append(self.sidebar_status_label)
+        bar.append(self.sidebar_status_label)
 
-        toolbar.add_bottom_bar(footer)
-        return toolbar
+        self.connect_btn = Gtk.Button()
+        self.connect_btn.add_css_class("suggested-action")
+        self.connect_btn.connect("clicked", self._on_connect_clicked)
+        self.conn_btn_label = Gtk.Label(label=_("Connect"))
+        self.connect_btn.set_child(_fit(self.conn_btn_label))
+        bar.append(self.connect_btn)
+        return bar
 
     def _build_content_page(self) -> Gtk.Widget:
         toolbar = Adw.ToolbarView()
+        toolbar.set_hexpand(True)
 
         header = Adw.HeaderBar()
+        self.content_header = header
         self.content_title = Adw.WindowTitle(title=_("Listen"), subtitle=_("Not connected"))
         header.set_title_widget(self.content_title)
+        # Le volet porte les boutons de fenêtre « start » ; le contenu ne garde que « end ».
+        header.set_show_start_title_buttons(False)
+        header.set_show_end_title_buttons(True)
 
-        # Bouton pour replier/déplier la barre latérale (voir aussi F9).
-        self.sidebar_toggle_btn = Gtk.ToggleButton(icon_name="sidebar-show-symbolic")
-        _tip(self.sidebar_toggle_btn, _("Toggle navigation"))
-        self.split_view.bind_property(
-            "show-sidebar",
-            self.sidebar_toggle_btn,
-            "active",
-            GObject.BindingFlags.BIDIRECTIONAL | GObject.BindingFlags.SYNC_CREATE,
-        )
-        header.pack_start(self.sidebar_toggle_btn)
-
-        # Menu principal style GNOME : empaqueté en premier pour rester tout à droite,
-        # juste à côté des boutons de fenêtre et devant le bouton Power.
+        # Boutons d'action, empaquetés par la droite : l'ordre visuel gauche → droite est
+        # [refresh] [mini] [power] [menu], le menu restant collé aux boutons de fenêtre.
         self._install_menu_actions()
         self.menu_btn = Gtk.MenuButton(
             icon_name="open-menu-symbolic", primary=True, menu_model=self._build_main_menu()
@@ -164,6 +196,18 @@ class ShellMixin:
         self.power_btn.connect("clicked", lambda _b: self._send_remote_key("POWER"))
         self.power_btn.set_sensitive(False)
         header.pack_end(self.power_btn)
+
+        self.mini_btn = Gtk.Button.new_from_icon_name("view-restore-symbolic")
+        self.mini_btn.add_css_class("flat")
+        _tip(self.mini_btn, _("Mini mode (Ctrl+M)"))
+        self.mini_btn.connect("clicked", lambda _b: self._set_compact_mode(True))
+        header.pack_end(self.mini_btn)
+
+        self.refresh_btn = Gtk.Button.new_from_icon_name("view-refresh-symbolic")
+        _tip(self.refresh_btn, _("Refresh status (Ctrl+R)"))
+        self.refresh_btn.connect("clicked", lambda _b: self._query_all_state())
+        self.refresh_btn.set_sensitive(False)
+        header.pack_end(self.refresh_btn)
 
         toolbar.add_top_bar(header)
 
@@ -361,6 +405,7 @@ class ShellMixin:
         preset_list.set_selection_mode(Gtk.SelectionMode.NONE)
         preset_list.add_css_class("boxed-list")
         self.compact_preset_row = Adw.ComboRow(title=_("EQ preset"), model=self.preset_model, use_markup=False)
+        self.compact_preset_row.connect("notify::selected", self._on_preset_row_selected)
         _tip_if_cut(self.compact_preset_row)
         apply_btn = _button(_("Apply"))
         apply_btn.add_css_class("suggested-action")
@@ -403,9 +448,6 @@ class ShellMixin:
         target_row = self._sidebar_rows[section_id]
         if self.sidebar_list.get_selected_row() is not target_row:
             self.sidebar_list.select_row(target_row)
-        # En mode replié, la barre latérale est un calque : la refermer révèle le contenu.
-        if show_content and self.split_view.get_collapsed():
-            self.split_view.set_show_sidebar(False)
 
     def _set_compact_mode(self, compact: bool, persist: bool = True) -> None:
         self._compact_mode = compact
@@ -447,9 +489,8 @@ class ShellMixin:
         connected = self.client.is_connected
         dot_on = "status-dot-on"
         dot_off = "status-dot-off"
-        for dot in (self.conn_dot, self.footer_dot):
-            dot.remove_css_class(dot_on if not connected else dot_off)
-            dot.add_css_class(dot_on if connected else dot_off)
+        self.status_dot.remove_css_class(dot_on if not connected else dot_off)
+        self.status_dot.add_css_class(dot_on if connected else dot_off)
 
         if connected:
             name = self._connected_name or "The Stevie"
@@ -480,7 +521,7 @@ class ShellMixin:
         if self.preset_popover.get_visible() or isinstance(focus, (Gtk.Editable, Gtk.Text)):
             return False
         if keyval == Gdk.KEY_F9 and not self._compact_mode:
-            self.split_view.set_show_sidebar(not self.split_view.get_show_sidebar())
+            self._set_sidebar_compacted(not self._sidebar_compacted, user=True)
             return True
         ctrl_mod = bool(state & Gdk.ModifierType.CONTROL_MASK)
         if ctrl_mod and keyval in (Gdk.KEY_m, Gdk.KEY_M):
@@ -504,7 +545,7 @@ class ShellMixin:
                     self._set_compact_mode(False)
                 self._select_section(nav_map[keyval], show_content=True)
                 return True
-        if not self.client.is_connected or self.ota.is_active:
+        if not self.client.is_connected or self.ota.is_active or self._pairing_pending:
             return False
         if state & (Gdk.ModifierType.CONTROL_MASK | Gdk.ModifierType.ALT_MASK | Gdk.ModifierType.SUPER_MASK):
             return False
@@ -541,7 +582,7 @@ class ShellMixin:
         return False
 
     def _set_controls_sensitive(self, sensitive: bool) -> None:
-        allow = sensitive and not self.ota.is_active
+        allow = sensitive and not self.ota.is_active and not self._pairing_pending
         for grp in self._sensitive_groups:
             grp.set_sensitive(allow)
         self.refresh_btn.set_sensitive(allow)

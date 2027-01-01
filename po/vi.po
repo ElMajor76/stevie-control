@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Đã là bản mới nhất: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Việc điều khiển loa tích hợp yêu cầu firmware tùy chỉnh 00.00.57 trở lên."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Loa tích hợp không phản hồi: không có lệnh nào được xác nhận."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Loa tích hợp: tắt (đã cắm tai nghe)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Loa tích hợp: tắt"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Loa tích hợp: bật"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Loa tích hợp: bật (chưa cắm tai nghe)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Đối số"
 
@@ -496,6 +520,10 @@ msgstr "Âm lượng Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Gửi một nút của điều khiển từ xa ảo"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Bật hoặc tắt loa tích hợp (chỉ firmware tùy chỉnh)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Mất kết nối Bluetooth."
 msgid "Not connected"
 msgstr "Chưa kết nối"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Xác nhận ghép đôi trên đầu đĩa than"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Nhấn nút Phát/Tạm dừng trên đầu đĩa than để cho phép máy tính này điều khiển nó."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Gửi lại yêu cầu"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Thông tin đầu đĩa than"
@@ -1294,6 +1334,30 @@ msgstr "Ghép đôi"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Nhấn Phát/Tạm dừng ({key}) trên đầu đĩa than."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Âm thanh phát ra từ chính loa tích hợp của đầu đĩa than."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Loa tích hợp"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Giữ chúng tắt tiếng"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Tắt tiếng chúng lại mỗi khi đầu đĩa than thức dậy hoặc đổi nguồn."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Đã cắm tai nghe"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Loa tích hợp vẫn được tắt tiếng."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1633,14 +1697,6 @@ msgid "Sound style (EQ)"
 msgstr "Kiểu âm thanh (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Làm mới trạng thái (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Chế độ thu nhỏ (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Bật/tắt điều hướng"
 
@@ -1652,6 +1708,14 @@ msgstr "Menu chính"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Chờ / Nguồn điện"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Chế độ thu nhỏ (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Làm mới trạng thái (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

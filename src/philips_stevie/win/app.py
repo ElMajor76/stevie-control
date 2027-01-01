@@ -74,7 +74,6 @@ from .widgets import (
     Combo,
     FitText,
     MainButton,
-    MutedLabel,
     PlainLabel,
     TextButton,
     Toast,
@@ -360,6 +359,61 @@ class StandbyBanner(QFrame):
         )
 
 
+class PairingDialog(QDialog):
+    """Modal bloquant : l'association doit être confirmée (ou annulée) sur la platine.
+
+    Présenté par `.show()` (jamais `.exec()`), en modalité fenêtre : il verrouille toute
+    l'interface et les raccourcis tant que la platine n'a pas accepté cet ordinateur.
+    """
+
+    def __init__(self, controller: Controller, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._allow_close = False
+        self.setWindowModality(Qt.WindowModality.WindowModal)
+        self.setModal(True)
+        self.setWindowTitle(_("Confirm pairing on the turntable"))
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
+
+        spinner = IndeterminateProgressRing()
+        spinner.setFixedSize(32, 32)
+        layout.addWidget(spinner, 0, Qt.AlignmentFlag.AlignHCenter)
+
+        title = SubtitleLabel(_("Confirm pairing on the turntable"))
+        title.setWordWrap(True)
+        title.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        layout.addWidget(title)
+
+        text = WrapLabel(
+            _("Press the Play/Pause button on the turntable to allow this computer to control it.")
+        )
+        layout.addWidget(text)
+
+        buttons = QHBoxLayout()
+        self.resend_btn = TextButton(_("Resend request"))
+        self.resend_btn.clicked.connect(controller.resend_pairing)
+        self.disconnect_btn = MainButton(_("Disconnect"))
+        self.disconnect_btn.clicked.connect(controller.cancel_pairing)
+        buttons.addWidget(self.resend_btn)
+        buttons.addStretch(1)
+        buttons.addWidget(self.disconnect_btn)
+        layout.addLayout(buttons)
+
+    def force_close(self) -> None:
+        self._allow_close = True
+        self.close()
+
+    def reject(self) -> None:
+        pass  # Échap ou le bouton système ne doivent pas fermer le modal
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if self._allow_close:
+            super().closeEvent(event)
+        else:
+            event.ignore()
+
+
 class MainWindow(FluentWidget):
     """Fenêtre principale : barre latérale, sections, mode Mini et raccourcis."""
 
@@ -374,6 +428,7 @@ class MainWindow(FluentWidget):
         self._section = "listen"
         self._help: AskDialog | None = None
         self._menu_dialog: AskDialog | None = None
+        self._pairing_dialog: PairingDialog | None = None
         self._bars: list[tuple[str, Toast]] = []
         super().__init__()
         self.controller = controller
@@ -516,16 +571,20 @@ class MainWindow(FluentWidget):
         self.spinner = IndeterminateProgressRing(start=False)
         self.spinner.setFixedSize(14, 14)
         self.spinner.setStrokeWidth(2)
-        self.status_label = MutedLabel(_("Not connected"), wrap=False)
+        # PlainLabel : le nom/état se raccourcit par « … » quand la fenêtre est étroite,
+        # au lieu de repousser les boutons hors de la fenêtre.
+        self.status_label = PlainLabel(_("Not connected"), muted=True)
         self.connect_btn = MainButton(_("Connect"))
         self.connect_btn.clicked.connect(self.controller.start_connection)
         self.disconnect_btn = TextButton(_("Disconnect"))
         self.disconnect_btn.clicked.connect(self.controller.disconnect_device)
+        # Boutons collés juste à côté du nom (comme Linux) ; l'espace libre reste à droite.
         row.addWidget(self.dot)
         row.addWidget(self.spinner)
-        row.addWidget(self.status_label, 1)
+        row.addWidget(self.status_label)
         row.addWidget(self.connect_btn)
         row.addWidget(self.disconnect_btn)
+        row.addStretch(1)
         return bar
 
     def _toggle_nav(self) -> None:
@@ -637,7 +696,14 @@ class MainWindow(FluentWidget):
             self.show_toast(message, {"success": "success", "failure": "error"}.get(outcome, "warning"))
 
     def _on_pairing(self, needed: bool) -> None:
-        self.banner.setVisible(needed)
+        if needed:
+            if self._pairing_dialog is None:
+                self._pairing_dialog = PairingDialog(self.controller, self)
+                self._pairing_dialog.show()
+        elif self._pairing_dialog is not None:
+            self._pairing_dialog.force_close()
+            self._pairing_dialog.deleteLater()
+            self._pairing_dialog = None
         if self._compact:
             self._fit_compact()
 
@@ -645,8 +711,6 @@ class MainWindow(FluentWidget):
         """Taille du mode Mini, agrandie de la hauteur du ou des bandeaux affichés."""
         width = COMPACT_SIZE.width() - 16
         extra = 0
-        if self.controller.pairing:
-            extra += self.banner.heightForWidth(width)
         if self.standby_banner.isVisible():
             extra += self.standby_banner.heightForWidth(width)
         self.resize(COMPACT_SIZE.width(), COMPACT_SIZE.height() + max(0, extra))

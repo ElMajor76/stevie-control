@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "La zi: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Controlul difuzoarelor integrate necesită firmware-ul personalizat 00.00.57 sau mai nou."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Difuzoarele integrate nu au răspuns: nicio comandă nu a fost confirmată."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Difuzoare integrate: oprite (căști conectate)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Difuzoare integrate: oprite"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Difuzoare integrate: pornite"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Difuzoare integrate: pornite (nicio cască conectată)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumente"
 
@@ -496,6 +520,10 @@ msgstr "Volum Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Trimite un buton al telecomenzii virtuale"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Pornește sau oprește difuzoarele integrate (doar firmware personalizat)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Conexiunea Bluetooth s-a pierdut."
 msgid "Not connected"
 msgstr "Neconectat"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Confirmați asocierea pe pick-up"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Apăsați butonul Redare/Pauză de pe pick-up pentru a permite acestui computer să îl controleze."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Retrimite cererea"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Informații despre pick-up"
@@ -1294,6 +1334,30 @@ msgstr "Asociere"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Apăsați Redare/Pauză ({key}) pe pick-up."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Sunetul iese din difuzoarele integrate ale pick-upului."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Difuzoare integrate"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Păstrează-le amuțite"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Amuțește-le din nou de fiecare dată când pick-upul se activează sau schimbă sursa."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Căști conectate"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Difuzoarele integrate rămân amuțite."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1635,14 +1699,6 @@ msgid "Sound style (EQ)"
 msgstr "Stil de sunet (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Reîmprospătează starea (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Mod mini (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Comută navigarea"
 
@@ -1654,6 +1710,14 @@ msgstr "Meniu principal"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Standby / Pornire"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Mod mini (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Reîmprospătează starea (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

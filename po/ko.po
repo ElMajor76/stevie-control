@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "최신 상태: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "내장 스피커 제어에는 사용자 지정 펌웨어 00.00.57 이상이 필요합니다."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "내장 스피커가 응답하지 않았습니다: 확인된 명령이 없습니다."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "내장 스피커: 꺼짐(헤드폰 연결됨)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "내장 스피커: 꺼짐"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "내장 스피커: 켜짐"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "내장 스피커: 켜짐(헤드폰 연결 안 됨)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "인수"
 
@@ -496,6 +520,10 @@ msgstr "Sonic 볼륨(0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "가상 리모컨의 버튼 보내기"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "내장 스피커 켜기 또는 끄기(사용자 지정 펌웨어 전용)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Bluetooth 연결이 끊어졌습니다."
 msgid "Not connected"
 msgstr "연결되지 않음"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "턴테이블에서 페어링을 확인하세요"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "이 컴퓨터의 제어를 허용하려면 턴테이블의 재생/일시정지 버튼을 누르세요."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "요청 다시 보내기"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "턴테이블 정보"
@@ -1294,6 +1334,30 @@ msgstr "페어링"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "턴테이블의 재생/일시 정지({key})를 누르세요."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "소리는 턴테이블 자체의 내장 스피커에서 나옵니다."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "내장 스피커"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "계속 음소거로 유지"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "턴테이블이 깨어나거나 소스를 바꿀 때마다 다시 음소거합니다."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "헤드폰 연결됨"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "내장 스피커가 음소거 상태로 유지됩니다."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1633,14 +1697,6 @@ msgid "Sound style (EQ)"
 msgstr "사운드 스타일(EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "상태 새로 고침(Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "미니 모드(Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "탐색 모음 전환"
 
@@ -1652,6 +1708,14 @@ msgstr "기본 메뉴"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "대기 / 전원"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "미니 모드(Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "상태 새로 고침(Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

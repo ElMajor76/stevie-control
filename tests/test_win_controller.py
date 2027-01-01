@@ -670,5 +670,78 @@ class OtaTest(ControllerCase):
         self.assertEqual([c.args[0].value for c in calls], [0x80000001, 0x80000000])
 
 
+class V57AndPairingTest(ControllerCase):
+    def test_speakers_default_gating_jack_and_keep_muted(self) -> None:
+        self.connect()
+        self.assertTrue(self.ctl.state.speakers_on)
+        # Firmware < 00.00.57 does not query speakers
+        self.client.frames.clear()
+        self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.56"})
+        self.assertNotIn(p.cmd_get_speakers_status(), self.client.frames)
+        # Firmware 00.00.57 queries status once
+        self.ctl.handle_event({"type": "fw_short_version", "version": "00.00.57"})
+        self.assertEqual(self.client.frames.count(p.cmd_get_speakers_status()), 1)
+        # Headphone inserted does not clobber speakers_on
+        self.ctl.handle_event({"type": "speakers_status", "action": 0, "flags": 1, "jack_inserted": True, "on_applied": False, "off_applied": False})
+        self.assertTrue(self.ctl.state.speakers_jack)
+        self.assertTrue(self.ctl.state.speakers_on)
+        self.ctl.handle_event({"type": "speakers_status", "action": 0, "flags": 0, "jack_inserted": False, "on_applied": False, "off_applied": False})
+        self.assertFalse(self.ctl.state.speakers_jack)
+        self.assertTrue(self.ctl.state.speakers_on)
+        # OFF + keep muted re-mutes on source change
+        self.client.frames.clear()
+        self.ctl.set_speakers(False)
+        self.ctl.set_speakers_keep_muted(True)
+        self.assertEqual(self.client.frames, [p.cmd_set_speakers(False)])
+        self.client.frames.clear()
+        self.ctl.state.standby = False
+        self.ctl.state.source = "PHONO"
+        raw = bytearray(260)
+        raw[26], raw[28], raw[30] = 32, 7, 2
+        raw[100:102] = (8 | 64).to_bytes(2, "little")
+        raw[114:116] = bytes([5, 0])
+        raw[102:104] = (p.SOURCE_IDS["BLUETOOTH"] & 0xFFFF).to_bytes(2, "little")
+        raw[116:118] = ((p.SOURCE_IDS["BLUETOOTH"] >> 16) & 0xFFFF).to_bytes(2, "little")
+        self.ctl.handle_event({"type": "sys2", "raw": bytes(raw)})
+        pump(0.48)
+        self.assertIn(p.cmd_set_speakers(False), self.client.frames)
+
+    def test_volume_echo_stale_during_settle_window(self) -> None:
+        self.connect()
+        self.ctl.state.volume = 4
+        self.ctl.set_volume(11)
+        pump(0.15)
+        self.assertIn(p.cmd_set_volume(11), self.client.frames)
+        # Stale echo right after send is ignored
+        self.ctl.handle_event({"type": "volume", "volume": 4})
+        self.assertEqual(self.ctl.state.volume, 11)
+        # Matching echo is accepted
+        self.ctl.handle_event({"type": "volume", "volume": 11})
+        self.assertEqual(self.ctl.state.volume, 11)
+
+    def test_pairing_modal_lifecycle_resend_and_cancel(self) -> None:
+        self.connect()
+        states: list[bool] = []
+        self.ctl.pairing_required.connect(states.append)
+        self.client.receive(packet(3, 3, 88, 2))
+        self.assertTrue(self.ctl.pairing)
+        self.assertFalse(self.ctl._controls_on)
+        # Resend keeps pairing active
+        self.client.frames.clear()
+        self.ctl.resend_pairing()
+        self.assertEqual(self.client.frames, [p.cmd_connect_permit()])
+        self.assertTrue(self.ctl.pairing)
+        # Permit(1) unlocks
+        self.client.receive(packet(3, 3, 85, 1))
+        self.assertFalse(self.ctl.pairing)
+        self.assertTrue(self.ctl._controls_on)
+        # Cancel sends cmd_connect_cancel and disconnects
+        self.client.receive(packet(3, 3, 88, 2))
+        self.client.frames.clear()
+        self.ctl.cancel_pairing()
+        self.assertIn(p.cmd_connect_cancel(), self.client.frames)
+        self.assertEqual(self.ctl.connection, "disconnecting")
+
+
 if __name__ == "__main__":
     unittest.main()

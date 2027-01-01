@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "philips-stevie"
-version = "1.0.5"
+version = "1.0.6"
 description = "Stevie Control: unofficial Linux and Windows app for the Philips TAV3000 “The Stevie” turntable"
 readme = "README.md"
 requires-python = ">=3.11"

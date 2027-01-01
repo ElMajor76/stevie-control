@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Naujausia versija: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Integruotų garsiakalbių valdymui reikia pritaikytos programinės aparatinės įrangos 00.00.57 arba naujesnės."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Integruoti garsiakalbiai neatsakė: nepatvirtinta jokia komanda."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Integruoti garsiakalbiai: išjungti (prijungtos ausinės)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Integruoti garsiakalbiai: išjungti"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Integruoti garsiakalbiai: įjungti"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Integruoti garsiakalbiai: įjungti (ausinės neprijungtos)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumentai"
 
@@ -496,6 +520,10 @@ msgstr "„Sonic“ garsumas (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Siųsti virtualiojo nuotolinio valdymo pulto mygtuką"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Įjungti arba išjungti integruotus garsiakalbius (tik pritaikyta programinė aparatinė įranga)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Nutrūko „Bluetooth“ ryšys."
 msgid "Not connected"
 msgstr "Neprijungta"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Patvirtinkite susiejimą patefone"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Paspauskite patefono grojimo/pauzės mygtuką, kad leistumėte šiam kompiuteriui jį valdyti."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Siųsti užklausą iš naujo"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Patefono informacija"
@@ -1294,6 +1334,30 @@ msgstr "Susiejimas"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Paspauskite patefono leidimo / pristabdymo mygtuką ({key})."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Garsas sklinda iš paties patefono integruotų garsiakalbių."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Integruoti garsiakalbiai"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Palikti juos nutildytus"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Nutildyti juos iš naujo kaskart, kai patefonas pabunda arba pakeičia šaltinį."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Ausinės prijungtos"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Integruoti garsiakalbiai lieka nutildyti."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1635,14 +1699,6 @@ msgid "Sound style (EQ)"
 msgstr "Garso stilius (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Atnaujinti būseną (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Mini režimas (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Perjungti naršymą"
 
@@ -1654,6 +1710,14 @@ msgstr "Pagrindinis meniu"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Budėjimas / maitinimas"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Mini režimas (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Atnaujinti būseną (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

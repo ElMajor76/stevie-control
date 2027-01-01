@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Oppdatert: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Styring av de innebygde høyttalerne krever den tilpassede fastvaren 00.00.57 eller nyere."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "De innebygde høyttalerne svarte ikke: ingen kommando ble bekreftet."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Innebygde høyttalere: av (hodetelefoner tilkoblet)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Innebygde høyttalere: av"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Innebygde høyttalere: på"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Innebygde høyttalere: på (ingen hodetelefoner tilkoblet)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumenter"
 
@@ -496,6 +520,10 @@ msgstr "Sonic-volum (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Send en knapp fra den virtuelle fjernkontrollen"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Slå de innebygde høyttalerne på eller av (kun tilpasset fastvare)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Bluetooth-tilkoblingen ble brutt."
 msgid "Not connected"
 msgstr "Ikke tilkoblet"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Bekreft paring på platespilleren"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Trykk på spill av / pause-knappen på platespilleren for å gi denne datamaskinen lov til å styre den."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Send forespørsel på nytt"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Informasjon om platespilleren"
@@ -1294,6 +1334,30 @@ msgstr "Paring"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Trykk på Spill av/Pause ({key}) på platespilleren."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Lyden kommer fra platespillerens egne innebygde høyttalere."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Innebygde høyttalere"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Hold dem dempet"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Demp dem på nytt hver gang platespilleren vekkes eller bytter kilde."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Hodetelefoner tilkoblet"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Innebygde høyttalere holdes dempet."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1634,14 +1698,6 @@ msgid "Sound style (EQ)"
 msgstr "Lydstil (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Oppdater status (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Minimodus (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Vis/skjul navigasjon"
 
@@ -1653,6 +1709,14 @@ msgstr "Hovedmeny"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Standby / På/av"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Minimodus (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Oppdater status (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

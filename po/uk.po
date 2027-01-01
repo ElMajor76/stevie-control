@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Оновлень немає: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Для керування вбудованими динаміками потрібна користувацька мікропрограма 00.00.57 або новіша."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Вбудовані динаміки не відповіли: жодну команду не підтверджено."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Вбудовані динаміки: вимкнено (підключено навушники)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Вбудовані динаміки: вимкнено"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Вбудовані динаміки: увімкнено"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Вбудовані динаміки: увімкнено (навушники не підключені)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Аргументи"
 
@@ -496,6 +520,10 @@ msgstr "Гучність Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Надіслати натискання кнопки віртуального пульта"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Увімкнути або вимкнути вбудовані динаміки (лише користувацька мікропрограма)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "З’єднання Bluetooth втрачено."
 msgid "Not connected"
 msgstr "Не підключено"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Підтвердьте створення пари на програвачі"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Натисніть кнопку відтворення/паузи на програвачі, щоб дозволити цьому комп’ютеру керувати ним."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Надіслати запит ще раз"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Відомості про програвач"
@@ -1294,6 +1334,30 @@ msgstr "Створення пари"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Натисніть кнопку відтворення/паузи ({key}) на програвачі."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Звук лунає з власних вбудованих динаміків програвача."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Вбудовані динаміки"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Тримати їх вимкненими"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Вимикати їх знову щоразу, коли програвач прокидається або змінює джерело."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Навушники підключені"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Вбудовані динаміки залишаються вимкненими."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1635,14 +1699,6 @@ msgid "Sound style (EQ)"
 msgstr "Стиль звучання (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Оновити стан (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Мінірежим (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Перемкнути навігацію"
 
@@ -1654,6 +1710,14 @@ msgstr "Головне меню"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Очікування / живлення"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Мінірежим (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Оновити стан (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

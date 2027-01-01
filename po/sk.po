@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Žiadne nové aktualizácie: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Ovládanie vstavaných reproduktorov vyžaduje vlastný firmvér 00.00.57 alebo novší."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Vstavané reproduktory neodpovedali: žiadny príkaz nebol potvrdený."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Vstavané reproduktory: vypnuté (pripojené slúchadlá)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Vstavané reproduktory: vypnuté"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Vstavané reproduktory: zapnuté"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Vstavané reproduktory: zapnuté (slúchadlá nie sú pripojené)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumenty"
 
@@ -496,6 +520,10 @@ msgstr "Hlasitosť Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Odoslať tlačidlo virtuálneho diaľkového ovládača"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Zapnúť alebo vypnúť vstavané reproduktory (iba vlastný firmvér)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Pripojenie Bluetooth sa stratilo."
 msgid "Not connected"
 msgstr "Nepripojené"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Potvrďte párovanie na gramofóne"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Stlačte na gramofóne tlačidlo Prehrať/Pozastaviť a povoľte tomuto počítaču jeho ovládanie."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Znova odoslať požiadavku"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Informácie o gramofóne"
@@ -1294,6 +1334,30 @@ msgstr "Párovanie"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Stlačte na gramofóne prehrávanie/pozastavenie ({key})."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Zvuk vychádza z vlastných vstavaných reproduktorov gramofónu."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Vstavané reproduktory"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Ponechať ich stlmené"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Znova ich stlmiť pri každom prebudení gramofónu alebo zmene zdroja."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Slúchadlá pripojené"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Vstavané reproduktory zostávajú stlmené."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1635,14 +1699,6 @@ msgid "Sound style (EQ)"
 msgstr "Zvukový štýl (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Obnoviť stav (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Mini režim (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Prepnúť navigáciu"
 
@@ -1654,6 +1710,14 @@ msgstr "Hlavná ponuka"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Pohotovosť / Napájanie"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Mini režim (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Obnoviť stav (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

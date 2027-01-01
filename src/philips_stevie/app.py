@@ -102,6 +102,9 @@ class StevieWindow(
         self._auracast_stopped_at: float | None = None
         self._auracast_private = False
         self._playback_playing = False
+        self._speakers_on = True
+        self._speakers_jack = False
+        self._speakers_queried = False
         self._fw_short_version = ""
         self._fw_all_version = ""
         self._last_fota_result: FotaCheckResult | None = None

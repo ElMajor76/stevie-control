@@ -1178,17 +1178,43 @@ class PresetCombo(Combo):
     def __init__(self, controller, parent: QWidget | None = None) -> None:
         super().__init__(_("Saved preset"), parent)
         self._controller = controller
+        self._syncing = False
         controller.presets_changed.connect(self.reload)
+        controller.preset_selected.connect(self._on_external_select)
+        self.currentIndexChanged.connect(self._on_index_changed)
         self.reload()
 
     def reload(self, select: str | None = None) -> None:
         names = list(self._controller.config.get_eq_presets())
         wanted = select or self.current_name()
-        self.clear()
-        for name in names:
-            self.addItem(plain_name(self._controller.config.preset_label(name)), userData=name)
-        if names:
-            self.setCurrentIndex(names.index(wanted) if wanted in names else 0)
+        self._syncing = True
+        try:
+            self.clear()
+            for name in names:
+                self.addItem(plain_name(self._controller.config.preset_label(name)), userData=name)
+            if names:
+                self.setCurrentIndex(names.index(wanted) if wanted in names else 0)
+        finally:
+            self._syncing = False
+
+    def _names(self) -> list:
+        return [self.itemData(i) for i in range(self.count())]
+
+    def _on_index_changed(self, _idx: int) -> None:
+        if self._syncing:
+            return
+        name = self.current_name()
+        if name:
+            self._controller.preset_selected.emit(name)
+
+    def _on_external_select(self, name: str) -> None:
+        names = self._names()
+        if name in names and names.index(name) != self.currentIndex():
+            self._syncing = True
+            try:
+                self.setCurrentIndex(names.index(name))
+            finally:
+                self._syncing = False
 
     def current_name(self) -> str | None:
         return self.currentData()
@@ -1213,6 +1239,7 @@ class PresetBar(QWidget):
     def _on_apply(self) -> None:
         name = self.combo.current_name()
         if name:
+            self._controller.preset_selected.emit(name)
             EqAB.of(self._controller).apply_preset(name)
 
 

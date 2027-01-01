@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Sudah versi terbaru: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Kontrol speaker internal memerlukan firmware khusus 00.00.57 atau yang lebih baru."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Speaker internal tidak menjawab: tidak ada perintah yang dikonfirmasi."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Speaker internal: mati (headphone terhubung)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Speaker internal: mati"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Speaker internal: nyala"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Speaker internal: nyala (tidak ada headphone terhubung)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumen"
 
@@ -496,6 +520,10 @@ msgstr "Volume Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Kirim tombol dari remote virtual"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Nyalakan atau matikan speaker internal (hanya firmware khusus)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Koneksi Bluetooth terputus."
 msgid "Not connected"
 msgstr "Tidak tersambung"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Konfirmasi penyandingan di turntable"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Tekan tombol Putar/Jeda di turntable untuk mengizinkan komputer ini mengendalikannya."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Kirim ulang permintaan"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Informasi turntable"
@@ -1294,6 +1334,30 @@ msgstr "Penyandingan"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Tekan Putar/Jeda ({key}) di turntable."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Suara keluar dari speaker internal turntable itu sendiri."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Speaker internal"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Biarkan tetap dibisukan"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Bisukan lagi setiap kali turntable bangun atau berganti sumber."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Headphone terhubung"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Speaker internal tetap dibisukan."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1633,14 +1697,6 @@ msgid "Sound style (EQ)"
 msgstr "Gaya suara (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Segarkan status (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Mode mini (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Alihkan navigasi"
 
@@ -1652,6 +1708,14 @@ msgstr "Menu utama"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Siaga / Daya"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Mode mini (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Segarkan status (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

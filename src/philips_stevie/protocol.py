@@ -570,6 +570,50 @@ def cmd_playback_ctrl(code: int, long_press: bool = False) -> bytes:
     return build_frame(1, 8, 17, code & 0xFF, 0, press, press_time)
 
 
+# --- Built-in speakers (custom firmware >= 00.00.57, handler (5, 1, 2)) ---
+
+SPEAKERS_STATUS = 0
+SPEAKERS_ON = 1
+SPEAKERS_OFF = 2
+
+
+def cmd_get_speakers_status() -> bytes:
+    """Query the built-in-speaker state (and 3.5 mm jack) without changing anything."""
+    return build_frame(5, 1, 2, code_l=SPEAKERS_STATUS)
+
+
+def cmd_set_speakers(enabled: bool) -> bytes:
+    """Turn the turntable's built-in speakers on (unmute) or off (mute)."""
+    return build_frame(5, 1, 2, code_l=SPEAKERS_ON if enabled else SPEAKERS_OFF)
+
+
+def fw_supports_speakers(version: str | None) -> bool:
+    """True if the firmware version is >= 00.00.57 (custom build).
+
+    Accepts "00.00.57", "000057" and similar; False for None/empty/invalid/older.
+    """
+    if not version:
+        return False
+    text = version.strip()
+    parts: list[int]
+    if "." in text:
+        try:
+            parts = [int(p) for p in text.split(".")]
+        except ValueError:
+            return False
+    else:
+        digits = "".join(ch for ch in text if ch.isdigit())
+        if len(digits) < 6:
+            return False
+        try:
+            parts = [int(digits[0:2]), int(digits[2:4]), int(digits[4:6])]
+        except ValueError:
+            return False
+    if len(parts) < 3:
+        return False
+    return tuple(parts[:3]) >= (0, 0, 57)
+
+
 # --- Sonic Soundscape Commands (main=7, sub=4) ---
 
 def cmd_get_sonic_play(sonic_type: int) -> bytes:
@@ -1034,6 +1078,17 @@ def parse_event(pkt: Packet) -> dict | None:
         return {"type": "connect_access", "code": pkt.code_l}
     if key in ((3, 3, 37), (3, 3, 85)):
         return {"type": "connect_permit", "code": pkt.code_l}
+
+    # Built-in speakers handler reply (custom firmware, (5, 1, 0x52))
+    if key == (5, 1, 0x52):
+        return {
+            "type": "speakers_status",
+            "action": pkt.code_l,
+            "flags": pkt.data_l,
+            "jack_inserted": bool(pkt.data_l & 0x01),
+            "on_applied": bool(pkt.data_l & 0x02),
+            "off_applied": bool(pkt.data_l & 0x04),
+        }
 
     # System values & firmware version
     if key == (16, 3, 82):

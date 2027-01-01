@@ -32,6 +32,7 @@ from .protocol import (
     cmd_get_eq_7band_low,
     cmd_get_fw_version,
     cmd_get_playback_ctrl,
+    cmd_get_speakers_status,
     cmd_get_sonic_play,
     cmd_get_sonic_timer,
     cmd_get_sonic_volume,
@@ -47,10 +48,12 @@ from .protocol import (
     cmd_set_sonic_timer,
     cmd_set_sonic_volume,
     cmd_set_source,
+    cmd_set_speakers,
     cmd_set_treble,
     cmd_set_volume,
     db_to_wire,
     decode_system_state,
+    fw_supports_speakers,
     parse_event,
 )
 
@@ -123,6 +126,7 @@ from .source_switch import SOURCE_SWITCH_TIMEOUT_S
 # Codes retour (2 est réservé aux erreurs de syntaxe d'argparse)
 EXIT_ERROR = 1
 EXIT_POWER_UNCONFIRMED = 3
+EXIT_SPEAKERS_UNSUPPORTED = 4
 
 VOLUME_MAX = 32
 WRITE_GAP_S = 0.08  # la platine exige au moins 70 ms entre deux commandes
@@ -802,6 +806,51 @@ def _cmd_fw_check(args: argparse.Namespace, ctx: Context) -> int:
     return 0
 
 
+def _read_event(session: BaseSession, frame: bytes, want: str, timeout_s: float = 1.5) -> dict | None:
+    """Envoie `frame` et renvoie le premier événement de type `want`, ou None à l'expiration."""
+    session.pump(0.02)
+    session._check_link()
+    mark = len(session.messages)
+    session.write(frame)
+    deadline = time.monotonic() + timeout_s
+    while True:
+        while mark < len(session.messages):
+            ev = session.messages[mark].event
+            mark += 1
+            if ev["type"] == want:
+                return ev
+        session._check_link()
+        if time.monotonic() >= deadline:
+            return None
+        session.pump(0.04)
+
+
+def _cmd_speakers(args: argparse.Namespace, ctx: Context) -> int:
+    action = (args.action or "status").lower()
+    if action not in ("status", "on", "off"):
+        raise ValueError(
+            _("Invalid value for {command} (choices: {choices}).").format(command="speakers", choices="status, on, off")
+        )
+    with ctx.session() as session:
+        fw = _read_event(session, cmd_get_fw_version(), "fw_short_version")
+        if not fw_supports_speakers(fw["version"] if fw else None):
+            print(_("Built-in speaker control requires custom firmware 00.00.57 or newer."), file=sys.stderr)
+            return EXIT_SPEAKERS_UNSUPPORTED
+        frame = cmd_get_speakers_status() if action == "status" else cmd_set_speakers(action == "on")
+        ev = _read_event(session, frame, "speakers_status")
+    if ev is None:
+        raise RuntimeError(_("The built-in speakers did not answer: no command was confirmed."))
+    if ev["jack_inserted"]:
+        print(_("Built-in speakers: off (headphones connected)"))
+    elif action == "off":
+        print(_("Built-in speakers: off"))
+    elif action == "on":
+        print(_("Built-in speakers: on"))
+    else:  # status, aucun casque branché
+        print(_("Built-in speakers: on (no headphones connected)"))
+    return 0
+
+
 class _Parser:
     """Analyseur dont les textes viennent de nos traductions ; « usage » et les erreurs restent ceux d'argparse."""
 
@@ -860,6 +909,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = command("key", _("Send a button of the virtual remote control"))
     p.add("key", help="power | mute | play | next | prev | vol_up | vol_down | eq | ...")
 
+    p = command("speakers", _("Turn the built-in speakers on or off (custom firmware only)"))
+    p.add("action", nargs="?", default="status", choices=["status", "on", "off"])
+
     if fota.FIRMWARE_UPDATE_ENABLED:
         p = command("fw-check", _("Check for updates on the official Philips server (read only)"))
         p.add("--mac", default=None, help=_("Bluetooth address (otherwise the connected or saved turntable)"))
@@ -883,6 +935,7 @@ def run(argv: list[str] | None, open_session: Callable[[ConfigStore], BaseSessio
         "preset": _cmd_preset,
         "sonic": _cmd_sonic,
         "key": _cmd_key,
+        "speakers": _cmd_speakers,
         "fw-check": _cmd_fw_check,
     }
     try:

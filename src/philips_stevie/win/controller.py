@@ -29,6 +29,7 @@ from ..protocol import (
     cmd_auracast_rx_cur_name,
     cmd_auracast_rx_list,
     cmd_connect_access,
+    cmd_connect_cancel,
     cmd_connect_permit,
     cmd_get_all_fw_version,
     cmd_get_auracast_tx_mode,
@@ -52,16 +53,19 @@ from ..protocol import (
     cmd_remote_key,
     cmd_reset_bass_treble,
     cmd_reset_eq,
+    cmd_get_speakers_status,
     cmd_set_bass,
     cmd_set_eq_7band,
     cmd_set_eq_simple,
     cmd_set_le_audio,
     cmd_set_mute,
     cmd_set_source,
+    cmd_set_speakers,
     cmd_set_treble,
     cmd_set_volume,
     db_to_wire,
     decode_system_state,
+    fw_supports_speakers,
     parse_event,
 )
 from ..source_switch import (
@@ -133,6 +137,9 @@ class DeviceState:
     fw_all: str = ""
     name: str = ""
     mac: str = ""
+    speakers_jack: bool = False
+    speakers_on: bool = True
+    speakers_keep_muted: bool = False
 
 
 class _Debounce(QTimer):
@@ -166,6 +173,7 @@ class Controller(QObject):
     pairing_required = Signal(bool)
     device_not_found = Signal(str)
     presets_changed = Signal()
+    preset_selected = Signal(str)  # clé du profil EQ choisi, pour aligner toutes les listes
     controls_enabled = Signal(bool)
     ota_progress = Signal(int, str)
     ota_finished = Signal(str, str)  # success | failure | unverified, message
@@ -207,6 +215,7 @@ class Controller(QObject):
         self._reread_after_permit = False
         self._last_write_error = float("-inf")
         self._force_custom_eq = False
+        self._speakers_queried = False  # interroger l'état des enceintes une fois par connexion
         self._source_switch = SourceSwitch(initial=self.state.source)
         self._le_audio_switch = LeAudioSwitch(initial=self.state.le_audio_enabled)
 
@@ -228,6 +237,7 @@ class Controller(QObject):
         self.ota.set_verify_handler(lambda lost: self._ota_verify_in.emit(lost), lambda: self.state.mac or None)
 
         self._volume_timer = _Debounce(self, 80, self._commit_volume)
+        self._volume_settle_until = 0.0  # fenêtre anti-écho après envoi du volume
         self._bass_timer = _Debounce(self, 80, self._commit_bass)
         self._treble_timer = _Debounce(self, 80, self._commit_treble)
         self._bands_timer = _Debounce(self, 100, self._commit_bands)
@@ -301,12 +311,16 @@ class Controller(QObject):
             self._source_switch.cancel()
             self._le_audio_switch.cancel()
             self._set_pairing(False)
+            self.state.speakers_on = True
+            self.state.speakers_jack = False
+            self._speakers_queried = False  # ré-interroger au rebranchement
         self.connection_changed.emit(value)
         self.status_text.emit(text)
         self._sync_controls()
 
     def _sync_controls(self) -> None:
-        allowed = self.controls_allowed
+        # Pendant l'association, tout est verrouillé : le modal doit être confirmé sur la platine.
+        allowed = self.controls_allowed and not self.pairing
         if allowed != self._controls_on:
             self._controls_on = allowed
             self.controls_enabled.emit(allowed)
@@ -315,6 +329,7 @@ class Controller(QObject):
         if needed != self.pairing:
             self.pairing = needed
             self.pairing_required.emit(needed)
+            self._sync_controls()
 
     def _on_connect_status(self, attempt: int, text: str) -> None:
         if attempt == self._attempt and self.connection == "connecting":
@@ -392,6 +407,15 @@ class Controller(QObject):
         self.send(cmd_connect_permit())
         self._set_pairing(False)
 
+    def resend_pairing(self) -> None:
+        """« Renvoyer la demande » : relance sans fermer le modal ni déverrouiller."""
+        self.send(cmd_connect_permit())
+
+    def cancel_pairing(self) -> None:
+        """« Déconnecter » : annule l'association et coupe la liaison."""
+        self.send(cmd_connect_cancel())
+        self.disconnect_device()
+
     def shutdown(self) -> None:
         """Coupe la liaison (ou la connexion en cours) et arrête le transport ; durée bornée."""
         if self._closed:
@@ -432,6 +456,7 @@ class Controller(QObject):
         if not self.controls_allowed:
             return
         self._sys_raw.clear()
+        self._speakers_queried = False
         for frame in (
             cmd_connect_access(self.config.device_id),
             cmd_get_system_value4(),
@@ -471,7 +496,18 @@ class Controller(QObject):
         self.state_changed.emit()
 
     def _commit_volume(self) -> None:
+        # Fenêtre de stabilisation : la platine peut renvoyer l'ancien volume
+        # juste après l'écriture ; on ignore cet écho en retard.
+        self._volume_settle_until = time.monotonic() + 0.5
         self.send(cmd_set_volume(self.state.volume))
+
+    def _volume_echo_stale(self, vol: int) -> bool:
+        """Vrai si `vol` est un écho en retard pendant qu'on règle le volume."""
+        if self._volume_timer.isActive():
+            return True
+        if vol == self.state.volume:
+            return False
+        return time.monotonic() < self._volume_settle_until
 
     def nudge_volume(self, delta: int) -> None:
         self.set_volume(self.state.volume + delta)
@@ -485,6 +521,29 @@ class Controller(QObject):
 
     def toggle_mute(self) -> None:
         self.set_muted(not self.state.muted)
+
+    def set_speakers(self, on: bool) -> None:
+        if not self.controls_allowed:
+            return
+        self.state.speakers_on = bool(on)
+        self.send(cmd_set_speakers(bool(on)))
+        self.state_changed.emit()
+
+    def set_speakers_keep_muted(self, keep: bool) -> None:
+        self.state.speakers_keep_muted = bool(keep)
+        self.state_changed.emit()
+
+    def _maybe_remute_speakers(self) -> None:
+        """Après un réveil ou un changement de source, recoupe les enceintes si demandé."""
+        if not fw_supports_speakers(self.state.fw_short):
+            return
+        if not self.state.speakers_keep_muted or self.state.speakers_jack:
+            return
+        if not self.controls_allowed:
+            return
+        self.state.speakers_on = False
+        self.send_later(400, cmd_set_speakers(False))
+        self.toast.emit(_("Built-in speakers kept muted."), "info")
 
     def _begin_source_switch(self, name: str, frame: bytes) -> bool:
         if not self.controls_allowed or not self._source_switch.request(name, time.monotonic()):
@@ -706,9 +765,11 @@ class Controller(QObject):
 
     def _apply_system_state(self, new: dict) -> None:
         st = self.state
+        prev_standby = st.standby
+        prev_source = st.source
         if new.get("volume_max", 0) > 0:
             st.volume_max = new["volume_max"]
-        if "volume" in new and not self._volume_timer.isActive():
+        if "volume" in new and not self._volume_echo_stale(new["volume"]):
             st.volume = max(0, min(st.volume_max, new["volume"]))
         if new.get("mute") is not None:
             st.muted = bool(new["mute"])
@@ -722,6 +783,10 @@ class Controller(QObject):
             if self._source_switch.on_reported_source(new["src_current"], time.monotonic()) == "confirmed":
                 self._source_poll_timer.stop()
             st.source = self._source_switch.displayed
+        # Réveil (veille -> actif) ou changement de source : la platine rallume ses
+        # enceintes ; on les recoupe si l'utilisateur a choisi « les garder coupées ».
+        if not st.standby and ((prev_standby and not st.standby) or prev_source != st.source):
+            self._maybe_remute_speakers()
         if "eq_type" in new:
             st.eq_type = new["eq_type"]
         if not self._bands_timer.isActive():
@@ -746,11 +811,21 @@ class Controller(QObject):
 
     def _ev_fw_short_version(self, ev: dict) -> None:
         self.state.fw_short = ev["version"]
+        if fw_supports_speakers(self.state.fw_short) and not self._speakers_queried and self.controls_allowed:
+            self._speakers_queried = True
+            self.send(cmd_get_speakers_status())
+
+    def _ev_speakers_status(self, ev: dict) -> None:
+        self.state.speakers_jack = bool(ev.get("jack_inserted"))
+        if ev.get("on_applied"):
+            self.state.speakers_on = True
+        elif ev.get("off_applied"):
+            self.state.speakers_on = False
 
     # Tant qu'un réglage local attend d'être envoyé, l'écho du précédent ne doit pas l'écraser.
 
     def _ev_volume(self, ev: dict) -> None:
-        if not self._volume_timer.isActive():
+        if not self._volume_echo_stale(ev["volume"]):
             self.state.volume = max(0, min(self.state.volume_max, ev["volume"]))
 
     def _ev_mute(self, ev: dict) -> None:

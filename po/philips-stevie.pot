@@ -426,6 +426,30 @@ msgid "Up to date: {message}"
 msgstr ""
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr ""
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr ""
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr ""
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr ""
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr ""
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr ""
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr ""
 
@@ -504,6 +528,10 @@ msgstr ""
 
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
+msgstr ""
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
 msgstr ""
 
 #: src/philips_stevie/cli_core.py
@@ -1273,6 +1301,18 @@ msgstr ""
 msgid "Not connected"
 msgstr ""
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr ""
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr ""
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr ""
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr ""
@@ -1300,6 +1340,30 @@ msgstr ""
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
+msgstr ""
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr ""
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr ""
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr ""
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr ""
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr ""
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
 msgstr ""
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
@@ -1638,14 +1702,6 @@ msgid "Sound style (EQ)"
 msgstr ""
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr ""
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr ""
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr ""
 
@@ -1656,6 +1712,14 @@ msgstr ""
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
+msgstr ""
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr ""
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
 msgstr ""
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py

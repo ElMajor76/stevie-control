@@ -50,13 +50,17 @@ from philips_stevie.protocol import (  # noqa: E402
     REMOTE_KEYS,
     SOURCE_IDS,
     build_frame,
+    cmd_connect_cancel,
     cmd_connect_permit,
     cmd_get_fw_version,
+    cmd_get_speakers_status,
     cmd_remote_key,
     cmd_set_bass,
     cmd_set_eq_7band,
     cmd_set_eq_simple,
+    cmd_set_speakers,
     cmd_set_treble,
+    cmd_set_volume,
     db_to_wire,
     parse_frame,
 )
@@ -427,6 +431,22 @@ class StevieWindowCase(unittest.TestCase):
             child = child.get_next_sibling()
         return out
 
+    def _is_descendant(self, widget: Gtk.Widget, ancestor: Gtk.Widget) -> bool:
+        node = widget.get_parent()
+        while node is not None:
+            if node is ancestor:
+                return True
+            node = node.get_parent()
+        return False
+
+    def _enclosing_header(self, widget: Gtk.Widget) -> Adw.HeaderBar | None:
+        node = widget.get_parent()
+        while node is not None:
+            if isinstance(node, Adw.HeaderBar):
+                return node
+            node = node.get_parent()
+        return None
+
 
 class StevieGtkUiTest(StevieWindowCase):
     def test_sliders_match_their_labels_before_any_connection(self) -> None:
@@ -504,20 +524,22 @@ class StevieGtkUiTest(StevieWindowCase):
     def test_packet_sync_connect_and_system_state(self) -> None:
         self._set_connected(True)
 
-        # connect_access code=2 reveals banner & auto-sends cmd_connect_permit
+        # connect_access code=2 : modal bloquant + envoi automatique de cmd_connect_permit
         self.sent_frames.clear()
         self._feed(build_frame(3, 3, 88, 2))
-        self.assertTrue(self.win.banner.get_revealed())
+        self.assertTrue(self.win._pairing_pending)
+        self.assertIsNotNone(self.win._pairing_dialog)
         self.assertIn(cmd_connect_permit(), self.sent_frames)
 
-        # connect_permit code=1 hides banner
+        # connect_permit code=1 : déverrouille et ferme le modal
         self._feed(build_frame(3, 3, 85, 1))
-        self.assertFalse(self.win.banner.get_revealed())
+        self.assertFalse(self.win._pairing_pending)
+        self.assertIsNone(self.win._pairing_dialog)
 
-        # connect_access code=1 keeps banner hidden
+        # connect_access code=1 : rien à associer, modal absent
         self.sent_frames.clear()
         self._feed(build_frame(3, 3, 88, 1))
-        self.assertFalse(self.win.banner.get_revealed())
+        self.assertFalse(self.win._pairing_pending)
         self.assertEqual(self.sent_frames, [])
 
         # Trames réelles sys4/sys2/sys3
@@ -1391,60 +1413,137 @@ class StevieGtkUiTest(StevieWindowCase):
 
     # ---------------- Fenêtre étroite, mode Mini, clavier ----------------
 
-    def test_narrow_window_closes_the_sidebar_after_choosing_a_section(self) -> None:
+    def _icon_of(self, row: Gtk.ListBoxRow) -> Gtk.Widget:
+        return row._box.get_first_child()  # type: ignore[attr-defined]
+
+    def test_sidebar_starts_expanded_with_labels_and_icons(self) -> None:
+        self.assertFalse(self.win._sidebar_compacted)
+        self.assertTrue(self.win.sidebar_title.get_visible())
+        for row in self.win._sidebar_rows.values():
+            self.assertTrue(row._lbl.get_visible())
+            self.assertTrue(self._icon_of(row).get_visible())
+
+    def test_toggle_collapses_to_an_icon_rail(self) -> None:
+        self.win.sidebar_toggle_btn.emit("clicked")
+        _pump_events()
+        self.assertTrue(self.win._sidebar_compacted)
+        # Le volet ne disparaît pas : la liste reste visible et sélectionnable.
+        self.assertTrue(self.win.sidebar_list.get_visible())
+        for row in self.win._sidebar_rows.values():
+            self.assertFalse(row._lbl.get_visible())  # libellés masqués
+            self.assertTrue(self._icon_of(row).get_visible())  # mais icônes visibles
+            self.assertEqual(row.get_tooltip_text(), row._title)  # infobulle de compensation
         self.win._select_section("sound")
-        self.win.split_view.set_collapsed(True)
-        self.win.split_view.set_show_sidebar(True)
-        self.win.sidebar_list.emit("row-activated", self.win._sidebar_rows["sound"])
-        self.assertFalse(self.win.split_view.get_show_sidebar())
-        self.assertEqual(self.win.section_stack.get_visible_child_name(), "sound")
+        self.assertIs(self.win.sidebar_list.get_selected_row(), self.win._sidebar_rows["sound"])
+        # Redéployer restaure les libellés.
+        self.win.sidebar_toggle_btn.emit("clicked")
+        _pump_events()
+        self.assertFalse(self.win._sidebar_compacted)
+        self.assertTrue(self.win._sidebar_rows["listen"]._lbl.get_visible())
 
-    def test_choosing_a_section_keeps_the_sidebar_when_not_collapsed(self) -> None:
-        self.win.split_view.set_collapsed(False)
-        self.win.split_view.set_show_sidebar(True)
-        self.win._select_section("sound", show_content=True)
-        self.assertTrue(self.win.split_view.get_show_sidebar())
-
-    def test_sidebar_toggle_button_is_bound_to_the_sidebar(self) -> None:
-        self.win.split_view.set_collapsed(False)
-        self.win.split_view.set_show_sidebar(True)
-        self.assertTrue(self.win.sidebar_toggle_btn.get_active())
-        self.win.sidebar_toggle_btn.set_active(False)
-        self.assertFalse(self.win.split_view.get_show_sidebar())
-        self.win.split_view.set_show_sidebar(True)
-        self.assertTrue(self.win.sidebar_toggle_btn.get_active())
-
-    def test_f9_toggles_the_sidebar(self) -> None:
+    def test_f9_toggles_the_icon_rail(self) -> None:
         self.win._set_compact_mode(False)
-        self.win.split_view.set_show_sidebar(True)
+        self.assertFalse(self.win._sidebar_compacted)
         self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_F9, 0, Gdk.ModifierType(0)))
-        self.assertFalse(self.win.split_view.get_show_sidebar())
+        self.assertTrue(self.win._sidebar_compacted)
         self.assertTrue(self.win._on_key_pressed(None, Gdk.KEY_F9, 0, Gdk.ModifierType(0)))
-        self.assertTrue(self.win.split_view.get_show_sidebar())
+        self.assertFalse(self.win._sidebar_compacted)
 
     def test_f9_is_ignored_in_mini_mode(self) -> None:
         self.win._set_compact_mode(True)
         self.assertFalse(self.win._on_key_pressed(None, Gdk.KEY_F9, 0, Gdk.ModifierType(0)))
 
-    def test_pairing_banner_is_shown_in_mini_mode(self) -> None:
-        settings = Gtk.Settings.get_default()  # un écran virtuel n'avance pas toujours les animations
-        settings.set_property("gtk-enable-animations", False)
-        self.addCleanup(settings.reset_property, "gtk-enable-animations")
+    def test_all_controls_stay_accessible_in_the_icon_rail(self) -> None:
+        self.win._set_sidebar_compacted(True, user=True)
+        _pump_events()
+        full = self.win.root_stack.get_child_by_name("full")
+        # spinner : masqué au repos, mais toujours présent dans l'arbre.
+        for widget in (self.win.spinner, self.win.status_dot):
+            self.assertTrue(self._is_descendant(widget, full), widget)
+        for widget in (
+            self.win.connect_btn,
+            self.win.sidebar_status_label,
+            self.win.status_dot,
+            self.win.refresh_btn,
+            self.win.mini_btn,
+            self.win.power_btn,
+            self.win.menu_btn,
+            self.win.sidebar_toggle_btn,
+        ):
+            self.assertTrue(widget.get_visible(), widget)
+
+    def test_narrow_breakpoint_respects_the_manual_choice(self) -> None:
+        win = self.win
+        # Fenêtre large par défaut : volet déployé.
+        self.assertFalse(win._sidebar_compacted)
+        # Fenêtre étroite (apply) → rail, sans modifier le choix manuel ; large (unapply) → déployé.
+        win._set_sidebar_compacted(True)
+        self.assertTrue(win._sidebar_compacted)
+        win._set_sidebar_compacted(win._user_sidebar_compacted)
+        self.assertFalse(win._sidebar_compacted)
+        # Choix manuel « rail » : il doit survivre à un passage étroit → large.
+        win._set_sidebar_compacted(True, user=True)
+        win._set_sidebar_compacted(True)
+        win._set_sidebar_compacted(win._user_sidebar_compacted)
+        self.assertTrue(win._sidebar_compacted)
+
+    def test_pairing_modal_in_mini_mode(self) -> None:
         self._set_connected(True)
         self.win._set_compact_mode(True)
-        before = self.win._compact_height
-        self._feed(build_frame(3, 3, 88, 2))
-        self.assertTrue(self.win.compact_banner.get_revealed())
-        self.assertTrue(self.win.compact_banner.is_ancestor(self.win.root_stack.get_visible_child()))
-        _wait(700)
-        self.assertGreater(self.win._compact_height, before + 40)
         self.sent_frames.clear()
-        self.win.compact_banner.emit("button-clicked")
+        self._feed(build_frame(3, 3, 88, 2))
+        # Le modal bloquant s'affiche aussi en mode Mini et verrouille les commandes.
+        self.assertTrue(self.win._pairing_pending)
+        self.assertIsNotNone(self.win._pairing_dialog)
+        self.assertIn(cmd_connect_permit(), self.sent_frames)
+        self._feed(build_frame(3, 3, 85, 1))
+        self.assertFalse(self.win._pairing_pending)
+        self.assertIsNone(self.win._pairing_dialog)
+
+    def test_pairing_modal_locks_controls_and_shortcuts(self) -> None:
+        self._set_connected(True)
+        self._feed(build_frame(3, 3, 88, 2))
+        self.assertTrue(self.win._pairing_pending)
+        # Les commandes sont verrouillées pendant l'association.
+        self.assertFalse(self.win.power_btn.get_sensitive())
+        self.assertFalse(self.win.refresh_btn.get_sensitive())
+        self.assertFalse(self.win._src_flow.is_sensitive())
+        # Les raccourcis platine (espace, M, flèches, 1-4) sont ignorés.
+        self.win.set_focus(None)
+        self.sent_frames.clear()
+        for key in (Gdk.KEY_space, Gdk.KEY_m, Gdk.KEY_Up, Gdk.KEY_Down, Gdk.KEY_1):
+            self.win._on_key_pressed(None, key, 0, Gdk.ModifierType(0))
+        self.assertEqual(self.sent_frames, [])
+
+    def test_pairing_modal_resend_does_not_unlock(self) -> None:
+        self._set_connected(True)
+        self._feed(build_frame(3, 3, 88, 2))
+        dialog = self.win._pairing_dialog
+        self.sent_frames.clear()
+        self.win._on_pairing_resend(None)
         self.assertEqual(self.sent_frames, [cmd_connect_permit()])
-        self.assertFalse(self.win.banner.get_revealed())
-        self.assertFalse(self.win.compact_banner.get_revealed())
-        _wait(700)
-        self.assertEqual(self.win._compact_height, before)
+        # « Renvoyer la demande » ne ferme pas le modal : l'association reste en cours.
+        self.assertTrue(self.win._pairing_pending)
+        self.assertIs(self.win._pairing_dialog, dialog)
+
+    def test_pairing_modal_disconnect_cancels(self) -> None:
+        self._set_connected(True)
+        self._feed(build_frame(3, 3, 88, 2))
+        self.sent_frames.clear()
+        self.win._on_pairing_disconnect(None)
+        self.assertIn(cmd_connect_cancel(), self.sent_frames)
+        self.assertFalse(self.win._pairing_pending)
+        self.assertIsNone(self.win._pairing_dialog)
+        self._fake_client.disconnect.assert_called()
+
+    def test_pairing_modal_closes_on_disconnect(self) -> None:
+        self._set_connected(True)
+        self._feed(build_frame(3, 3, 88, 2))
+        self.assertTrue(self.win._pairing_pending)
+        self.win._handle_disconnected("Connexion Bluetooth perdue.")
+        _pump_events(20)
+        self.assertFalse(self.win._pairing_pending)
+        self.assertIsNone(self.win._pairing_dialog)
 
     def test_shortcuts_ignore_modifiers_and_sidebar_arrows(self) -> None:
         self._set_connected(True)
@@ -1860,17 +1959,48 @@ class LanguageUiTest(StevieWindowCase):
         self.assertNotIn("Automatic (system)", texts)
         self.assertFalse(any("not made, approved or supported by Philips" in t for t in texts))
 
-    def test_mini_button_is_in_the_sidebar_header(self) -> None:
-        node = self.win.mini_btn.get_parent()
-        classes: set[str] = set()
-        in_header = False
-        while node is not None:
-            if isinstance(node, Adw.HeaderBar):
-                in_header = True
-            classes |= set(node.get_css_classes())
-            node = node.get_parent()
-        self.assertTrue(in_header, "mini_btn devrait être dans une Adw.HeaderBar")
-        self.assertNotIn("sidebar-footer", classes)
+    def test_mini_button_is_in_the_content_header(self) -> None:
+        self.assertIs(self._enclosing_header(self.win.mini_btn), self.win.content_header)
+
+    def test_action_buttons_are_in_the_content_header(self) -> None:
+        for button in (self.win.refresh_btn, self.win.mini_btn, self.win.power_btn, self.win.menu_btn):
+            self.assertIs(self._enclosing_header(button), self.win.content_header, button)
+
+    def test_connection_controls_stay_outside_the_sidebar_pane(self) -> None:
+        win = self.win
+        full = win.root_stack.get_child_by_name("full")
+        for widget in (win.connect_btn, win.sidebar_status_label, win.status_dot, win.spinner):
+            self.assertTrue(self._is_descendant(widget, full), widget)
+            self.assertFalse(self._is_descendant(widget, win.sidebar_pane), widget)
+        # Replier le volet en rail ne doit pas rendre le bouton Connecter inaccessible.
+        win._set_sidebar_compacted(True, user=True)
+        _pump_events()
+        self.assertTrue(win.connect_btn.get_visible())
+        self.assertTrue(win.sidebar_status_label.get_visible())
+
+    def test_window_buttons_are_split_between_the_two_headers(self) -> None:
+        # Le volet porte les boutons de fenêtre « start », le contenu les « end » : pas de doublon.
+        win = self.win
+        self.assertFalse(win.content_header.get_show_start_title_buttons())
+        self.assertTrue(win.content_header.get_show_end_title_buttons())
+
+    def test_status_dot_and_spinner_reflect_connection_state(self) -> None:
+        win = self.win
+        # Déconnecté, au repos : voyant « off » visible, pas de spinner.
+        self.assertIn("status-dot-off", win.status_dot.get_css_classes())
+        self.assertNotIn("status-dot-on", win.status_dot.get_css_classes())
+        self.assertFalse(win.spinner.get_visible())
+        self.assertTrue(win.status_dot.get_visible())
+        # Occupé : le spinner remplace le voyant.
+        win._set_busy(True, "Connexion…")
+        self.assertTrue(win.spinner.get_visible())
+        self.assertFalse(win.status_dot.get_visible())
+        # Connecté, au repos : voyant « on » visible, spinner arrêté.
+        self._set_connected(True)
+        win._set_busy(False)
+        self.assertFalse(win.spinner.get_visible())
+        self.assertTrue(win.status_dot.get_visible())
+        self.assertIn("status-dot-on", win.status_dot.get_css_classes())
 
     def test_firmware_warning_is_not_a_permanent_row(self) -> None:
         # L'avertissement n'est plus affiché en permanence sur la page Platine.
@@ -1956,6 +2086,96 @@ class LongLanguageUiTest(StevieWindowCase):
         for sonic_type in (4, 1):
             self._feed(build_frame(7, 4, 85, 2, 0, sonic_type, 0))
             self.assertTrue(all(button.get_hexpand() for _, button in self.win._sonic_timer_buttons))
+
+    def test_eq_preset_selection_synced_across_views(self) -> None:
+        self._set_connected(True)
+        # Ensure at least two presets exist
+        self.win.preset_name_entry.set_text("TestSyncA")
+        self.win._on_save_preset_clicked(None)
+        self.win.preset_name_entry.set_text("TestSyncB")
+        self.win._on_save_preset_clicked(None)
+        idx_a = self.win._preset_names.index("TestSyncA")
+        idx_b = self.win._preset_names.index("TestSyncB")
+        # Selecting in Listen updates Sound & EQ and Mini
+        self.win.quick_preset_row.set_selected(idx_a)
+        _pump_events()
+        self.assertEqual(self.win.preset_combo_row.get_selected(), idx_a)
+        self.assertEqual(self.win.compact_preset_row.get_selected(), idx_a)
+        # Applying from Mini updates Listen and Sound & EQ
+        self.win.compact_preset_row.set_selected(idx_b)
+        self.win._apply_selected_preset(self.win.compact_preset_row)
+        _pump_events()
+        self.assertEqual(self.win.quick_preset_row.get_selected(), idx_b)
+        self.assertEqual(self.win.preset_combo_row.get_selected(), idx_b)
+
+    def test_volume_stale_echo_ignored_during_debounce_and_settle(self) -> None:
+        self._set_connected(True)
+        self.win._set_volume_ui(5)
+        self.sent_frames.clear()
+        self.win.vol_scale.set_value(10)
+        self.win.vol_scale.set_value(12)
+        # During debounce: stale echo (5) is ignored on both direct event and sys2
+        self._feed(build_frame(1, 2, 34, 0, 0, 5))
+        self._feed(_make_sys2(volume=5))
+        self.assertEqual(self.win._current_volume, 12)
+        self.assertEqual(int(round(self.win.vol_scale.get_value())), 12)
+        # Commit fires after debounce (80 ms) -> settle window (500 ms) active
+        _wait(130)
+        self.assertEqual(self.sent_frames, [cmd_set_volume(12)])
+        self._feed(build_frame(1, 2, 34, 0, 0, 5))
+        self.assertEqual(self.win._current_volume, 12)
+        # Matching echo is accepted immediately
+        self._feed(build_frame(1, 2, 34, 0, 0, 12))
+        self.assertEqual(self.win._current_volume, 12)
+
+    def test_speakers_gating_toggle_jack_and_keep_muted(self) -> None:
+        self._set_connected(True)
+        # Hidden on older firmware
+        self._feed(_make_fw_short_version_frame("0.0.56"))
+        self.assertFalse(self.win.speakers_group.get_visible())
+        self.assertNotIn(cmd_get_speakers_status(), self.sent_frames)
+        # Visible on 00.00.57, queries status once, defaults ON with keep-muted insensitive
+        self.sent_frames.clear()
+        self._feed(_make_fw_short_version_frame("0.0.57"))
+        self.assertTrue(self.win.speakers_group.get_visible())
+        self.assertEqual(self.sent_frames.count(cmd_get_speakers_status()), 1)
+        self.assertTrue(self.win.speakers_row.get_active())
+        self.assertFalse(self.win.speakers_keep_row.get_sensitive())
+        # Status 0b000 leaves speakers ON
+        self._feed(build_frame(5, 1, 0x52, 0, 0, 0))
+        self.assertTrue(self.win.speakers_row.get_active())
+        self.assertTrue(self.win.speakers_row.get_sensitive())
+        self.assertFalse(self.win.speakers_keep_row.get_sensitive())
+        # Toggle OFF sends command and enables keep-muted
+        self.sent_frames.clear()
+        self.win.speakers_row.set_active(False)
+        self.assertEqual(self.sent_frames, [cmd_set_speakers(False)])
+        self.assertTrue(self.win.speakers_keep_row.get_sensitive())
+        # Headphone inserted disables switch & shows note without forgetting _speakers_on
+        self.win._speakers_on = True
+        self._feed(build_frame(5, 1, 0x52, 0, 0, 0b001))
+        self.assertFalse(self.win.speakers_row.get_active())
+        self.assertFalse(self.win.speakers_row.get_sensitive())
+        self.assertFalse(self.win.speakers_keep_row.get_sensitive())
+        self.assertEqual(self.win.speakers_row.get_subtitle(), i18n._("Headphones connected"))
+        # Removing headphone restores prior _speakers_on (True)
+        self._feed(build_frame(5, 1, 0x52, 0, 0, 0b000))
+        self.assertTrue(self.win.speakers_row.get_active())
+        self.assertTrue(self.win.speakers_row.get_sensitive())
+        # Keep-muted re-mutes on source change
+        self.win.speakers_row.set_active(False)
+        self.win.speakers_keep_row.set_active(True)
+        self.sent_frames.clear()
+        self.win._standby = False
+        self.win._current_source = "PHONO"
+        self._feed(_make_sys2(volume=1, mute=2, source="BLUETOOTH"))
+        _wait(450)
+        self.assertIn(cmd_set_speakers(False), self.sent_frames)
+        # Disconnecting resets speaker state
+        self.win._handle_disconnected("Bye")
+        self.assertTrue(self.win._speakers_on)
+        self.assertFalse(self.win._speakers_jack)
+        self.assertFalse(self.win._speakers_queried)
 
 
 class RightToLeftUiTest(StevieWindowCase):

@@ -31,6 +31,9 @@ from .common import _button, _group, _ltr, _name, _tip, _tip_if_cut, _toggle, _w
 class ListenPageMixin:
     """Section Écoute : source, volume, sourdine et lecture."""
 
+    _volume_target: int | None = None
+    _volume_settle_until: float = 0.0
+
     def _build_listen_page(self) -> Gtk.Widget:
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
         box.set_margin_top(14)
@@ -141,6 +144,7 @@ class ListenPageMixin:
         # Single-row Quick PC Preset selector
         preset_group = _group(_("Quick EQ preset (PC)"))
         self.quick_preset_row = Adw.ComboRow(title=_("Saved preset"), model=self.preset_model, use_markup=False)
+        self.quick_preset_row.connect("notify::selected", self._on_preset_row_selected)
         _tip_if_cut(self.quick_preset_row)
         quick_apply = _button(_("Apply"))
         quick_apply.add_css_class("suggested-action")
@@ -256,8 +260,34 @@ class ListenPageMixin:
         if self._updating_ui:
             return
         val = int(round(scale.get_value()))
-        self._set_volume_ui(val)
-        self._later("volume", 80, lambda: self._send(cmd_set_volume(self._current_volume)))
+        self._current_volume = max(0, min(self._volume_max, val))
+        self._updating_ui = True
+        try:
+            other = self.compact_vol_scale if scale is self.vol_scale else self.vol_scale
+            other.set_value(self._current_volume)
+            txt = f"{self._current_volume} / {self._volume_max}"
+            self.vol_value_label.set_label(txt)
+            self.compact_vol_label.set_label(txt)
+        finally:
+            self._updating_ui = False
+        self._volume_target = self._current_volume
+
+        def commit() -> None:
+            # Fenêtre de stabilisation : la platine peut renvoyer l'ancien volume
+            # juste après notre écriture ; on ignore cet écho en retard.
+            self._volume_settle_until = time.monotonic() + 0.5
+            self._send(cmd_set_volume(self._current_volume))
+
+        self._later("volume", 80, commit)
+
+    def _volume_echo_is_stale(self, vol: int) -> bool:
+        """Vrai si `vol` est un écho en retard de la platine pendant qu'on règle le volume."""
+        target = getattr(self, "_volume_target", None)
+        if target is None or vol == target:
+            return False
+        if "volume" in self._timers:  # envoi encore en attente
+            return True
+        return time.monotonic() < getattr(self, "_volume_settle_until", 0.0)
 
     def _toggle_mute(self) -> None:
         new_muted = not self._muted

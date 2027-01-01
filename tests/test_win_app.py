@@ -75,7 +75,7 @@ class ShellTest(WindowCase):
         self.assertEqual(win.disconnect_btn.text(), "Annuler")
         self.client.connects[-1]["on_status"]("Recherche de la platine…")
         pump()
-        self.assertEqual(win.status_label.text(), "Recherche de la platine…")
+        self.assertEqual(win.status_label.full_text(), "Recherche de la platine…")
         self.client.accept()
         self.assertEqual(win.disconnect_btn.text(), "Déconnecter")
         self.assertTrue(win.dot.on)
@@ -116,14 +116,44 @@ class ShellTest(WindowCase):
         win.set_compact(False)
         self.assertEqual(win.size(), win_app.FULL_SIZE)
 
-    def test_pairing_banner(self) -> None:
+    def test_pairing_modal(self) -> None:
         self.connect()
         self.client.receive(packet(3, 3, 88, 2))
-        self.assertTrue(self.win.banner.isVisible())
-        self.client.frames.clear()
-        QTest.mouseClick(self.win.banner.button, Qt.MouseButton.LeftButton)
-        self.assertEqual(self.client.frames, [p.cmd_connect_permit()])
+        dialog = self.win._pairing_dialog
+        self.assertIsNotNone(dialog)
+        self.assertTrue(dialog.isVisible())
         self.assertFalse(self.win.banner.isVisible())
+        self.assertTrue(self.ctl.pairing)
+        self.assertFalse(self.ctl._controls_on)
+        # « Renvoyer la demande » relance sans fermer ni déverrouiller.
+        self.client.frames.clear()
+        QTest.mouseClick(dialog.resend_btn, Qt.MouseButton.LeftButton)
+        self.assertEqual(self.client.frames, [p.cmd_connect_permit()])
+        self.assertIs(self.win._pairing_dialog, dialog)
+        self.assertTrue(self.ctl.pairing)
+        # Confirmation de la platine : ferme la modale et déverrouille.
+        self.client.receive(packet(3, 3, 85, 1))
+        self.assertIsNone(self.win._pairing_dialog)
+        self.assertFalse(self.ctl.pairing)
+        self.assertTrue(self.ctl._controls_on)
+        # « Déconnecter » annule l'association et coupe la liaison.
+        self.client.receive(packet(3, 3, 88, 2))
+        self.client.frames.clear()
+        QTest.mouseClick(self.win._pairing_dialog.disconnect_btn, Qt.MouseButton.LeftButton)
+        self.assertIn(p.cmd_connect_cancel(), self.client.frames)
+        self.assertEqual(self.ctl.connection, "disconnecting")
+
+    def test_preset_selection_synced_across_views(self) -> None:
+        self.config.save_eq_preset("SyncA", [0] * 7, 0, 0)
+        self.config.save_eq_preset("SyncB", [1] * 7, 1, 0)
+        self.ctl.presets_changed.emit()
+        listen_combo = self.win.pages["listen"].presets.combo
+        sound_combo = self.win.pages["sound"].presets.combo
+        mini_combo = self.win.compact_view.presets.combo
+        idx = next(i for i in range(listen_combo.count()) if listen_combo.itemData(i) == "SyncB")
+        listen_combo.setCurrentIndex(idx)
+        self.assertEqual(sound_combo.currentIndex(), idx)
+        self.assertEqual(mini_combo.currentIndex(), idx)
 
     def test_help_dialog_retries(self) -> None:
         self.ctl.start_connection()

@@ -376,11 +376,16 @@ class ListenTests(PagesCase):
         QTest.mouseMove(slider, QPoint(int(slider._pos_for(20 / 32)), y))
         self.assertEqual(slider.value(), 20)
         self.assertEqual(self.sent(120), [p.cmd_set_volume(20)])
-        self.ev({"type": "volume", "volume": 12})
+        self.ev({"type": "volume", "volume": 12})  # écho tardif pendant la fenêtre de 500 ms : ignoré
+        self.assertEqual(self.ctl.state.volume, 20)
         self.assertEqual(slider.value(), 20)
         self.assertEqual(self.sent(), [])
+        # Une fois la fenêtre expirée pendant le glissement, le curseur ne bouge toujours pas...
+        self.ctl._volume_settle_until = 0.0
+        self.ev({"type": "volume", "volume": 12})
+        self.assertEqual(slider.value(), 20)
         QTest.mouseRelease(slider, LEFT, pos=QPoint(int(slider._pos_for(20 / 32)), y))
-        self.wait_for(lambda: slider.value() == 12)  # puis l'état réel est affiché
+        self.wait_for(lambda: slider.value() == 12)  # ...puis l'état réel est affiché au relâchement
         self.assertEqual(self.sent(120), [])
 
     def test_wheel_needs_focus(self) -> None:
@@ -839,6 +844,27 @@ class CompactTests(PagesCase):
         self.click(page.connect_btn)
         self.wait_for(lambda: self.ctl.connection == "disconnected")
         self.assertFalse(page.power_btn.isEnabled())
+
+
+class SpeakersDeviceTests(PagesCase):
+    def test_speakers_card_gating_jack_and_toggle(self) -> None:
+        from philips_stevie.win.pages.device import DevicePage
+
+        self.connect()
+        page = self.show(DevicePage)
+        self.ev({"type": "fw_short_version", "version": "00.00.56"})
+        self.assertFalse(page.speakers_wrap.isVisible())
+        self.ev({"type": "fw_short_version", "version": "00.00.57"})
+        self.assertTrue(page.speakers_wrap.isVisible())
+        self.assertTrue(page.speakers_switch.isChecked())
+        self.assertFalse(page.speakers_keep_switch.isEnabled())
+        self.ev({"type": "speakers_status", "action": 0, "flags": 1, "jack_inserted": True, "on_applied": False, "off_applied": False})
+        self.assertFalse(page.speakers_switch.isChecked())
+        self.assertFalse(page.speakers_switch.isEnabled())
+        self.assertEqual(page.speakers_row.subtitle.text(), "Casque branché")
+        self.ev({"type": "speakers_status", "action": 0, "flags": 0, "jack_inserted": False, "on_applied": False, "off_applied": False})
+        self.assertTrue(page.speakers_switch.isChecked())
+        self.assertTrue(page.speakers_switch.isEnabled())
 
 
 if __name__ == "__main__":

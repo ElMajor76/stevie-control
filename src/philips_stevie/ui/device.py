@@ -19,7 +19,13 @@ from ..fota import (
     parse_strict_version,
     validate_firmware_image,
 )
-from ..protocol import cmd_get_fw_version, cmd_get_system_value2
+from ..protocol import (
+    cmd_get_fw_version,
+    cmd_get_speakers_status,
+    cmd_get_system_value2,
+    cmd_set_speakers,
+    fw_supports_speakers,
+)
 from ..source_switch import LE_AUDIO_REREAD_MS
 from .. import __version__, fota
 from ..i18n import N_, _, ngettext
@@ -77,6 +83,9 @@ class DevicePageMixin:
         info_group.add(pairing_help_row)
         box.append(info_group)
 
+        self._build_speakers_group()
+        box.append(self.speakers_group)
+
         self.fw_group: Adw.PreferencesGroup | None = None
         if fota.FIRMWARE_UPDATE_ENABLED:
             self._build_firmware_group()
@@ -85,6 +94,99 @@ class DevicePageMixin:
         clamp = Adw.Clamp(maximum_size=540, tightening_threshold=380)
         clamp.set_child(box)
         return _wrap_scroll(clamp)
+
+    # ---------------- Enceintes intégrées (firmware personnalisé >= 00.00.57) ----------------
+
+    _SPEAKERS_SUBTITLE = N_("Sound plays through the turntable's own speakers.")
+
+    def _build_speakers_group(self) -> None:
+        self.speakers_group = _group(_("Built-in speakers"))
+        self.speakers_row = Adw.SwitchRow(
+            title=_("Built-in speakers"),
+            subtitle=_(self._SPEAKERS_SUBTITLE),
+            use_markup=False,
+        )
+        self.speakers_row.set_active(True)
+        self.speakers_row.connect("notify::active", self._on_speakers_toggled)
+        self.speakers_group.add(self.speakers_row)
+
+        self.speakers_keep_row = Adw.SwitchRow(
+            title=_("Keep them muted"),
+            subtitle=_("Mute them again each time the turntable wakes up or changes source."),
+            use_markup=False,
+        )
+        self.speakers_keep_row.connect("notify::active", self._on_speakers_keep_toggled)
+        self.speakers_group.add(self.speakers_keep_row)
+
+        self._update_speakers_sensitivity()
+        self.speakers_group.set_visible(False)
+        self._sensitive_groups.append(self.speakers_group)
+
+    def _update_speakers_visibility(self) -> None:
+        show = fw_supports_speakers(self._fw_short_version)
+        self.speakers_group.set_visible(show)
+        if show and not self._speakers_queried and self.client.is_connected and not self.ota.is_active:
+            self._speakers_queried = True
+            self._send(cmd_get_speakers_status())
+
+    def _update_speakers_sensitivity(self) -> None:
+        jack = self._speakers_jack
+        self.speakers_row.set_sensitive(not jack)
+        # La sourdine permanente n'a de sens que si les enceintes sont éteintes et sans casque.
+        self.speakers_keep_row.set_sensitive(not jack and not self.speakers_row.get_active())
+
+    def _apply_speakers_status(self, ev: dict) -> None:
+        self._speakers_jack = bool(ev.get("jack_inserted"))
+        if ev.get("on_applied"):
+            self._speakers_on = True
+        elif ev.get("off_applied"):
+            self._speakers_on = False
+        self._updating_ui = True
+        try:
+            if self._speakers_jack:
+                self.speakers_row.set_active(False)
+                self.speakers_row.set_subtitle(_("Headphones connected"))
+            else:
+                self.speakers_row.set_subtitle(_(self._SPEAKERS_SUBTITLE))
+                self.speakers_row.set_active(self._speakers_on)
+        finally:
+            self._updating_ui = False
+        self._update_speakers_sensitivity()
+
+    def _on_speakers_toggled(self, switch: Adw.SwitchRow, _param: object) -> None:
+        if self._updating_ui:
+            return
+        self._speakers_on = switch.get_active()
+        self._send(cmd_set_speakers(self._speakers_on))
+        self._update_speakers_sensitivity()
+
+    def _on_speakers_keep_toggled(self, _switch: Adw.SwitchRow, _param: object) -> None:
+        if self._updating_ui:
+            return
+        self._update_speakers_sensitivity()
+
+    def _maybe_remute_speakers(self) -> None:
+        """Après un réveil ou un changement de source, remet la sourdine si l'utilisateur l'a demandé."""
+        if not fw_supports_speakers(self._fw_short_version):
+            return
+        if not self.speakers_keep_row.get_active() or self._speakers_jack:
+            return
+        if not self.client.is_connected or self.ota.is_active:
+            return
+        self._later("speakers_remute", 400, self._remute_speakers)
+
+    def _remute_speakers(self) -> None:
+        if not self.client.is_connected or self.ota.is_active:
+            return
+        self._speakers_on = False
+        self._send(cmd_set_speakers(False))
+        self._updating_ui = True
+        try:
+            self.speakers_row.set_active(False)
+        finally:
+            self._updating_ui = False
+        self._update_speakers_sensitivity()
+        self._toast(_("Built-in speakers kept muted."))
 
     def _show_about_dialog(self) -> None:
         notice = _("This is an independent project. It is not made, approved or supported by Philips or TP Vision.")

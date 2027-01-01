@@ -29,12 +29,15 @@ from ...fota import (
 )
 from ...i18n import N_, _, ngettext
 from ..language import isolate, ltr
+from ...protocol import fw_supports_speakers
 from ..widgets import (
     AskDialog,
     Card,
     ConsentRow,
     MainButton,
     MutedLabel,
+    SettingRow,
+    StateSwitch,
     TextButton,
     WrapLabel,
     format_percent,
@@ -114,11 +117,44 @@ class DevicePage(QWidget):
         self._info_row(grid, _("Pairing"), _("Press Play/Pause ({key}) on the turntable.").format(key=ltr("▶||")))
         layout.addWidget(card)
 
+        layout.addSpacing(4)
+        layout.addWidget(self._build_speakers_card())
+
         if self._firmware_ui:
             layout.addSpacing(4)
             layout.addWidget(heading(_("Firmware update")))
             layout.addWidget(self._build_firmware_card())
         outer.addWidget(scroll_wrap(body))
+
+    _SPEAKERS_SUBTITLE = N_("Sound plays through the turntable's own speakers.")
+
+    def _build_speakers_card(self) -> QWidget:
+        wrap = QWidget()
+        lay = QVBoxLayout(wrap)
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(8)
+        lay.addWidget(heading(_("Built-in speakers")))
+        card = Card((12, 6, 12, 6), spacing=6)
+
+        self.speakers_row = SettingRow(_("Built-in speakers"), _(self._SPEAKERS_SUBTITLE))
+        self.speakers_switch = StateSwitch(_("Built-in speakers"))
+        self.speakers_switch.user_toggled.connect(self.controller.set_speakers)
+        self.speakers_row.add(self.speakers_switch)
+        card.add(self.speakers_row)
+
+        self.speakers_keep_row = SettingRow(
+            _("Keep them muted"),
+            _("Mute them again each time the turntable wakes up or changes source."),
+        )
+        self.speakers_keep_switch = StateSwitch(_("Keep them muted"))
+        self.speakers_keep_switch.user_toggled.connect(self.controller.set_speakers_keep_muted)
+        self.speakers_keep_row.add(self.speakers_keep_switch)
+        card.add(self.speakers_keep_row)
+
+        lay.addWidget(card)
+        self.speakers_wrap = wrap
+        wrap.hide()
+        return wrap
 
     def _build_firmware_card(self) -> Card:
         fw_card = Card((12, 10, 12, 10), spacing=10)
@@ -213,6 +249,21 @@ class DevicePage(QWidget):
         self.mac_label.setText(mac)
         self.fw_label.setText(ltr(st.fw_all.replace("\n", "  •  ") or "—"))
         self.fw_short_label.setText(ltr(st.fw_short or "—"))
+        self._sync_speakers()
+
+    def _sync_speakers(self) -> None:
+        st = self.controller.state
+        show = fw_supports_speakers(st.fw_short)
+        self.speakers_wrap.setVisible(show)
+        if not show:
+            return
+        jack = st.speakers_jack
+        live = self.controller.connected and not self._ota_busy
+        self.speakers_row.set_subtitle(_("Headphones connected") if jack else _(self._SPEAKERS_SUBTITLE))
+        self.speakers_switch.sync(st.speakers_on and not jack)
+        self.speakers_switch.setEnabled(live and not jack)
+        self.speakers_keep_switch.sync(st.speakers_keep_muted)
+        self.speakers_keep_switch.setEnabled(live and not jack and not st.speakers_on)
 
     def _on_link_changed(self, _value: str) -> None:
         self._show_info()

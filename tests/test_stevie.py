@@ -62,13 +62,16 @@ from philips_stevie.protocol import (  # noqa: E402
     cmd_set_auracast_tx_start_stop,
     cmd_set_fw_cur_ver,
     cmd_set_fw_rbv,
+    cmd_get_speakers_status,
     cmd_set_sonic_play,
     cmd_set_sonic_timer,
     cmd_set_sonic_volume,
+    cmd_set_speakers,
     cmd_volume_step,
     decode_feature_bits,
     decode_source_mask,
     decode_system_state,
+    fw_supports_speakers,
     parse_auracast_tx_passwd,
     parse_event,
     parse_frame,
@@ -119,6 +122,33 @@ class ProtocolExtensionsTest(unittest.TestCase):
         self.assertEqual(ev, {"type": "playback_state", "code": 1, "playing": True})
         ev_ack = parse_event(parse_frame(build_frame(1, 8, 97, 0)))
         self.assertEqual(ev_ack, {"type": "playback_ctrl_ack", "code": 0})
+
+    def test_speakers_commands_and_decode(self) -> None:
+        status = parse_frame(cmd_get_speakers_status())
+        self.assertTrue(status.checksum_ok)
+        self.assertEqual((status.main, status.sub, status.cmd, status.code_l), (5, 1, 2, 0))
+        on = parse_frame(cmd_set_speakers(True))
+        self.assertEqual((on.main, on.sub, on.cmd, on.code_l), (5, 1, 2, 1))
+        off = parse_frame(cmd_set_speakers(False))
+        self.assertEqual((off.main, off.sub, off.cmd, off.code_l), (5, 1, 2, 2))
+
+        # Réponse du gestionnaire (5, 1, 0x52) : action = code_l, flags = data_l.
+        ev_off = parse_event(parse_frame(build_frame(5, 1, 0x52, 2, 0, 0b100, 0)))
+        self.assertEqual(
+            ev_off,
+            {"type": "speakers_status", "action": 2, "flags": 0b100,
+             "jack_inserted": False, "on_applied": False, "off_applied": True},
+        )
+        ev_on = parse_event(parse_frame(build_frame(5, 1, 0x52, 1, 0, 0b010, 0)))
+        self.assertTrue(ev_on["on_applied"] and not ev_on["jack_inserted"])
+        ev_jack = parse_event(parse_frame(build_frame(5, 1, 0x52, 0, 0, 0b001, 0)))
+        self.assertTrue(ev_jack["jack_inserted"] and not ev_jack["on_applied"])
+
+    def test_fw_supports_speakers(self) -> None:
+        for ok in ("00.00.57", "000057", "00.00.58", "0.1.0", "01.00.00", "  00.00.57  "):
+            self.assertTrue(fw_supports_speakers(ok), ok)
+        for bad in (None, "", "00.00.56", "000056", "00.00", "0.0", "abc", "00.00.xx"):
+            self.assertFalse(fw_supports_speakers(bad), repr(bad))
 
     def test_remote_key_wire_bytes_and_ack(self) -> None:
         for name, code in REMOTE_KEYS.items():

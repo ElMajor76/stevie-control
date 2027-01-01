@@ -22,6 +22,7 @@ from ..protocol import (
     cmd_auracast_rx_cur_name,
     cmd_auracast_rx_list,
     cmd_connect_access,
+    cmd_connect_cancel,
     cmd_connect_permit,
     cmd_get_all_fw_version,
     cmd_get_auracast_tx_mode,
@@ -53,6 +54,9 @@ class ConnectionMixin:
     # Dernière erreur D-Bus de connexion rapide, pour l'afficher si le scan de repli
     # échoue aussi (platine déjà connectée à un autre appareil, p. ex. l'app mobile).
     _last_connect_error: Exception | None = None
+    # Association en cours : modal bloquant par-dessus l'interface, commandes verrouillées.
+    _pairing_pending = False
+    _pairing_dialog: Adw.Dialog | None = None
 
     def _later(self, name: str, delay_ms: int, action: Callable[[], object]) -> None:
         """Exécute `action` une fois après le délai ; remplace l'attente de même nom."""
@@ -75,7 +79,7 @@ class ConnectionMixin:
     def _set_busy(self, busy: bool, label: str | None = None) -> None:
         self._busy = busy
         if busy:
-            self.conn_dot.set_visible(False)
+            self.status_dot.set_visible(False)
             self.spinner.set_visible(True)
             self.spinner.start()
             self.connect_btn.set_sensitive(False)
@@ -85,7 +89,7 @@ class ConnectionMixin:
         else:
             self.spinner.stop()
             self.spinner.set_visible(False)
-            self.conn_dot.set_visible(True)
+            self.status_dot.set_visible(True)
             allow = not self.ota.is_active
             self.connect_btn.set_sensitive(allow)
             self.compact_connect_btn.set_sensitive(allow)
@@ -228,8 +232,19 @@ class ConnectionMixin:
         self._le_audio_switch.cancel()
         if self.ota.handle_disconnect():
             return
+        self._hide_pairing_modal()
         self._set_controls_sensitive(False)
         self._standby = False
+        self._speakers_on = True
+        self._speakers_jack = False
+        self._speakers_queried = False  # ré-interroger l'état des enceintes au rebranchement
+        self._updating_ui = True
+        try:
+            self.speakers_row.set_active(True)
+            self.speakers_row.set_subtitle(_(self._SPEAKERS_SUBTITLE))
+        finally:
+            self._updating_ui = False
+        self._update_speakers_sensitivity()
         self.banner.set_revealed(False)
         self.standby_banner.set_revealed(False)
         self.connect_btn.add_css_class("suggested-action")
@@ -244,6 +259,79 @@ class ConnectionMixin:
         self._send(cmd_connect_permit())
         self.banner.set_revealed(False)
 
+    # ---------------- Association (modal bloquant) ----------------
+
+    def _show_pairing_modal(self) -> None:
+        """Modal non fermable : l'association doit être confirmée sur la platine."""
+        self.banner.set_revealed(False)  # l'ancien bandeau ne sert plus
+        if self._pairing_pending:
+            return
+        self._pairing_pending = True
+        self._set_controls_sensitive(False)
+
+        dialog = Adw.Dialog()
+        dialog.set_can_close(False)
+        dialog.set_title(_("Confirm pairing on the turntable"))
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16)
+        for side in ("top", "bottom", "start", "end"):
+            getattr(box, f"set_margin_{side}")(24)
+
+        spinner = Gtk.Spinner()
+        spinner.set_size_request(32, 32)
+        spinner.start()
+        box.append(spinner)
+
+        title = Gtk.Label(label=_("Confirm pairing on the turntable"), wrap=True, justify=Gtk.Justification.CENTER)
+        title.add_css_class("title-2")
+        box.append(title)
+
+        text = Gtk.Label(
+            label=_("Press the Play/Pause button on the turntable to allow this computer to control it."),
+            wrap=True,
+            justify=Gtk.Justification.CENTER,
+        )
+        box.append(text)
+
+        buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8, homogeneous=True)
+        buttons.set_margin_top(8)
+        resend = Gtk.Button(label=_("Resend request"))
+        resend.connect("clicked", self._on_pairing_resend)
+        disconnect = Gtk.Button(label=_("Disconnect"))
+        disconnect.add_css_class("destructive-action")
+        disconnect.connect("clicked", self._on_pairing_disconnect)
+        buttons.append(resend)
+        buttons.append(disconnect)
+        box.append(buttons)
+
+        dialog.set_child(box)
+        self._pairing_dialog = dialog
+        dialog.present(self)
+
+    def _hide_pairing_modal(self, *, unlock: bool = True) -> None:
+        if not self._pairing_pending:
+            return
+        self._pairing_pending = False
+        if self._pairing_dialog is not None:
+            self._pairing_dialog.force_close()
+            self._pairing_dialog = None
+        if unlock and self.client.is_connected and not self.ota.is_active:
+            self._set_controls_sensitive(True)
+
+    def _on_pairing_resend(self, _btn: Gtk.Button) -> None:
+        # Relance la demande sans fermer le modal : l'utilisateur doit toujours confirmer.
+        self._send(cmd_connect_permit())
+
+    def _on_pairing_disconnect(self, _btn: Gtk.Button) -> None:
+        self._send(cmd_connect_cancel())
+        self._hide_pairing_modal(unlock=False)
+        if self.client.is_connected:
+            self._set_busy(True, _("Disconnecting…"))
+            self.client.disconnect(
+                on_done=lambda: self._handle_disconnected(_("Disconnected from the turntable."))
+            )
+            self._set_controls_sensitive(False)
+
     def _send(self, frame: bytes) -> None:
         if self.client.is_connected and not self.ota.is_active:
             self.client.enqueue_write(frame)
@@ -252,6 +340,7 @@ class ConnectionMixin:
         if not self.client.is_connected or self.ota.is_active:
             return
         self._sys_raw.clear()
+        self._speakers_queried = False
         for frame in (
             cmd_connect_access(self.config.device_id),
             cmd_get_system_value4(),

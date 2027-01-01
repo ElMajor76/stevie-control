@@ -41,13 +41,14 @@ class EventsMixin:
         etype = ev["type"]
 
         if etype == "connect_access":
-            needs_confirm = ev["code"] == 2
-            self.banner.set_revealed(needs_confirm)
-            if needs_confirm:
+            if ev["code"] == 2:
+                self._show_pairing_modal()
                 self._send(cmd_connect_permit())
+            else:
+                self._hide_pairing_modal()
         elif etype == "connect_permit":
             if ev["code"] == 1:
-                self.banner.set_revealed(False)
+                self._hide_pairing_modal()
                 self._toast(_("The turntable now accepts this computer."))
         elif etype in ("sys2", "sys3", "sys4"):
             self._sys_raw[etype] = ev["raw"]
@@ -60,8 +61,12 @@ class EventsMixin:
         elif etype == "fw_short_version":
             self._fw_short_version = ev["version"]
             self.info_fw_short_row.set_subtitle(ev["version"] or "—")
+            self._update_speakers_visibility()
+        elif etype == "speakers_status":
+            self._apply_speakers_status(ev)
         elif etype == "volume":
-            self._set_volume_ui(ev["volume"])
+            if not self._volume_echo_is_stale(ev["volume"]):
+                self._set_volume_ui(ev["volume"])
         elif etype == "mute":
             self._set_muted_ui(bool(ev["muted"]))
         elif etype == "source":
@@ -248,7 +253,7 @@ class EventsMixin:
                 self._volume_max = st["volume_max"]
                 self.vol_scale.set_range(0, self._volume_max)
                 self.compact_vol_scale.set_range(0, self._volume_max)
-            if "volume" in st:
+            if "volume" in st and not self._volume_echo_is_stale(st["volume"]):
                 self._current_volume = st["volume"]
                 self.vol_scale.set_value(self._current_volume)
                 self.compact_vol_scale.set_value(self._current_volume)
@@ -276,6 +281,8 @@ class EventsMixin:
                 if ordered != self._available_sources:
                     self._available_sources = ordered
                     self._rebuild_source_buttons(ordered)
+            prev_standby = self._standby
+            prev_source = self._current_source
             if "standby" in st:
                 self._standby = bool(st["standby"])
             if self._standby:
@@ -292,6 +299,12 @@ class EventsMixin:
                     btn = bmap.get(self._current_source)
                     if btn is not None:
                         btn.set_active(True)
+            # Réveil (veille -> actif) ou changement de source : la platine rallume
+            # ses enceintes ; on les recoupe si l'utilisateur a choisi « les garder coupées ».
+            if not self._standby and (
+                (prev_standby and not self._standby) or (prev_source != self._current_source)
+            ):
+                self._maybe_remute_speakers()
             if "eq_type" in st:
                 self._eq_type = st["eq_type"]
             if "eq_target_bit" in st:

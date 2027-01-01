@@ -93,9 +93,8 @@ button.remote-power-btn {
     font-weight: 700;
     letter-spacing: 0.5px;
 }
-.sidebar-footer {
-    border-top: 1px solid alpha(@window_fg_color, 0.08);
-    padding: 6px 10px;
+.sidebar-pane {
+    background-color: @sidebar_bg_color;
 }
 .transport-play {
     min-width: 56px;

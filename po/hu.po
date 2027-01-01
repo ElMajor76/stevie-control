@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Naprakész: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "A beépített hangszórók vezérléséhez egyéni firmware 00.00.57 vagy újabb szükséges."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "A beépített hangszórók nem válaszoltak: egyetlen parancs sem lett megerősítve."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Beépített hangszórók: ki (fejhallgató csatlakoztatva)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Beépített hangszórók: ki"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Beépített hangszórók: be"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Beépített hangszórók: be (nincs fejhallgató csatlakoztatva)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumentumok"
 
@@ -496,6 +520,10 @@ msgstr "Sonic hangerő (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "A virtuális távirányító egy gombjának elküldése"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "A beépített hangszórók be- vagy kikapcsolása (csak egyéni firmware)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "A Bluetooth-kapcsolat megszakadt."
 msgid "Not connected"
 msgstr "Nincs kapcsolat"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Erősítse meg a párosítást a lemezjátszón"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Nyomja meg a lemezjátszó lejátszás/szünet gombját, hogy engedélyezze a vezérlést ennek a számítógépnek."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Kérés újraküldése"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "A lemezjátszó adatai"
@@ -1294,6 +1334,30 @@ msgstr "Párosítás"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Nyomja meg a lemezjátszó lejátszás/szünet gombját ({key})."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "A hang a lemezjátszó saját beépített hangszóróiból szól."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Beépített hangszórók"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Maradjanak némítva"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Némítsa el őket újra minden alkalommal, amikor a lemezjátszó felébred vagy forrást vált."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Fejhallgató csatlakoztatva"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "A beépített hangszórók némítva maradnak."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1634,14 +1698,6 @@ msgid "Sound style (EQ)"
 msgstr "Hangstílus (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Állapot frissítése (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Mini mód (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Navigáció be- és kikapcsolása"
 
@@ -1653,6 +1709,14 @@ msgstr "Főmenü"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Készenlét / bekapcsolás"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Mini mód (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Állapot frissítése (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

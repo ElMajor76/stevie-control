@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Ajan tasalla: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Sisäänrakennettujen kaiuttimien hallinta edellyttää mukautettua laiteohjelmistoa 00.00.57 tai uudempaa."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Sisäänrakennetut kaiuttimet eivät vastanneet: mitään komentoa ei vahvistettu."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Sisäänrakennetut kaiuttimet: pois (kuulokkeet liitetty)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Sisäänrakennetut kaiuttimet: pois"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Sisäänrakennetut kaiuttimet: päällä"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Sisäänrakennetut kaiuttimet: päällä (ei kuulokkeita liitettynä)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumentit"
 
@@ -496,6 +520,10 @@ msgstr "Sonic-voimakkuus (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Lähetä virtuaalisen kaukosäätimen painike"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Kytke sisäänrakennetut kaiuttimet päälle tai pois (vain mukautettu laiteohjelmisto)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Bluetooth-yhteys katkesi."
 msgid "Not connected"
 msgstr "Ei yhteyttä"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Vahvista laitepari levysoittimessa"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Paina levysoittimen toisto/tauko-painiketta salliaksesi tämän tietokoneen ohjata sitä."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Lähetä pyyntö uudelleen"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Levysoittimen tiedot"
@@ -1294,6 +1334,30 @@ msgstr "Laiteparin muodostus"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Paina levysoittimen Toisto/tauko-painiketta ({key})."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Ääni kuuluu levysoittimen omista sisäänrakennetuista kaiuttimista."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Sisäänrakennetut kaiuttimet"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Pidä ne mykistettyinä"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Mykistä ne uudelleen aina, kun levysoitin herää tai vaihtaa lähdettä."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Kuulokkeet liitetty"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Sisäänrakennetut kaiuttimet pidetään mykistettyinä."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1634,14 +1698,6 @@ msgid "Sound style (EQ)"
 msgstr "Äänityyli (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Päivitä tila (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Minitila (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Näytä/piilota navigointi"
 
@@ -1653,6 +1709,14 @@ msgstr "Päävalikko"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Valmiustila / virta"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Minitila (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Päivitä tila (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

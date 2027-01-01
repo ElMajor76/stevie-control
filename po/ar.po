@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "البرنامج محدَّث: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "يتطلب التحكم في مكبرات الصوت المدمجة برنامجًا ثابتًا مخصصًا 00.00.57 أو أحدث."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "لم تستجب مكبرات الصوت المدمجة: لم يتم تأكيد أي أمر."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "مكبرات الصوت المدمجة: متوقفة (سماعات الرأس موصولة)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "مكبرات الصوت المدمجة: متوقفة"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "مكبرات الصوت المدمجة: تعمل"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "مكبرات الصوت المدمجة: تعمل (لا توجد سماعات رأس موصولة)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "الوسيطات"
 
@@ -496,6 +520,10 @@ msgstr "مستوى صوت Sonic (من 0 إلى 100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "إرسال أحد أزرار جهاز التحكم الافتراضي"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "تشغيل أو إيقاف مكبرات الصوت المدمجة (البرنامج الثابت المخصص فقط)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "انقطع اتصال Bluetooth."
 msgid "Not connected"
 msgstr "غير متصل"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "أكّد الاقتران على مشغّل الأسطوانات"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "اضغط على زر التشغيل/الإيقاف المؤقت في مشغّل الأسطوانات للسماح لهذا الكمبيوتر بالتحكم فيه."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "إعادة إرسال الطلب"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "معلومات مشغّل الأسطوانات"
@@ -1294,6 +1334,30 @@ msgstr "الاقتران"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "اضغط على التشغيل/الإيقاف المؤقت ({key}) في مشغّل الأسطوانات."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "يصدر الصوت من مكبرات الصوت المدمجة في مشغّل الأسطوانات نفسه."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "مكبرات الصوت المدمجة"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "إبقاؤها مكتومة"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "اكتمها من جديد في كل مرة يستيقظ فيها مشغّل الأسطوانات أو يغيّر المصدر."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "سماعات الرأس موصولة"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "تظل مكبرات الصوت المدمجة مكتومة."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1638,14 +1702,6 @@ msgid "Sound style (EQ)"
 msgstr "نمط الصوت (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "تحديث الحالة (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "الوضع المصغّر (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "إظهار/إخفاء شريط التنقل"
 
@@ -1657,6 +1713,14 @@ msgstr "القائمة الرئيسية"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "الاستعداد / الطاقة"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "الوضع المصغّر (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "تحديث الحالة (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Ni novih posodobitev: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Upravljanje vgrajenih zvočnikov zahteva prilagojeno vdelano programsko opremo 00.00.57 ali novejšo."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Vgrajeni zvočniki se niso odzvali: noben ukaz ni bil potrjen."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Vgrajeni zvočniki: izklopljeni (slušalke priključene)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Vgrajeni zvočniki: izklopljeni"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Vgrajeni zvočniki: vklopljeni"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Vgrajeni zvočniki: vklopljeni (slušalke niso priključene)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Argumenti"
 
@@ -496,6 +520,10 @@ msgstr "Glasnost Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Pošlji gumb navideznega daljinskega upravljalnika"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Vklop ali izklop vgrajenih zvočnikov (samo prilagojena vdelana programska oprema)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Povezava Bluetooth je prekinjena."
 msgid "Not connected"
 msgstr "Ni povezano"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Potrdite seznanjanje na gramofonu"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Pritisnite gumb za predvajanje/premor na gramofonu, da temu računalniku dovolite upravljanje."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Znova pošlji zahtevo"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Podatki o gramofonu"
@@ -1294,6 +1334,30 @@ msgstr "Seznanjanje"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Na gramofonu pritisnite predvajanje/premor ({key})."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Zvok prihaja iz gramofonovih lastnih vgrajenih zvočnikov."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Vgrajeni zvočniki"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Naj ostanejo utišani"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Znova jih utišaj vsakič, ko se gramofon prebudi ali zamenja vir."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Slušalke priključene"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Vgrajeni zvočniki ostanejo utišani."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1636,14 +1700,6 @@ msgid "Sound style (EQ)"
 msgstr "Zvočni slog (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Osveži stanje (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Mini način (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Preklopi krmarjenje"
 
@@ -1655,6 +1711,14 @@ msgstr "Glavni meni"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Pripravljenost / Napajanje"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Mini način (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Osveži stanje (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

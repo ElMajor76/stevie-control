@@ -501,5 +501,49 @@ class LanguageTests(CliTestCase):
         self.assertEqual((self.fake.connects, self.config_path.exists()), (0, False))
 
 
+class SpeakersCliTests(CliTestCase):
+    def _fw_frame(self, ver: str) -> bytes:
+        parts = [int(x) for x in ver.split(".")]
+        digits = f"{parts[0]:02d}{parts[1]:02d}{parts[2]:02d}".encode("ascii")
+        return build_frame(16, 1, 81, 1, 0, 6, 0, b"\x00\x00" + digits)
+
+    def test_speakers_refused_on_old_firmware(self) -> None:
+        def respond(frame: bytes):
+            p = parse_frame(frame)
+            if (p.main, p.sub) == (3, 3):
+                return [(0.05, build_frame(3, 3, 88, 1))]
+            if (p.main, p.sub, p.cmd) == (16, 1, 1):
+                return [(0.05, self._fw_frame("0.0.56"))]
+            return []
+
+        self.fake.respond = respond
+        code, out, err = self.run_cli("speakers", "off")
+        self.assertEqual(code, cli_core.EXIT_SPEAKERS_UNSUPPORTED)
+        self.assertEqual(out, "")
+        self.assertIn("00.00.57", err)
+        self.assertFalse(any(f[4:7] == bytes((5, 1, 2)) for f in self.fake.sent))
+
+    def test_speakers_status_on_off_and_jack(self) -> None:
+        jack = {"on": False}
+
+        def respond(frame: bytes):
+            p = parse_frame(frame)
+            if (p.main, p.sub) == (3, 3):
+                return [(0.05, build_frame(3, 3, 88, 1))]
+            if (p.main, p.sub, p.cmd) == (16, 1, 1):
+                return [(0.05, self._fw_frame("0.0.57"))]
+            if (p.main, p.sub, p.cmd) == (5, 1, 2):
+                flags = 1 if jack["on"] else ({0: 0, 1: 2, 2: 4}[p.code_l])
+                return [(0.05, build_frame(5, 1, 0x52, p.code_l, 0, flags, 0))]
+            return []
+
+        self.fake.respond = respond
+        self.assertEqual(self.run_cli("speakers", "status")[0], 0)
+        self.assertEqual(self.run_cli("speakers", "off"), (0, "Enceintes intégrées : coupées\n", ""))
+        self.assertEqual(self.run_cli("speakers", "on"), (0, "Enceintes intégrées : activées\n", ""))
+        jack["on"] = True
+        self.assertEqual(self.run_cli("speakers", "on"), (0, "Enceintes intégrées : coupées (casque branché)\n", ""))
+
+
 if __name__ == "__main__":
     unittest.main()

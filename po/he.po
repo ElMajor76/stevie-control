@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "מעודכן: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "שליטה ברמקולים המובנים דורשת קושחה מותאמת 00.00.57 או חדשה יותר."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "הרמקולים המובנים לא הגיבו: אף פקודה לא אושרה."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "רמקולים מובנים: כבויים (אוזניות מחוברות)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "רמקולים מובנים: כבויים"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "רמקולים מובנים: פועלים"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "רמקולים מובנים: פועלים (אין אוזניות מחוברות)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "ארגומנטים"
 
@@ -496,6 +520,10 @@ msgstr "עוצמת Sonic (0 עד 100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "שליחת לחצן מהשלט הווירטואלי"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "הפעלה או כיבוי של הרמקולים המובנים (קושחה מותאמת בלבד)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "חיבור ה-Bluetooth אבד."
 msgid "Not connected"
 msgstr "לא מחובר"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "אשרו את הצימוד בפטיפון"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "לחצו על לחצן ההפעלה/השהיה בפטיפון כדי לאפשר למחשב הזה לשלוט בו."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "שליחת הבקשה מחדש"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "פרטי הפטיפון"
@@ -1294,6 +1334,30 @@ msgstr "צימוד"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "לחצו על הפעלה/השהיה ({key}) בפטיפון."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "הצליל יוצא מהרמקולים המובנים של הפטיפון עצמו."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "רמקולים מובנים"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "להשאיר אותם מושתקים"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "להשתיק אותם מחדש בכל פעם שהפטיפון מתעורר או מחליף מקור."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "אוזניות מחוברות"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "הרמקולים המובנים נשארים מושתקים."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1634,14 +1698,6 @@ msgid "Sound style (EQ)"
 msgstr "סגנון צליל (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "רענון המצב (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "מצב מוקטן (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "הצגה/הסתרה של הניווט"
 
@@ -1653,6 +1709,14 @@ msgstr "תפריט ראשי"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "המתנה / הפעלה"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "מצב מוקטן (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "רענון המצב (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

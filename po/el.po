@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "Ενημερωμένο: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "Ο έλεγχος των ενσωματωμένων ηχείων απαιτεί το προσαρμοσμένο υλικολογισμικό 00.00.57 ή νεότερο."
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "Τα ενσωματωμένα ηχεία δεν απάντησαν: καμία εντολή δεν επιβεβαιώθηκε."
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "Ενσωματωμένα ηχεία: ανενεργά (συνδεδεμένα ακουστικά)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "Ενσωματωμένα ηχεία: ανενεργά"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "Ενσωματωμένα ηχεία: ενεργά"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "Ενσωματωμένα ηχεία: ενεργά (δεν έχουν συνδεθεί ακουστικά)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "Ορίσματα"
 
@@ -496,6 +520,10 @@ msgstr "Ένταση Sonic (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "Αποστολή κουμπιού του εικονικού τηλεχειριστηρίου"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "Ενεργοποίηση ή απενεργοποίηση των ενσωματωμένων ηχείων (μόνο προσαρμοσμένο υλικολογισμικό)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Η σύνδεση Bluetooth χάθηκε."
 msgid "Not connected"
 msgstr "Χωρίς σύνδεση"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "Επιβεβαιώστε τη σύζευξη στο πικάπ"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "Πατήστε το κουμπί αναπαραγωγής/παύσης στο πικάπ για να επιτρέψετε σε αυτόν τον υπολογιστή να το ελέγχει."
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "Επαναποστολή αιτήματος"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "Πληροφορίες πικάπ"
@@ -1294,6 +1334,30 @@ msgstr "Σύζευξη"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "Πατήστε το κουμπί αναπαραγωγής/παύσης ({key}) στο πικάπ."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "Ο ήχος βγαίνει από τα ίδια τα ενσωματωμένα ηχεία του πικάπ."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "Ενσωματωμένα ηχεία"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "Να παραμείνουν σε σίγαση"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "Να τίθενται ξανά σε σίγαση κάθε φορά που το πικάπ ξυπνά ή αλλάζει πηγή."
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "Συνδεδεμένα ακουστικά"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "Τα ενσωματωμένα ηχεία παραμένουν σε σίγαση."
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1634,14 +1698,6 @@ msgid "Sound style (EQ)"
 msgstr "Στυλ ήχου (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "Ανανέωση κατάστασης (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "Μίνι προβολή (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "Εναλλαγή πλοήγησης"
 
@@ -1653,6 +1709,14 @@ msgstr "Κύριο μενού"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "Αναμονή / Τροφοδοσία"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "Μίνι προβολή (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "Ανανέωση κατάστασης (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"

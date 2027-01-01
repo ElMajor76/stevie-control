@@ -69,6 +69,7 @@ class SoundPageMixin:
         pc_preset_list.add_css_class("boxed-list")
 
         self.preset_combo_row = Adw.ComboRow(title=_("PC presets"), model=self.preset_model, use_markup=False)
+        self.preset_combo_row.connect("notify::selected", self._on_preset_row_selected)
         _tip_if_cut(self.preset_combo_row)
 
         apply_btn = _button(_("Apply"))
@@ -260,19 +261,53 @@ class SoundPageMixin:
     def _refresh_preset_models(self, select_name: str | None = None) -> None:
         presets = self.config.get_eq_presets()
         self._preset_names = list(presets.keys())
-        while self.preset_model.get_n_items() > 0:
-            self.preset_model.remove(0)
-        for name in self._preset_names:
-            self.preset_model.append(self.config.preset_label(name))
-        if self._preset_names:
-            idx = self._preset_names.index(select_name) if select_name in self._preset_names else 0
-            for combo in (self.quick_preset_row, self.preset_combo_row, self.compact_preset_row):
-                combo.set_selected(idx)
+        # Muter le modèle partagé fait varier la sélection des ComboRow (notify::selected) :
+        # on neutralise la synchro croisée pendant toute la reconstruction pour éviter un
+        # appel réentrant à set_selected() en pleine mutation (crash GTK).
+        self._updating_ui = True
+        try:
+            while self.preset_model.get_n_items() > 0:
+                self.preset_model.remove(0)
+            for name in self._preset_names:
+                self.preset_model.append(self.config.preset_label(name))
+            if self._preset_names:
+                idx = self._preset_names.index(select_name) if select_name in self._preset_names else 0
+                for combo in (self.quick_preset_row, self.preset_combo_row, self.compact_preset_row):
+                    combo.set_selected(idx)
+        finally:
+            self._updating_ui = False
+
+    def _preset_rows(self) -> tuple[Adw.ComboRow, ...]:
+        rows = []
+        for attr in ("quick_preset_row", "preset_combo_row", "compact_preset_row"):
+            row = getattr(self, attr, None)
+            if row is not None:
+                rows.append(row)
+        return tuple(rows)
+
+    def _sync_preset_selection(self, idx: int) -> None:
+        # Les trois ComboRow partagent le modèle mais gardent chacune leur sélection :
+        # on les aligne pour qu'un choix dans l'une se reflète partout.
+        if idx == Gtk.INVALID_LIST_POSITION:
+            return
+        self._updating_ui = True
+        try:
+            for combo in self._preset_rows():
+                if combo.get_selected() != idx:
+                    combo.set_selected(idx)
+        finally:
+            self._updating_ui = False
+
+    def _on_preset_row_selected(self, combo: Adw.ComboRow, _param: object) -> None:
+        if self._updating_ui:
+            return
+        self._sync_preset_selection(combo.get_selected())
 
     def _apply_selected_preset(self, combo: Adw.ComboRow) -> None:
         idx = combo.get_selected()
         if idx == Gtk.INVALID_LIST_POSITION or idx >= len(self._preset_names):
             return
+        self._sync_preset_selection(idx)
         name = self._preset_names[idx]
         p = self.config.get_eq_presets().get(name)
         if not p:

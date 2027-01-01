@@ -417,6 +417,30 @@ msgid "Up to date: {message}"
 msgstr "अप-टू-डेट: {message}"
 
 #: src/philips_stevie/cli_core.py
+msgid "Built-in speaker control requires custom firmware 00.00.57 or newer."
+msgstr "अंतर्निर्मित स्पीकर के नियंत्रण के लिए कस्टम फ़र्मवेयर 00.00.57 या नया आवश्यक है।"
+
+#: src/philips_stevie/cli_core.py
+msgid "The built-in speakers did not answer: no command was confirmed."
+msgstr "अंतर्निर्मित स्पीकर ने उत्तर नहीं दिया: किसी आदेश की पुष्टि नहीं हुई।"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off (headphones connected)"
+msgstr "अंतर्निर्मित स्पीकर: बंद (हेडफ़ोन कनेक्ट हैं)"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: off"
+msgstr "अंतर्निर्मित स्पीकर: बंद"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on"
+msgstr "अंतर्निर्मित स्पीकर: चालू"
+
+#: src/philips_stevie/cli_core.py
+msgid "Built-in speakers: on (no headphones connected)"
+msgstr "अंतर्निर्मित स्पीकर: चालू (कोई हेडफ़ोन कनेक्ट नहीं)"
+
+#: src/philips_stevie/cli_core.py
 msgid "Arguments"
 msgstr "आर्ग्युमेंट"
 
@@ -496,6 +520,10 @@ msgstr "Sonic वॉल्यूम (0..100)"
 #: src/philips_stevie/cli_core.py
 msgid "Send a button of the virtual remote control"
 msgstr "वर्चुअल रिमोट कंट्रोल का कोई बटन भेजें"
+
+#: src/philips_stevie/cli_core.py
+msgid "Turn the built-in speakers on or off (custom firmware only)"
+msgstr "अंतर्निर्मित स्पीकर चालू या बंद करें (केवल कस्टम फ़र्मवेयर)"
 
 #: src/philips_stevie/cli_core.py
 msgid "Check for updates on the official Philips server (read only)"
@@ -1266,6 +1294,18 @@ msgstr "Bluetooth कनेक्शन टूट गया।"
 msgid "Not connected"
 msgstr "कनेक्ट नहीं है"
 
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Confirm pairing on the turntable"
+msgstr "टर्नटेबल पर पेयरिंग की पुष्टि करें"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Press the Play/Pause button on the turntable to allow this computer to control it."
+msgstr "इस कंप्यूटर को नियंत्रण की अनुमति देने के लिए टर्नटेबल पर चलाएँ/रोकें बटन दबाएँ।"
+
+#: src/philips_stevie/ui/connection.py src/philips_stevie/win/app.py
+msgid "Resend request"
+msgstr "अनुरोध फिर से भेजें"
+
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
 msgid "Turntable information"
 msgstr "टर्नटेबल की जानकारी"
@@ -1294,6 +1334,30 @@ msgstr "पेयरिंग"
 #, python-brace-format
 msgid "Press Play/Pause ({key}) on the turntable."
 msgstr "टर्नटेबल पर प्ले/पॉज़ ({key}) दबाएँ।"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Sound plays through the turntable's own speakers."
+msgstr "ध्वनि टर्नटेबल के अपने अंतर्निर्मित स्पीकर से आती है।"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Built-in speakers"
+msgstr "अंतर्निर्मित स्पीकर"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Keep them muted"
+msgstr "उन्हें म्यूट रखें"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Mute them again each time the turntable wakes up or changes source."
+msgstr "हर बार टर्नटेबल के जागने या स्रोत बदलने पर उन्हें फिर से म्यूट करें।"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/pages/device.py
+msgid "Headphones connected"
+msgstr "हेडफ़ोन कनेक्ट हैं"
+
+#: src/philips_stevie/ui/device.py src/philips_stevie/win/controller.py
+msgid "Built-in speakers kept muted."
+msgstr "अंतर्निर्मित स्पीकर म्यूट रखे गए हैं।"
 
 #: src/philips_stevie/ui/device.py src/philips_stevie/win/app.py
 msgid "This is an independent project. It is not made, approved or supported by Philips or TP Vision."
@@ -1634,14 +1698,6 @@ msgid "Sound style (EQ)"
 msgstr "साउंड स्टाइल (EQ)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Refresh status (Ctrl+R)"
-msgstr "स्थिति रीफ़्रेश करें (Ctrl+R)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
-msgid "Mini mode (Ctrl+M)"
-msgstr "मिनी मोड (Ctrl+M)"
-
-#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Toggle navigation"
 msgstr "नेविगेशन टॉगल करें"
 
@@ -1653,6 +1709,14 @@ msgstr "मुख्य मेनू"
 #: src/philips_stevie/win/compact.py
 msgid "Standby / Power"
 msgstr "स्टैंडबाय / पावर"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Mini mode (Ctrl+M)"
+msgstr "मिनी मोड (Ctrl+M)"
+
+#: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
+msgid "Refresh status (Ctrl+R)"
+msgstr "स्थिति रीफ़्रेश करें (Ctrl+R)"
 
 #: src/philips_stevie/ui/shell.py src/philips_stevie/win/app.py
 msgid "Language…"
